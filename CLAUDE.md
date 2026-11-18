@@ -65,7 +65,7 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   - Se abre esa escena y se pulsa F6. Hereda de `zona_pruebas.tscn`, generada desde `mapas_texto/zona_pruebas.txt`.
   - Un enemigo con letra va en el `.txt`; lo que no tiene letra va en la `_combate`, en `Enemigos` u `Objetos`.
   - **Galería (P71):** se llega bajando por la escalera junto al spawn (las bocas van tapadas con "===" y se bajan con S). Tiene un cuarto por pieza, en el orden de la ruta, con un cartel; el piso D tiene un cuarto por tileset nuevo, con una muestra que el constructor genera con `muestra: si` (P73). Con el D lleno, las piezas de las minas y la mazmorra (enemigos y tileset) van en el piso E, las de la ruina, en el F, y las de las profundidades y las zonas siguientes, en el G, el de abajo. Se genera con `herramientas/zona_pruebas/galeria.py`: una pieza nueva se añade en ese script, no a mano.
-  - El Player es `prisn.tscn`, sin espada. Para tenerla: Modo dev (tecla º), "Dar espada"; para quitarla, F6. Teclas: R reaparecer, H daño de ¼, J daño de 1, K morir.
+  - El Player es `prisn.tscn`, sin espada. Para tenerla: Modo dev (tecla º), "Dar espada"; para quitarla, F6. Teclas: R reaparecer, H daño de ¼, J daño de 1, K morir. N abre las notas de prueba (P74).
   - No tiene salidas ni forma parte de la ruta. La regla de enemigos por profundidad no aplica aquí.
 
 ## Cómo se monta una zona
@@ -188,7 +188,7 @@ Ordenada en P72 (`docs/P72_ORGANIZACION_REPO.md`).
   - `combat/enemy_base.gd`, base de todo enemigo con IA;
   - `core/game_manager.gd`, el autoload `GameManager`;
   - `bosses/`, `ui/`, `fx/combat_fx.gd`, `transitions/`, `environment/` y `camera/`.
-- `docs/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P74. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+- `docs/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P75. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
   - `docs/historial/` guarda las etapas de sistemas reemplazados, los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)
@@ -225,6 +225,8 @@ Ordenada en P72 (`docs/P72_ORGANIZACION_REPO.md`).
 ## Forma de trabajo
 
 - Un commit por cambio que funcione. No hacer push sin que se pida.
+- **Notas de prueba (P74):** jugando, la tecla N (Modo dev) pausa el juego para señalar con el ratón y escribir una nota, que va a `notas_prueba/notas.md` (fuera de git), con su celda, su letra del `.txt` o su nodo de la `_combate` y una captura.
+  - "Aplica las notas de prueba" quiere decir leer ese archivo y sus capturas, proponer los cambios por zona y, al aplicarlos, marcar cada nota con `- Hecha: <commit>`.
 - Al editar un `.tscn`, avisar cuál, para que se recargue en el editor sin guardar encima.
 - Si llega una versión en ZIP (Armando dejó de mandarlas el 2026-11-08), no se extrae encima de la carpeta de trabajo: se trae a una rama aparte y se fusiona.
 - Siempre con static typing (`var speed: float = 200.0`, `func take_damage(amount: int) -> void:`).

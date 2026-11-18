@@ -9,6 +9,8 @@ class_name UnderkingdomDevMode
 ##
 ## Tecla º (debajo de Esc; ` en teclado inglés): abre o cierra el panel.
 ## Con el panel abierto, las teclas 1-9 o un clic activan cada opción.
+## Tecla N: notas de prueba (P74, dev_notes.gd). Pausa el juego para señalar
+## con el ratón y escribir una nota, que va a notas_prueba/notas.md.
 
 ## Llaves de jefe de la ruta de tiles. Añadir aquí la de cada mundo nuevo.
 const BOSS_KEY_IDS: Array[String] = ["minas_caballero"]
@@ -32,6 +34,7 @@ const OPTIONS: Array[Dictionary] = [
     {"text": "Desbloquear habilidades", "action": "_unlock_all_abilities"},
     {"text": "Dar espada", "action": "_grant_sword"},
     {"text": "Siguiente atuendo", "action": "_grant_next_outfit"},
+    {"text": "Mostrar coordenadas", "flag": "show_coords", "badge": "coords"},
 ]
 
 var available: bool = false
@@ -42,10 +45,13 @@ var infinite_potions: bool = false
 ## Comprar mejoras no gasta monedas.
 var infinite_coins: bool = false
 var no_ultimate_cooldown: bool = false
+## Celda del Player y del ratón siempre a la vista (las notas la dibujan).
+var show_coords: bool = false
 
 var _panel: PanelContainer
 var _badge: Label
 var _buttons: Array[Button] = []
+var _notes: UnderkingdomDevNotes
 
 
 func _ready() -> void:
@@ -60,8 +66,19 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+    # Con las notas abiertas, toda la entrada es suya (y de su caja de texto).
+    if _notes.is_open():
+        _notes.handle_input(event)
+        return
+
     var key_event := event as InputEventKey
     if key_event == null or not key_event.pressed or key_event.echo:
+        return
+
+    # Sin el árbol en pausa: no se abren sobre el menú de pausa ni la tienda.
+    if key_event.physical_keycode == KEY_N and not get_tree().paused:
+        _notes.open_notes()
+        get_viewport().set_input_as_handled()
         return
 
     if key_event.physical_keycode == KEY_QUOTELEFT:
@@ -98,6 +115,8 @@ func _on_flag_changed(flag: String) -> void:
         "infinite_coins":
             # El menú de pausa recalcula qué mejoras se pueden comprar.
             GameManager.coins_changed.emit(GameManager.coins)
+        "show_coords":
+            _notes.show_coords = show_coords
         "no_ultimate_cooldown":
             var player := _player()
             if no_ultimate_cooldown and player != null:
@@ -198,6 +217,10 @@ func _build_ui() -> void:
     _badge.add_theme_color_override("font_color", COLOR_ON)
     _badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(_badge)
+
+    _notes = UnderkingdomDevNotes.new()
+    _notes.name = "NotasPrueba"
+    add_child(_notes)
 
 
 func _make_label(text: String) -> Label:
