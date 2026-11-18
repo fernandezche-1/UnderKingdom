@@ -21,13 +21,20 @@
 - Solo el primer tajo de una cadena empuja y aturde. Los siguientes, los dos tajos, usan `take_continuous_damage_from`: hacen daño sin empuje y sin cortar el ataque del enemigo. Antes solo el descendente repetido lo hacía.
 - El daño no cambia (0.5 por tajo, 1.0 el ascendente con Golpe final).
 
-## 3. Prueba
+## 3. Sin robo de vida al empezar
+
+- `GameManager.STARTING_ABILITIES` pasa a `["air_attack", "parry"]`: en "Nueva partida" ya no se empieza con el robo de vida (`lifesteal`). Al abrir un mapa directo el Player sigue teniendo todo.
+- Las partidas guardadas que ya lo tenían lo conservan: `unlocked_abilities` sale del guardado.
+- Todavía no tiene dónde conseguirse. La mejora "Robo de vida" de la tienda solo baja el daño necesario para curar, no da la habilidad, así que hasta que se le ponga una fuente comprarla no hace nada.
+
+## 4. Prueba
 
 - Prueba sin ventana: Player con espada y solo las habilidades de una partida nueva, machacando ataque 3 s.
   - Contra un muñeco quieto: antes 11 golpes (5.5 de daño), 6 de ellos aturdiendo, y el Player no retrocedía. Ahora 5 golpes (2.5), 1 aturdiendo, y acaba 36 px atrás, fuera de alcance.
   - Contra un esqueleto: antes le quitaba 5.5 y el Player avanzaba 73 px empujándolo; ahora le quita 4.0 y el Player retrocede mientras el esqueleto lo sigue.
 - Arrancan el juego, la zona de pruebas y las ocho `_combate`.
 
-## 4. Pendiente
+## 5. Pendiente
 
 - Probarlo jugando, sobre todo los jefes, y ajustar los números. Si sigue fácil, lo siguiente sería bajar el daño del tajo descendente a 0.25.
+- Darle una fuente al robo de vida (un jefe, una reliquia o que la primera compra de la tienda lo dé).
