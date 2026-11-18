@@ -130,9 +130,10 @@ const ATTACK_PROFILES := {
 @export_range(0.1, 2.0, 0.05) var sword_hitbox_scale_x: float = 0.60
 @export_range(-100.0, 200.0, 1.0) var attack_hitbox_offset_y: float = 34.0
 @export_range(0.05, 2.0, 0.05) var combo_queue_window: float = 0.45
-@export_range(1.0, 2.0, 0.05) var combo_base_speed_multiplier: float = 1.35
+## Velocidad del tajo ascendente. 1.1 deja cada tajo en unos 0.39 s (antes 1.35, 0.32 s).
+@export_range(1.0, 2.0, 0.05) var combo_base_speed_multiplier: float = 1.10
 ## Velocidad propia del tajo descendente, que sustituye a combo_base_speed_multiplier.
-@export_range(1.0, 2.0, 0.05) var attack_1_speed_multiplier: float = 1.35
+@export_range(1.0, 2.0, 0.05) var attack_1_speed_multiplier: float = 1.10
 ## Velocidad de los dos tajos con la Ráfaga, sobre la propia de cada uno.
 @export_range(1.0, 2.0, 0.05) var rafaga_speed_multiplier: float = 1.20
 ## Velocidad propia del ataque aéreo (la animación va a 8 fps).
@@ -156,6 +157,11 @@ const ATTACK_PROFILES := {
 ## Paso hacia delante de los ataques con "lunge" en ATTACK_PROFILES.
 @export_range(0.0, 40.0, 1.0) var attack_lunge_distance: float = 10.0
 @export_range(0.01, 0.4, 0.01) var attack_lunge_time: float = 0.12
+## Retroceso al conectar un tajo con un enemigo, como en Hollow Knight: el
+## Player sale hacia atrás hit_recoil_distance en hit_recoil_time (corta el
+## lunge). Vale en el suelo y en el aire; 0 lo desactiva.
+@export_range(0.0, 64.0, 1.0) var hit_recoil_distance: float = 16.0
+@export_range(0.01, 0.4, 0.01) var hit_recoil_time: float = 0.10
 ## Hitstop al conectar con un enemigo, en segundos reales: el juego entero
 ## va a hit_stop_time_scale de su velocidad. 0 lo desactiva.
 @export_range(0.0, 0.3, 0.005) var hit_stop_time: float = 0.06
@@ -267,6 +273,8 @@ var _attack_hit_targets: Array[int] = []
 var _attack_subwindow_index: int = -1
 var _current_attack_speed_multiplier: float = 1.0
 var _attack_lunge_left: float = 0.0
+var _hit_recoil_left: float = 0.0
+var _hit_recoil_direction: float = 0.0
 var _lifesteal_damage_bank: float = 0.0
 
 var _guard_hits_remaining: int = 3
@@ -411,6 +419,7 @@ func set_sword_equipped(equipped: bool) -> void:
     _attack_hit_targets.clear()
     _attack_subwindow_index = -1
     _attack_lunge_left = 0.0
+    _hit_recoil_left = 0.0
     _jump_requested = false
     _climbing = false
     _active_climb_zone = null
@@ -1181,6 +1190,8 @@ func _update_combat_timers(delta: float) -> void:
         _time_since_guard += delta
     if _block_push_left > 0.0:
         _block_push_left = maxf(_block_push_left - delta, 0.0)
+    if _hit_recoil_left > 0.0:
+        _hit_recoil_left = maxf(_hit_recoil_left - delta, 0.0)
 
     if _guard_recharge_left > 0.0 and _action != PlayerAction.DEFEND:
         _guard_recharge_left = maxf(_guard_recharge_left - delta, 0.0)
@@ -1265,8 +1276,9 @@ func _last_hit_frame() -> int:
     return last
 
 
-## Alterna los dos tajos. El descendente repetido no empuja, para que machacar
-## el botón no deje al enemigo aturdido todo el rato.
+## Alterna los dos tajos. Solo el primero de la cadena empuja y aturde: los
+## siguientes, los dos tajos, hacen daño sin cortar el ataque del enemigo, para
+## que machacar el botón no lo deje aturdido todo el rato.
 func _start_next_slash() -> void:
     _combo_buffered_inputs = 0
     _combo_queued = false
@@ -1274,9 +1286,9 @@ func _start_next_slash() -> void:
     if _combo_step == 1:
         _combo_step = 2
         _start_attack(&"attack 2", rising_slash_damage(), PlayerAction.ATTACK)
-        return
-    _combo_step = 1
-    _start_attack(&"attack", attack_1_damage, PlayerAction.ATTACK)
+    else:
+        _combo_step = 1
+        _start_attack(&"attack", attack_1_damage, PlayerAction.ATTACK)
     _attack_is_repeat = true
 
 
@@ -1347,7 +1359,9 @@ func _process_normal_movement(delta: float) -> void:
     var direction := _get_horizontal_input()
     var target_speed := direction * get_move_speed()
     var change_rate := acceleration if direction != 0.0 else deceleration
-    velocity.x = move_toward(velocity.x, target_speed, change_rate * delta)
+    # Si el tajo acaba durante el retroceso, este termina antes de volver a andar.
+    if not _apply_hit_recoil():
+        velocity.x = move_toward(velocity.x, target_speed, change_rate * delta)
 
     if not is_on_floor():
         velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
@@ -1372,7 +1386,9 @@ func _apply_jump_cut() -> void:
 
 
 func _process_attack_movement(delta: float) -> void:
-    if _attack_lunge_left > 0.0:
+    if _apply_hit_recoil():
+        pass
+    elif _attack_lunge_left > 0.0:
         # Paso corto al soltar el tajo: el peso de la espada arrastra al Player.
         _attack_lunge_left = maxf(_attack_lunge_left - delta, 0.0)
         var facing := -1.0 if sprite.flip_h else 1.0
@@ -1386,6 +1402,7 @@ func _process_attack_movement(delta: float) -> void:
 
 func _process_air_attack_movement(delta: float) -> void:
     # Conserva el impulso horizontal del salto; solo la caída se suaviza un poco.
+    _apply_hit_recoil()
     velocity.y = minf(velocity.y + gravity * 0.65 * delta, max_fall_speed)
     _jump_requested = false
     _apply_jump_cut()
@@ -1768,9 +1785,28 @@ func _update_attack_damage_window() -> void:
         else _damage_attack_overlaps(damage, knockback)
     )
     if connected:
+        if _current_attack_animation in [&"attack", &"attack 2", &"air attack"]:
+            _start_hit_recoil(facing)
         # El tajo repetido no aturde, pero se siente igual que el primero.
         var heavy := area == "blast" or (_current_attack_animation == &"attack 2" and GameManager.has_ability("combo_3"))
         _play_hit_impact(bool(hit.knockback), heavy)
+
+
+## Retroceso de Hollow Knight: el tajo que conecta echa al Player hacia atrás.
+func _start_hit_recoil(facing: float) -> void:
+    if hit_recoil_distance <= 0.0:
+        return
+    _hit_recoil_direction = -facing
+    _hit_recoil_left = hit_recoil_time
+    _attack_lunge_left = 0.0
+
+
+## Devuelve true si el retroceso manda en la velocidad horizontal este cuadro.
+func _apply_hit_recoil() -> bool:
+    if _hit_recoil_left <= 0.0:
+        return false
+    velocity.x = _hit_recoil_direction * hit_recoil_distance / maxf(hit_recoil_time, 0.01)
+    return true
 
 
 ## Hitstop y temblor al conectar con un enemigo: el peso de la espada se nota

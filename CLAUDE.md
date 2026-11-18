@@ -188,7 +188,7 @@ Ordenada en P72 (`docs/P72_ORGANIZACION_REPO.md`).
   - `combat/enemy_base.gd`, base de todo enemigo con IA;
   - `core/game_manager.gd`, el autoload `GameManager`;
   - `bosses/`, `ui/`, `fx/combat_fx.gd`, `transitions/`, `environment/` y `camera/`.
-- `docs/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P75. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+- `docs/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P76. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
   - `docs/historial/` guarda las etapas de sistemas reemplazados, los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)
@@ -205,7 +205,8 @@ Ordenada en P72 (`docs/P72_ORGANIZACION_REPO.md`).
   - Solo bloquean en una partida empezada con "Nueva partida"; al abrir un mapa directo, el Player las tiene todas.
   - Una habilidad nueva se añade a `ABILITY_DEFINITIONS`.
   - Nada necesario para avanzar se vende en la tienda.
-- El tajo descendente repetido no aturde (solo empuja el primero de la cadena), para que machacar no bloquee al enemigo.
+- Solo el primer tajo de una cadena empuja y aturde; los siguientes hacen daño sin cortar el ataque del enemigo, para que machacar no lo bloquee (P75).
+- El tajo que conecta echa al Player hacia atrás, como en Hollow Knight (`hit_recoil_distance`, P75).
 - Ráfaga (`combo_2`) acelera los dos tajos y Golpe final (`combo_3`) hace más fuerte el ascendente.
 - Al conectar un golpe, `UnderkingdomCombatFX.hit_stop` y `shake()` de la cámara (solo mueve el `offset`) le dan peso. Sus ajustes están en la categoría "Impacto" del Player (P36).
 
