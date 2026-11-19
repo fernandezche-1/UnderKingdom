@@ -83,3 +83,13 @@
 
 - Jugarla con F6 y ajustar los textos que no se entiendan.
 - Al añadir una pieza nueva, darle su cuarto en el script.
+
+## 6. Pisos
+
+- **A a C:** un cuarto por pieza de la Fase 2, en el orden de la ruta.
+- **D:** un cuarto por tileset nuevo, con una muestra que el constructor genera con `muestra: si` (P73).
+- **E:** las piezas de las minas y la mazmorra (enemigos y tileset). Se abrió cuando el D se llenó.
+- **F:** las de la ruina.
+- **G:** las de las profundidades y el infierno. Está lleno.
+
+Una pieza nueva necesita un piso H, y abrirlo obliga a regenerar la base de la zona de pruebas (`ROWS` de `galeria.py`). Por eso la prueba de sonidos de P76 está en el Modo dev y no en la galería.
