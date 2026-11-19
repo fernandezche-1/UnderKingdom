@@ -1,0 +1,288 @@
+{
+  "_leeme": "Fuente de verdad de los efectos de sonido (P76). Cada id es lo que el código pide con UnderkingdomAudio.play(&\"id\"). Tras cambiarlo: python3 herramientas/sonido/generar_registro.py. Campos en docs/P76_SONIDO.md.",
+  "sonidos": {
+    "espada_tajo": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Tajo descendente con espada (attack)",
+      "prompt": "Quick sword swing whoosh, sharp blade cutting through air, close-mic",
+      "duracion": 0.4, "variantes": 2, "volumen_db": -4.0, "tono_azar": 0.06,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "espada_tajo_ascendente": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Tajo ascendente con espada (attack 2)",
+      "prompt": "Upward sword slash whoosh, rising swish, crisp metallic edge",
+      "duracion": 0.4, "variantes": 2, "volumen_db": -4.0, "tono_azar": 0.06,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "espada_tajo_aereo": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Ataque aéreo (air attack)",
+      "prompt": "Fast spinning sword whoosh in the air, airy double swish",
+      "duracion": 0.45, "variantes": 1, "volumen_db": -4.0, "tono_azar": 0.05,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "puno": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Puñetazo sin espada (puch)",
+      "prompt": "Bare fist punch swing, short cloth whoosh",
+      "duracion": 0.3, "variantes": 1, "volumen_db": -5.0, "tono_azar": 0.08,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "golpe_carne": {
+      "lote": 1, "categoria": "combate", "bus": "Efectos",
+      "evento": "La espada o la bola de fuego da a un enemigo (destello de golpe)",
+      "prompt": "Sword slicing into flesh, short wet impact thud",
+      "duracion": 0.35, "variantes": 3, "volumen_db": -3.0, "tono_azar": 0.08,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "bloqueo": {
+      "lote": 1, "categoria": "combate", "bus": "Efectos",
+      "evento": "Golpe bloqueado, del Player o de un enemigo que se cubre",
+      "prompt": "Sword hitting a metal shield, sharp clang with a short ring",
+      "duracion": 0.5, "variantes": 2, "volumen_db": -4.0, "tono_azar": 0.06,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "parry": {
+      "lote": 1, "categoria": "combate", "bus": "Efectos",
+      "evento": "Parry del Player",
+      "prompt": "Bright metallic parry clang with a long shimmering ring",
+      "duracion": 0.8, "variantes": 1, "volumen_db": -2.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "guardia_rota": {
+      "lote": 1, "categoria": "combate", "bus": "Efectos",
+      "evento": "Guard Break, del Player o de un enemigo",
+      "prompt": "Heavy metal guard breaking, crunchy clang and rattle",
+      "duracion": 0.8, "variantes": 1, "volumen_db": -2.0, "tono_azar": 0.03,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "salto": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Salto",
+      "prompt": "Light jump, quick foot push off a stone floor with a soft cloth rustle",
+      "duracion": 0.25, "variantes": 2, "volumen_db": -8.0, "tono_azar": 0.06,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "aterrizaje": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Aterrizar tras una caída (señal landed)",
+      "prompt": "Feet landing on a stone floor, soft dull thud",
+      "duracion": 0.25, "variantes": 2, "volumen_db": -8.0, "tono_azar": 0.06,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "rodar": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Rodar en el suelo",
+      "prompt": "Body rolling on a stone floor, quick cloth rustle and tumble",
+      "duracion": 0.5, "variantes": 1, "volumen_db": -6.0, "tono_azar": 0.05,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "dash_aire": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Dash en el aire",
+      "prompt": "Quick air dash whoosh, short sharp gust",
+      "duracion": 0.35, "variantes": 1, "volumen_db": -5.0, "tono_azar": 0.05,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "jugador_dano": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "El Player recibe daño",
+      "prompt": "Young man short pained grunt, close-mic",
+      "duracion": 0.4, "variantes": 2, "volumen_db": -3.0, "tono_azar": 0.04,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "jugador_muerte": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Muere el Player",
+      "prompt": "Man dying groan, then body falling to a stone floor",
+      "duracion": 1.2, "variantes": 1, "volumen_db": -2.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "curacion": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Curación: poción, robo de vida, la Reina al curarse",
+      "prompt": "Soft magical healing chime, warm rising shimmer",
+      "duracion": 0.8, "variantes": 1, "volumen_db": -6.0, "tono_azar": 0.03,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "bola_fuego": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Sale la bola de fuego",
+      "prompt": "Fireball launched, whooshing burst of flame",
+      "duracion": 0.7, "variantes": 1, "volumen_db": -4.0, "tono_azar": 0.05,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "ultimate": {
+      "lote": 1, "categoria": "jugador", "bus": "Efectos",
+      "evento": "Ultimate (attack ultimate)",
+      "prompt": "Magical energy charging swell, then a heavy sword slash boom",
+      "duracion": 1.5, "variantes": 1, "volumen_db": -2.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+
+    "menu_mover": {
+      "lote": 2, "categoria": "interfaz", "bus": "Interfaz", "posicional": false, "intervalo": 0.06,
+      "evento": "Mover el foco en un menú (todos los botones y deslizadores)",
+      "prompt": "Soft short UI tick, muted wooden click",
+      "duracion": 0.12, "variantes": 1, "volumen_db": -10.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "menu_aceptar": {
+      "lote": 2, "categoria": "interfaz", "bus": "Interfaz", "posicional": false,
+      "evento": "Pulsar un botón de un menú",
+      "prompt": "Short medieval UI confirm, small metallic chime",
+      "duracion": 0.35, "variantes": 1, "volumen_db": -8.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "menu_pausa": {
+      "lote": 2, "categoria": "interfaz", "bus": "Interfaz", "posicional": false,
+      "evento": "Abrir el menú de pausa",
+      "prompt": "Soft low whoosh with a muffled thump, UI pause",
+      "duracion": 0.4, "variantes": 1, "volumen_db": -8.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "moneda": {
+      "lote": 2, "categoria": "objetos", "bus": "Efectos",
+      "evento": "Recoger una moneda",
+      "prompt": "Single gold coin pickup, bright metallic clink",
+      "duracion": 0.3, "variantes": 2, "volumen_db": -7.0, "tono_azar": 0.08,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "pocion_recoger": {
+      "lote": 2, "categoria": "objetos", "bus": "Efectos",
+      "evento": "Recoger una poción",
+      "prompt": "Small glass bottle picked up, glass clink and liquid slosh",
+      "duracion": 0.45, "variantes": 1, "volumen_db": -6.0, "tono_azar": 0.04,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "llave": {
+      "lote": 2, "categoria": "objetos", "bus": "Efectos",
+      "evento": "Recoger una llave",
+      "prompt": "Iron key picked up, metallic jingle",
+      "duracion": 0.6, "variantes": 1, "volumen_db": -4.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "fragmento_vida": {
+      "lote": 2, "categoria": "objetos", "bus": "Efectos",
+      "evento": "Recoger un fragmento de vida",
+      "prompt": "Crystal shard pickup, magical sparkling chime",
+      "duracion": 0.9, "variantes": 1, "volumen_db": -4.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "objeto_importante": {
+      "lote": 2, "categoria": "objetos", "bus": "Efectos",
+      "evento": "Espada, habilidad, atuendo, mejora encontrada o llama eterna",
+      "prompt": "Mystical item obtained, short ethereal choir and bell chime",
+      "duracion": 1.8, "variantes": 1, "volumen_db": -3.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "cofre_abrir": {
+      "lote": 2, "categoria": "objetos", "bus": "Efectos",
+      "evento": "Abrir un cofre",
+      "prompt": "Wooden chest opening, creaky hinge and lid thump",
+      "duracion": 1.0, "variantes": 1, "volumen_db": -4.0, "tono_azar": 0.03,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "palanca": {
+      "lote": 2, "categoria": "entorno", "bus": "Efectos",
+      "evento": "Tirar de una palanca o activar un sello",
+      "prompt": "Rusty iron lever pulled, heavy metal clunk",
+      "duracion": 0.6, "variantes": 1, "volumen_db": -3.0, "tono_azar": 0.03,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "puerta_cerrada": {
+      "lote": 2, "categoria": "entorno", "bus": "Efectos",
+      "evento": "Intentar abrir una puerta con llave sin tenerla",
+      "prompt": "Locked wooden door rattling, iron handle jiggle",
+      "duracion": 0.5, "variantes": 1, "volumen_db": -4.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "puerta_abrir": {
+      "lote": 2, "categoria": "entorno", "bus": "Efectos",
+      "evento": "Se abre una puerta con llave",
+      "prompt": "Heavy wooden dungeon door creaking open",
+      "duracion": 1.3, "variantes": 1, "volumen_db": -3.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "barrera_cerrar": {
+      "lote": 2, "categoria": "entorno", "bus": "Efectos",
+      "evento": "Se cierra una puerta, reja o trampilla (arena_barrier)",
+      "prompt": "Iron portcullis slamming down, heavy metal crash",
+      "duracion": 0.9, "variantes": 1, "volumen_db": -3.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "barrera_abrir": {
+      "lote": 2, "categoria": "entorno", "bus": "Efectos",
+      "evento": "Se abre una puerta, reja o trampilla (arena_barrier)",
+      "prompt": "Iron portcullis rising, chain rattle and stone grinding",
+      "duracion": 1.3, "variantes": 1, "volumen_db": -4.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "checkpoint": {
+      "lote": 2, "categoria": "entorno", "bus": "Efectos",
+      "evento": "Tocar un checkpoint",
+      "prompt": "Soft magical chime with a gentle candle flame whoosh",
+      "duracion": 1.0, "variantes": 1, "volumen_db": -5.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "objeto_romper": {
+      "lote": 2, "categoria": "entorno", "bus": "Efectos",
+      "evento": "Se rompe un objeto o una pared agrietada (breakable_object)",
+      "prompt": "Stone and wood breaking apart, crumbling debris falling",
+      "duracion": 1.0, "variantes": 2, "volumen_db": -3.0, "tono_azar": 0.05,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "ascensor": {
+      "lote": 2, "categoria": "entorno", "bus": "Efectos",
+      "evento": "Arranca el ascensor minero",
+      "prompt": "Old mine elevator starting, chain rattle and wooden platform creak",
+      "duracion": 1.8, "variantes": 1, "volumen_db": -3.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+
+    "enemigo_ataque": {
+      "lote": 3, "categoria": "enemigos", "bus": "Efectos",
+      "evento": "Ataque de un enemigo sin familia de sonido (sound_family vacía)",
+      "prompt": "Monster attack swing, short aggressive whoosh",
+      "duracion": 0.5, "variantes": 2, "volumen_db": -5.0, "tono_azar": 0.08,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "enemigo_dano": {
+      "lote": 3, "categoria": "enemigos", "bus": "Efectos",
+      "evento": "Daño a un enemigo sin familia de sonido",
+      "prompt": "Creature short hurt grunt",
+      "duracion": 0.4, "variantes": 2, "volumen_db": -6.0, "tono_azar": 0.08,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "enemigo_muerte": {
+      "lote": 3, "categoria": "enemigos", "bus": "Efectos",
+      "evento": "Muere un enemigo sin familia de sonido",
+      "prompt": "Creature death cry fading out, body collapsing",
+      "duracion": 1.0, "variantes": 2, "volumen_db": -4.0, "tono_azar": 0.06,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "aparicion": {
+      "lote": 3, "categoria": "enemigos", "bus": "Efectos",
+      "evento": "Aparece un enemigo de oleada o un jefe de arena (nube oscura)",
+      "prompt": "Dark magic puff, smoky whoosh",
+      "duracion": 0.7, "variantes": 1, "volumen_db": -4.0, "tono_azar": 0.05,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+
+    "jefe_inicio": {
+      "lote": 4, "categoria": "jefes", "bus": "Efectos", "posicional": false,
+      "evento": "Empieza el combate de una sala de jefe (boss_arena)",
+      "prompt": "Deep ominous drum hit with a low rumble",
+      "duracion": 2.0, "variantes": 1, "volumen_db": -2.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    },
+    "jefe_derrotado": {
+      "lote": 4, "categoria": "jefes", "bus": "Efectos", "posicional": false,
+      "evento": "Cae el jefe de una sala de jefe (boss_arena)",
+      "prompt": "Huge monster death roar fading into a deep rumble",
+      "duracion": 2.5, "variantes": 1, "volumen_db": -2.0, "tono_azar": 0.0,
+      "estado": "pendiente", "tomas": [], "elegidas": [], "nota": ""
+    }
+  }
+}

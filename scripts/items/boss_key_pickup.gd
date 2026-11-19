@@ -151,6 +151,7 @@ func _collect() -> void:
 		GameManager.grant_world1_boss_key()
 	else:
 		GameManager.grant_key(key_id)
+	UnderkingdomAudio.play(&"llave", global_position)
 	queue_free()
 
 

@@ -76,6 +76,7 @@ func _physics_process(_delta: float) -> void:
 					GameManager.consumed_objects[persistent_loot_key] = true
 					GameManager.request_autosave()
 				UnderkingdomCombatFX.pickup_sparkle(self)
+				UnderkingdomAudio.play(&"moneda" if pickup_type == "coin" else &"pocion_recoger", global_position)
 				queue_free()
 				return
 

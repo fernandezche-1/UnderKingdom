@@ -95,6 +95,7 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   - `escenas/objetos/ascensor.tscn`: ascensor minero (`:C:`), con `requires_encounter` (P60).
   - `escenas/objetos/atuendo.tscn`: atuendo que se recoge (`outfit_id`) (P69); de él hereda la espada oxidada.
   - `escenas/items/mejora_encontrada.tscn`: mejora del mapa (`FOUND_UPGRADE_DEFINITIONS`) (P51, P58).
+  - Sonido (P76): `UnderkingdomAudio.play(&"id", posicion)`, con el id en `assets/sonidos/catalogo.json`. Cada enemigo suena por su `sound_family`. Los sonidos se generan y se revisan con la skill `sonidos` (ElevenLabs).
   - `escenas/items/fragmento_vida.tscn`: fragmento de vida; 4 dan un corazón (P54).
   - `escenas/items/llama_eterna.tscn`: llama eterna, que da la llave `antorcha` (P65).
   - `escenas/items/reliquia_habilidad.tscn`: reliquia que da una habilidad (P35).
@@ -165,13 +166,15 @@ Ordenada en P72 (`docs/P72_ORGANIZACION_REPO.md`).
     - La colisión de cada pieza se deduce de la opacidad de sus esquinas, así que un tileset nuevo solo usa piezas macizas en los bloques.
   - `macro_mapa/`: `verificar_mundo.py`, `datos_atlas.py` y `macro_mapa.py`;
   - `sprites/`: `tira_ia_a_hoja.py` y el generador del Fire Knight;
-  - `zona_pruebas/galeria.py`.
+  - `zona_pruebas/galeria.py`;
+  - `sonido/sonidos.py`: procesa, integra y registra los efectos de sonido (P76).
 - `archivo/` (`archivo/README.md`):
   - `tiles_v1/`: los niveles de antes, por los que aún corre la ruta;
   - `mapas_viejos/`: los mapas hechos a mano;
   - `sin_uso/`, con `.gdignore`: lo que nada referencia.
 - `assets/`:
   - `cinematica/`;
+  - `sonidos/`: los efectos de sonido, con `catalogo.json` (fuente de verdad) y `ORIGEN.txt` (P76);
   - `personajes/`: el arte propio del protagonista, con sus fuentes `*_ia`;
   - `prision/`;
   - `terceros/<pack>/`: cada pack con su licencia y un `ORIGEN.txt`. Solo lo que se usa; un pack nuevo va aquí con su `ORIGEN.txt`.
@@ -187,8 +190,9 @@ Ordenada en P72 (`docs/P72_ORGANIZACION_REPO.md`).
   - `player/player.gd`;
   - `combat/enemy_base.gd`, base de todo enemigo con IA;
   - `core/game_manager.gd`, el autoload `GameManager`;
-  - `bosses/`, `ui/`, `fx/combat_fx.gd`, `transitions/`, `environment/` y `camera/`.
-- `docs/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P76. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+  - `bosses/`, `ui/`, `fx/combat_fx.gd`, `transitions/`, `environment/` y `camera/`;
+  - `audio/audio_manager.gd`, el autoload `Sonido`, y `audio/registro_sonidos.gd`, generado.
+- `docs/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P77. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
   - `docs/historial/` guarda las etapas de sistemas reemplazados, los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)

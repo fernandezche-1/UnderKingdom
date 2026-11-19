@@ -79,5 +79,11 @@ func _collect() -> void:
     _collected = true
     set_deferred("monitoring", false)
     UnderkingdomCombatFX.pickup_sparkle(self)
+    UnderkingdomAudio.play(_pickup_sound(), global_position)
     _grant()
     queue_free()
+
+
+## Sonido al recogerlo (P76); el fragmento de vida lo cambia.
+func _pickup_sound() -> StringName:
+    return &"objeto_importante"

@@ -119,6 +119,7 @@ func _try_open(side: float) -> void:
     # puerta está junto al borde del mapa.
     var unlocked := GameManager.has_sword if requires_sword else GameManager.has_key(key_id)
     if not unlocked:
+        UnderkingdomAudio.play(&"puerta_cerrada", global_position)
         if locked_dialogue_path.is_empty():
             _show_message(locked_message, side)
         else:
@@ -126,6 +127,7 @@ func _try_open(side: float) -> void:
         return
     GameManager.mark_object_consumed(self)
     open()
+    UnderkingdomAudio.play(&"puerta_abrir", global_position)
     _show_message(opened_message, side)
 
 

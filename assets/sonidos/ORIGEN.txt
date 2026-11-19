@@ -1,0 +1,7 @@
+Efectos de sonido de UnderKingdom (P76, docs/P76_SONIDO.md).
+
+Origen: generados con ElevenLabs, modelo eleven_text_to_sound_v3, desde la
+cuenta del proyecto (plan de pago Starter, que permite el uso comercial),
+a partir de 2026-11-19. El prompt de cada sonido está en catalogo.json.
+Procesados con ffmpeg por herramientas/sonido/sonidos.py: silencio recortado,
+mono 44.1 kHz 16 bit y pico a -1 dB.

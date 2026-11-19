@@ -11,6 +11,8 @@ class_name UnderkingdomDevMode
 ## Con el panel abierto, las teclas 1-9 o un clic activan cada opción.
 ## Tecla N: notas de prueba (P74, dev_notes.gd). Pausa el juego para señalar
 ## con el ratón y escribir una nota, que va a notas_prueba/notas.md.
+## "Probar sonido siguiente" recorre los sonidos con tomas aprobadas (P76), en
+## el orden del catálogo, y los hace sonar junto al Player.
 
 ## Llaves de jefe de la ruta de tiles. Añadir aquí la de cada mundo nuevo.
 const BOSS_KEY_IDS: Array[String] = ["minas_caballero"]
@@ -35,6 +37,7 @@ const OPTIONS: Array[Dictionary] = [
     {"text": "Dar espada", "action": "_grant_sword"},
     {"text": "Siguiente atuendo", "action": "_grant_next_outfit"},
     {"text": "Mostrar coordenadas", "flag": "show_coords", "badge": "coords"},
+    {"text": "Probar sonido siguiente", "action": "_play_next_sound"},
 ]
 
 var available: bool = false
@@ -52,6 +55,8 @@ var _panel: PanelContainer
 var _badge: Label
 var _buttons: Array[Button] = []
 var _notes: UnderkingdomDevNotes
+var _sound_index: int = -1
+var _last_sound_text: String = ""
 
 
 func _ready() -> void:
@@ -165,6 +170,21 @@ func _grant_next_outfit() -> void:
         GameManager.grant_outfit(wanted, _player())
 
 
+func _play_next_sound() -> void:
+    var ids: Array[StringName] = []
+    for id: StringName in UnderkingdomAudio.REGISTRO.SONIDOS:
+        if UnderkingdomAudio.has_sound(id):
+            ids.append(id)
+    if ids.is_empty():
+        _last_sound_text = "ninguno aprobado"
+        return
+    _sound_index = (_sound_index + 1) % ids.size()
+    var id := ids[_sound_index]
+    var player := _player()
+    UnderkingdomAudio.play(id, player.global_position if player != null else Vector2.INF)
+    _last_sound_text = "%s (%d/%d)" % [id, _sound_index + 1, ids.size()]
+
+
 func _unlock_all_abilities() -> void:
     for ability_id: String in GameManager.ABILITY_DEFINITIONS:
         GameManager.unlock_ability(ability_id)
@@ -200,6 +220,8 @@ func _build_ui() -> void:
         var button := Button.new()
         # Sin foco: si no, Espacio (saltar) activaría el último botón pulsado.
         button.focus_mode = Control.FOCUS_NONE
+        # Sin el sonido de los menús: taparía el de "Probar sonido".
+        button.set_meta(&"sin_sonido", true)
         button.alignment = HORIZONTAL_ALIGNMENT_LEFT
         button.add_theme_font_size_override("font_size", FONT_SIZE)
         for state in ["normal", "hover", "pressed", "disabled", "focus"]:
@@ -239,6 +261,8 @@ func _refresh() -> void:
         var button: Button = _buttons[index]
         var text: String = "%d  %s" % [(index + 1) % 10, option.text]
         var color: Color = COLOR_ACTION
+        if option.get("action", "") == "_play_next_sound" and _last_sound_text != "":
+            text += ": " + _last_sound_text
         if option.has("flag"):
             var on: bool = bool(get(String(option.flag)))
             text += ": SÍ" if on else ": no"

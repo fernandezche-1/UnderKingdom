@@ -2,6 +2,8 @@ extends RefCounted
 class_name UnderkingdomCombatFX
 
 ## Efectos visuales de combate (impacto, muerte, bloqueo, Guard Break, curación).
+## Los que tienen sonido lo piden a UnderkingdomAudio (P76): así suenan igual
+## para el Player y para los enemigos.
 ## Usa self_modulate para no pisar el parpadeo de invulnerabilidad ni el aviso
 ## de Ultimate, que trabajan sobre modulate.
 
@@ -60,6 +62,7 @@ static func hit_flash(body: Node) -> void:
     _flash(body.get("sprite") as CanvasItem, HIT_COLOR, 0.12)
     if body is Node2D:
         play_sprite(body as Node2D, &"impacto", _body_center(body as Node2D))
+        UnderkingdomAudio.play(&"golpe_carne", (body as Node2D).global_position)
 
 
 ## Explosión al morir, para enemigos sin animación de muerte.
@@ -118,26 +121,31 @@ static func _sprite_frames(fx_name: StringName) -> SpriteFrames:
 
 ## Nube oscura al aparecer un enemigo de oleada o un jefe de arena.
 static func spawn_puff(body: Node2D) -> void:
+    _play_sound(&"aparicion", body)
     _burst(body, Color(0.45, 0.35, 0.6), 18, 60.0, 180.0, 0.5, Vector2(0.0, -40.0))
 
 
 ## Parry: destello frío más fuerte que un bloqueo normal.
 static func parry(body: Node2D, sprite: CanvasItem) -> void:
+    _play_sound(&"parry", body)
     _burst(body, PARRY_COLOR, 14, 110.0, 180.0, 0.35, Vector2.ZERO)
     _flash(sprite, PARRY_COLOR, 0.25)
 
 
 static func block_spark(body: Node2D, sprite: CanvasItem) -> void:
+    _play_sound(&"bloqueo", body)
     _burst(body, BLOCK_COLOR, 6, 45.0, 180.0, 0.25, Vector2(0.0, 120.0))
     _flash(sprite, BLOCK_COLOR, 0.12)
 
 
 static func guard_break(body: Node2D, sprite: CanvasItem) -> void:
+    _play_sound(&"guardia_rota", body)
     _burst(body, GUARD_BREAK_COLOR, 18, 90.0, 180.0, 0.5, Vector2(0.0, 160.0))
     _flash(sprite, GUARD_BREAK_COLOR, 0.35)
 
 
 static func heal(body: Node2D, sprite: CanvasItem) -> void:
+    _play_sound(&"curacion", body)
     # Partículas que suben despacio, como un brillo de curación.
     _burst(body, HEAL_COLOR, 10, 28.0, 50.0, 0.6, Vector2(0.0, -40.0))
     _flash(sprite, HEAL_COLOR, 0.3)
@@ -183,6 +191,11 @@ static func _burst(
     particles.global_position = _body_center(body)
     particles.finished.connect(particles.queue_free)
     particles.emitting = true
+
+
+static func _play_sound(id: StringName, body: Node2D) -> void:
+    if is_instance_valid(body) and body.is_inside_tree():
+        UnderkingdomAudio.play(id, body.global_position)
 
 
 static func _flash(sprite: CanvasItem, color: Color, duration: float) -> void:

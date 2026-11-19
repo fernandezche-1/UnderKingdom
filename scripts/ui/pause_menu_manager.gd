@@ -32,6 +32,7 @@ func _input(event: InputEvent) -> void:
 		get_tree().root.add_child(_overlay)
 
 	_overlay.open_pause(player)
+	UnderkingdomAudio.play(&"menu_pausa")
 	get_tree().paused = true
 	get_viewport().set_input_as_handled()
 

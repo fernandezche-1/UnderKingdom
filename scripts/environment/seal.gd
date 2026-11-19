@@ -67,6 +67,7 @@ func _activate(silent: bool) -> void:
     GameManager.mark_encounter_completed(encounter_id)
     if not silent:
         _play_feedback()
+        UnderkingdomAudio.play(&"palanca", global_position)
     pulled.emit()
     if GameManager.get_seal_count(seal_group) >= seal_total:
         GameManager.mark_encounter_completed(GameManager.seal_group_encounter(seal_group))

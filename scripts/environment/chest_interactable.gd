@@ -74,6 +74,7 @@ func _toggle_chest() -> void:
         GameManager.consumed_objects[chest_key] = true
         GameManager.request_autosave()
     _opening = true
+    UnderkingdomAudio.play(&"cofre_abrir", global_position)
     if sprite_frames != null and sprite_frames.has_animation(animation) and sprite_frames.get_frame_count(animation) > 1:
         play()
         await animation_finished

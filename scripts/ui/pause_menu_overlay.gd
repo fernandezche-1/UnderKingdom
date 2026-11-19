@@ -242,6 +242,14 @@ func _connect_controls() -> void:
 	$Interfaz/PanelMenu/Margen/BotonesPausa/Salir.pressed.connect(Callable(pause_manager, "quit_game"))
 	$Interfaz/PanelMenu/Margen/ControlesOpciones/Volver.pressed.connect(show_pause_menu)
 	volume_slider.value_changed.connect(_on_master_volume_changed)
+	# Efectos e interfaz por separado (P76), debajo del volumen general.
+	var volume_row := volume_slider.get_parent()
+	var effects_row := UnderkingdomAudio.make_volume_row("Efectos", &"Efectos")
+	var interface_row := UnderkingdomAudio.make_volume_row("Interfaz", &"Interfaz")
+	options_controls.add_child(effects_row)
+	options_controls.move_child(effects_row, volume_row.get_index() + 1)
+	options_controls.add_child(interface_row)
+	options_controls.move_child(interface_row, effects_row.get_index() + 1)
 	fullscreen_toggle.toggled.connect(DisplaySettings.set_fullscreen)
 	DisplaySettings.fullscreen_changed.connect(fullscreen_toggle.set_pressed_no_signal)
 
@@ -602,7 +610,7 @@ func _refresh_options() -> void:
 func _on_master_volume_changed(value: float) -> void:
 	_update_volume_label(value)
 	if _master_bus >= 0:
-		AudioServer.set_bus_volume_db(_master_bus, linear_to_db(maxf(value, 0.0001)))
+		UnderkingdomAudio.set_volume(&"Master", value)
 
 
 func _update_volume_label(value: float) -> void:

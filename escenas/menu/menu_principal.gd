@@ -283,6 +283,10 @@ func _build_options() -> void:
 	volume_row.add_child(_volume_value)
 	_update_volume_label(volume_slider.value)
 
+	# Efectos e interfaz por separado (P76); se guardan en user://ajustes.cfg.
+	_options_panel.add_child(UnderkingdomAudio.make_volume_row("Efectos", &"Efectos"))
+	_options_panel.add_child(UnderkingdomAudio.make_volume_row("Interfaz", &"Interfaz"))
+
 	var fullscreen := CheckButton.new()
 	fullscreen.name = "PantallaCompleta"
 	fullscreen.text = "Pantalla completa"
@@ -590,7 +594,7 @@ func _on_master_volume_changed(value: float) -> void:
 	_update_volume_label(value)
 	if _master_bus < 0:
 		return
-	AudioServer.set_bus_volume_db(_master_bus, linear_to_db(maxf(value, 0.0001)))
+	UnderkingdomAudio.set_volume(&"Master", value)
 
 
 func _update_volume_label(value: float) -> void:

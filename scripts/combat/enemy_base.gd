@@ -120,6 +120,12 @@ enum AIState {
 ## Ajuste fino de la altura de la barra (negativo = más arriba).
 @export var health_bar_offset_y: float = 0.0
 
+@export_category("Sonido")
+## Familia de sonidos (P76): ataca, recibe daño y muere con los ids
+## <familia>_ataque, <familia>_dano y <familia>_muerte del catálogo
+## (assets/sonidos/catalogo.json). Vacía usa los de "enemigo".
+@export var sound_family: StringName = &""
+
 @export_category("Prueba")
 @export var remove_on_death: bool = true
 
@@ -171,6 +177,25 @@ func _ready() -> void:
     _face_direction(_patrol_direction)
     _play_if_exists(&"idle")
     _ensure_health_bar()
+    _connect_sounds()
+
+
+func _connect_sounds() -> void:
+    var family := String(sound_family) if sound_family != &"" else "enemigo"
+    var attack_id := StringName(family + "_ataque")
+    var hurt_id := StringName(family + "_dano")
+    var death_id := StringName(family + "_muerte")
+    attack_started.connect(func(_animation_name: StringName, _damage: float) -> void:
+        UnderkingdomAudio.play(attack_id, global_position)
+    )
+    damaged.connect(func(_amount: float) -> void:
+        # El golpe que mata suena a muerte, no a daño.
+        if not dead and current_health > 0.0:
+            UnderkingdomAudio.play(hurt_id, global_position)
+    )
+    died.connect(func() -> void:
+        UnderkingdomAudio.play(death_id, global_position)
+    )
 
 
 func _physics_process(delta: float) -> void:

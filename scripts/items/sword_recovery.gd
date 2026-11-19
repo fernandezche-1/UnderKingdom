@@ -90,6 +90,7 @@ func _recover(player: UnderkingdomPlayer) -> void:
 		return
 	GameManager.mark_object_consumed(self)
 	UnderkingdomCombatFX.pickup_sparkle(self)
+	UnderkingdomAudio.play(&"objeto_importante", global_position)
 	var hud := player.get_node_or_null("PlayerHUD")
 	if hud != null and hud.has_method("show_story_notice"):
 		hud.call("show_story_notice", notice_title, notice_text)

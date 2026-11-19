@@ -101,6 +101,7 @@ func _start_combat() -> void:
     state = State.BOSS_INTRO
     trigger.set_deferred("monitoring", false)
     _set_closed(doors_root, true)
+    UnderkingdomAudio.play(&"jefe_inicio")
     combat_started.emit()
     _show_notice(boss_message)
     _after(boss_intro_delay, _spawn_boss)
@@ -130,6 +131,7 @@ func _spawn_boss() -> void:
 
 
 func _on_boss_died() -> void:
+    UnderkingdomAudio.play(&"jefe_derrotado")
     boss_defeated.emit()
 
 

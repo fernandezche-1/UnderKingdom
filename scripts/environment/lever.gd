@@ -75,6 +75,7 @@ func pull() -> void:
     # Abre las barreras que escuchan este id y guarda la partida.
     GameManager.mark_encounter_completed(encounter_id)
     _play_feedback()
+    UnderkingdomAudio.play(&"palanca", global_position)
     pulled.emit()
 
 

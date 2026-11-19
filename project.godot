@@ -23,6 +23,7 @@ GameManager="*res://scripts/core/game_manager.gd"
 PauseMenu="*res://scripts/ui/pause_menu_manager.gd"
 DevMode="*res://scripts/core/dev_mode.gd"
 DisplaySettings="*res://scripts/core/display_settings.gd"
+Sonido="*res://scripts/audio/audio_manager.gd"
 
 [display]
 

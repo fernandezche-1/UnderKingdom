@@ -16,3 +16,6 @@ __MACOSX/
 
 # Notas de prueba del Modo dev (P74), locales
 notas_prueba/
+
+# Tomas en bruto de ElevenLabs y su versión procesada (P76), locales
+sonidos_tomas/

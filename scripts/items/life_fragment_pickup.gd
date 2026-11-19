@@ -19,3 +19,7 @@ func _already_owned() -> bool:
 
 func _grant() -> void:
 	GameManager.grant_life_fragment(fragment_id)
+
+
+func _pickup_sound() -> StringName:
+	return &"fragmento_vida"

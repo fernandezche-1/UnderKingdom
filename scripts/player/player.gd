@@ -10,6 +10,8 @@ signal damaged(amount: float)
 signal died
 signal respawned
 signal attack_started(animation_name: StringName, damage: float)
+## Al tocar el suelo tras caer a landing_sound_min_speed o más (P76).
+signal landed(fall_speed: float)
 
 enum PlayerAction {
     NORMAL,
@@ -211,6 +213,11 @@ const ATTACK_PROFILES := {
 ## (en la hoja, la bola del cuadro 4 está en x 159, y 96 de 288x128).
 @export var fireball_spawn_offset: Vector2 = Vector2(16.0, 32.0)
 
+@export_category("Sonido")
+## Velocidad de caída mínima (px/s) para que aterrizar suene y emita `landed`:
+## deja fuera los saltitos de las escaleras y los bordes de las rampas.
+@export_range(0.0, 1000.0, 10.0) var landing_sound_min_speed: float = 120.0
+
 @export_category("Pruebas")
 @export var enable_debug_keys: bool = false
 @export var show_debug_hud: bool = false
@@ -349,6 +356,7 @@ func _ready() -> void:
     _harapos_sprite_frames = _armed_sprite_frames
     _select_outfit_look()
     sprite.animation_changed.connect(_on_sprite_animation_changed)
+    _connect_sounds()
     GameManager.outfit_changed.connect(_on_outfit_changed)
     set_sword_equipped(GameManager.has_sword)
     floor_max_angle = deg_to_rad(max_stair_slope_degrees)
@@ -701,7 +709,10 @@ func _physics_process(delta: float) -> void:
     var requested_horizontal_direction := horizontal_input
     if is_zero_approx(requested_horizontal_direction):
         requested_horizontal_direction = signf(velocity_before_slide.x)
+    var was_on_floor := is_on_floor()
     move_and_slide()
+    if not was_on_floor and is_on_floor() and velocity_before_slide.y >= landing_sound_min_speed:
+        landed.emit(velocity_before_slide.y)
     var movement_function := "_process_normal_movement"
     if _action == PlayerAction.AIR_DASH:
         movement_function = "_process_air_dash"
@@ -859,6 +870,7 @@ func request_roll() -> void:
     _invulnerability_left = maxf(_invulnerability_left, _action_total_time * 0.82)
     _enable_roll_enemy_passthrough()
     sprite.play(&"roll")
+    UnderkingdomAudio.play(&"rodar", global_position)
 
 
 ## Rodar pulsado en el aire. Solo con la habilidad, sin acción en curso y una
@@ -881,6 +893,7 @@ func _request_air_dash() -> void:
     # Arte provisional (R5): la animación de rodar, apretada al tiempo del dash.
     sprite.play(&"roll")
     sprite.speed_scale = maxf(_animation_duration(&"roll") / air_dash_time, 1.0)
+    UnderkingdomAudio.play(&"dash_aire", global_position)
 
 
 func _process_air_dash() -> void:
@@ -1141,6 +1154,7 @@ func _update_fireball_release() -> void:
         facing,
         fireball_damage
     )
+    UnderkingdomAudio.play(&"bola_fuego", global_position)
 
 
 func _start_attack(animation_name: StringName, damage: float, action_type: PlayerAction) -> void:
@@ -1175,6 +1189,32 @@ func _start_attack(animation_name: StringName, damage: float, action_type: Playe
     sprite.frame = first_frame
     sprite.frame_progress = 0.0
     attack_started.emit(animation_name, damage)
+
+
+## Sonido de cada ataque por su animación (P76).
+const ATTACK_SOUNDS: Dictionary = {
+    &"attack": &"espada_tajo",
+    &"attack 2": &"espada_tajo_ascendente",
+    &"air attack": &"espada_tajo_aereo",
+    &"puch": &"puno",
+    &"attack ultimate": &"ultimate",
+}
+
+
+func _connect_sounds() -> void:
+    attack_started.connect(func(animation_name: StringName, _damage: float) -> void:
+        if ATTACK_SOUNDS.has(animation_name):
+            UnderkingdomAudio.play(ATTACK_SOUNDS[animation_name], global_position)
+    )
+    damaged.connect(func(_amount: float) -> void:
+        UnderkingdomAudio.play(&"jugador_dano", global_position)
+    )
+    died.connect(func() -> void:
+        UnderkingdomAudio.play(&"jugador_muerte", global_position)
+    )
+    landed.connect(func(_fall_speed: float) -> void:
+        UnderkingdomAudio.play(&"aterrizaje", global_position)
+    )
 
 
 func _update_combat_timers(delta: float) -> void:
@@ -1369,6 +1409,7 @@ func _process_normal_movement(delta: float) -> void:
     if _jump_requested and is_on_floor():
         velocity.y = get_jump_velocity()
         _jump_rising = true
+        UnderkingdomAudio.play(&"salto", global_position)
     _jump_requested = false
     _apply_jump_cut()
 

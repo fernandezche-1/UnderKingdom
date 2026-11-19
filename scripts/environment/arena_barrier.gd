@@ -58,6 +58,9 @@ func open() -> void:
 
 
 func set_closed(value: bool, animated: bool = true) -> void:
+    # Suena solo al cambiar con animación: no al cargar el mapa ya abierta.
+    if animated and value != closed and is_inside_tree():
+        UnderkingdomAudio.play(&"barrera_cerrar" if value else &"barrera_abrir", global_position)
     closed = value
     # Diferido: se suele llamar desde la señal de un Area2D (consulta de física).
     collision.set_deferred("disabled", not value)

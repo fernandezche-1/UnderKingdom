@@ -110,6 +110,7 @@ func _break_object(give_drops: bool = true) -> void:
 
 
 func _play_break_feedback() -> void:
+    UnderkingdomAudio.play(&"objeto_romper", global_position)
     if break_puff:
         UnderkingdomCombatFX.death_puff(self)
     if break_shake_strength <= 0.0:

@@ -113,6 +113,7 @@ func travel(player: Node = null) -> void:
 	if player != null and player.has_method("set_controls_locked"):
 		player.call("set_controls_locked", true)
 	_rattle_left = travel_time
+	UnderkingdomAudio.play(&"ascensor", global_position)
 	var camera := get_viewport().get_camera_2d()
 	if camera != null and camera.has_method("shake") and shake_strength > 0.0:
 		camera.call("shake", shake_strength, travel_time)

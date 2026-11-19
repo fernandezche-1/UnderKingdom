@@ -26,6 +26,8 @@ func _on_body_entered(body: Node2D) -> void:
 		body.call("set_spawn_point", point)
 	var checkpoint_id := "%s|%s" % [get_tree().current_scene.scene_file_path, get_path()]
 	GameManager.save_checkpoint(body, checkpoint_id, point)
+	if not already_saved:
+		UnderkingdomAudio.play(&"checkpoint", global_position)
 	if not already_saved and message != "":
 		_show_message()
 
