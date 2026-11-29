@@ -140,7 +140,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
   - `constructor_mapas/`: `construir_mapa.tscn` genera la escena desde el `.txt` y elige la familia (`tng` o `tog`) por el prefijo `tiles_`. Cada tileset está en `baldosas/<nombre>.gd`: hoy `mazmorra` (CC0), `cementerio`, `castillo`, `calabozo`, `minas` y `mazmorra_reina`, hechos sobre el atlas de `mazmorra` (`calabozo`, sobre el de `castillo`).
     - La colisión de cada pieza se deduce de la opacidad de sus esquinas, así que un tileset nuevo solo usa piezas macizas en los bloques.
   - `macro_mapa/`: `verificar_mundo.py`, `datos_atlas.py` y `macro_mapa.py`;
-  - `fotogramas/`: `tira_ia_a_hoja.py` y el generador del Fire Knight;
+  - `fotogramas/`: `tira_ia_a_hoja.py`, `hoja_recortada_a_hoja.py` (hojas ya recortadas, como rodar y cubrirse de `v4-2`) y el generador del Fire Knight;
   - `zona_pruebas/galeria.py`.
 - `personajes/`: `jugador/` (`player.tscn`, `prisn.tscn`, `player.gd`), `enemigos/` (con `enemy_base` en `sistemas/combate/`), `jefes/` (escenas y scripts) y `npc/`.
 - `objetos/`: `entorno/` (palancas, sellos, rompibles, cofres, ascensor, el atuendo que se recoge, la espada oxidada…), `recogibles/` y `equipo/` (los SpriteFrames de los atuendos, como `fire_knight.tres`).

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csd4var7514nq"
-path="res://.godot/imported/roll.png-eb05279fdad1ea1545cf58bf01b6c4d1.ctex"
+uid="uid://7cjxcaur48w4"
+path="res://.godot/imported/original_ia.png-556d77c5b0b7a7cc838322f8618da51a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://graficos/personajes/jugador/espada/roll.png"
-dest_files=["res://.godot/imported/roll.png-eb05279fdad1ea1545cf58bf01b6c4d1.ctex"]
+source_file="res://graficos/personajes/jugador/espada/rodar_ia/original_ia.png"
+dest_files=["res://.godot/imported/original_ia.png-556d77c5b0b7a7cc838322f8618da51a.ctex"]
 
 [params]
 
