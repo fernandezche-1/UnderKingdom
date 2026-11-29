@@ -13,3 +13,6 @@ Desktop.ini
 .DS_Store
 __MACOSX/
 *.backup*
+
+# Notas de prueba del Modo dev (P74), locales
+notas_prueba/

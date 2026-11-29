@@ -187,10 +187,11 @@ const ABILITY_DEFINITIONS := {
 	"air_dash": {"name": "Dash en el aire", "hint": "Shift en el aire: impulso horizontal, una vez por salto"},
 }
 ## Con las que empieza una partida nueva. Las que todavía no tienen dónde
-## conseguirse (minijefe del tajo aéreo, tienda de parry y robo de vida)
-## siguen aquí hasta que se coloque su fuente. La adrenalina ya salió: la da
-## el Crystal Mauler (BossArena.ability_reward, P63).
-const STARTING_ABILITIES: Array[String] = ["air_attack", "parry", "lifesteal"]
+## conseguirse (minijefe del tajo aéreo, tienda del parry) siguen aquí hasta
+## que se coloque su fuente. La adrenalina ya salió: la da el Crystal Mauler
+## (BossArena.ability_reward, P63). El robo de vida salió en P75: ya no se
+## empieza con él y todavía no tiene dónde conseguirse.
+const STARTING_ABILITIES: Array[String] = ["air_attack", "parry"]
 
 ## Solo una partida empezada desde "Nueva partida" exige desbloquear. Al abrir
 ## un mapa directo desde el editor (o el Mundo 1 viejo) el Player tiene todo.
