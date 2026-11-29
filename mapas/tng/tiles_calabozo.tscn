@@ -22,7 +22,7 @@
 [ext_resource type="PackedScene" path="res://objetos/entorno/cofre.tscn" id="20_rn5wf"]
 [ext_resource type="Texture2D" path="res://graficos/terceros/baldosas_mazmorra/Dungeon Tile Set.png" id="21_h30h6"]
 [ext_resource type="Script" path="res://sistemas/entorno/chest_interactable.gd" id="22_sv8iv"]
-[ext_resource type="PackedScene" path="res://personajes/jugador/player.tscn" id="23_h3815"]
+[ext_resource type="PackedScene" path="res://personajes/jugador/prisn.tscn" id="23_h3815"]
 [ext_resource type="Script" path="res://personajes/jugador/player.gd" id="24_onctt"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rcwrs"]
