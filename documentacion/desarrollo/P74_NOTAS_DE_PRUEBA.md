@@ -4,9 +4,9 @@
 - En el juego no se veían ni las celdas en piezas ni qué nodo o letra del `.txt` es cada cosa.
 - Ahora, con la tecla N del Modo dev, se pausa el juego, se señala con el ratón y se escribe una nota. La nota queda en `notas_prueba/notas.md` con todo lo necesario para pedir después los cambios.
 - Cambian:
-  - `scripts/core/dev_mode.gd`: la tecla N y la opción "Mostrar coordenadas";
+  - `sistemas/nucleo/dev_mode.gd`: la tecla N y la opción "Mostrar coordenadas";
   - `.gitignore`: `notas_prueba/`.
-- Nuevo: `scripts/core/dev_notes.gd` (`UnderkingdomDevNotes`), hijo del autoload `DevMode`.
+- Nuevo: `sistemas/nucleo/dev_notes.gd` (`UnderkingdomDevNotes`), hijo del autoload `DevMode`.
 - Sin guardado nuevo. Como el Modo dev, solo funciona en builds de depuración.
 
 ## 1. Cómo se usa
@@ -30,10 +30,10 @@ Cada nota se añade al final de `notas_prueba/notas.md`:
 ## 3 · 2026-11-18 21:04 · tiles_infierno_combate
 quitar este diablillo, sobra con las calaveras
 - Player: (50, 12)
-- Señalado: Diablillo1 (res://escenas/enemigos/diablillo.tscn) en (38, 9), de la base: letra `d` en (38, 9) de mapas_texto/tiles_infierno.txt
+- Señalado: Diablillo1 (res://personajes/enemigos/diablillo.tscn) en (38, 9), de la base: letra `d` en (38, 9) de mapas/fuentes/tng/tiles_infierno.txt
 - Destino: (70, 22), letra `#`
 - Dentro de: SistemasMapa/ArenaColiseo/Activador
-- Escena: res://escenas/mapas/tiles_infierno_combate.tscn
+- Escena: res://mapas/tng/tiles_infierno_combate.tscn
 - Captura: capturas/0003.png
 ```
 
@@ -76,7 +76,7 @@ quitar este diablillo, sobra con las calaveras
 - **Base o `_combate`:**
   - de `tiles_<zona>_combate.tscn` se lee la base `tiles_<zona>.tscn`;
   - las rutas de nodo de la base y las posiciones guardadas salen de `PackedScene.get_state()`;
-  - el `.txt` es `mapas_texto/<base>.txt`, con la rejilla tras `---`;
+  - el `.txt` es `mapas/fuentes/tng/<base>.txt` (la zona de pruebas, `mapas/fuentes/tog/pruebas/`), con la rejilla tras `---`;
   - vale para la zona de pruebas (`zona_pruebas.txt`) y para `tiles_mineria`.
 - Prueba sin ventana (2026-11-18), en el infierno: 18 comprobaciones bien.
   - un diablillo de la base con su letra `d` en (38, 9), aunque ya se había movido;

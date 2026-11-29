@@ -5,7 +5,7 @@
   - El tajo ascendente aturdía siempre y cortaba el ataque del enemigo. Como sale uno de cada dos tajos, machacando el enemigo quedaba aturdido sin fin y no podía responder.
   - El lunge del tajo descendente dejaba al Player pegado al enemigo, empujándolo.
 - Ahora el tajo que conecta echa al Player hacia atrás, como en Hollow Knight, y machacar ya no deja al enemigo sin atacar.
-- Cambia `scripts/player/player.gd`. Es la base de la espada, así que vale para todos los atuendos: E2-E5 solo suman sus bonos encima.
+- Cambia `personajes/jugador/player.gd`. Es la base de la espada, así que vale para todos los atuendos: E2-E5 solo suman sus bonos encima.
 - Sin guardado nuevo.
 
 ## 1. Retroceso al golpear

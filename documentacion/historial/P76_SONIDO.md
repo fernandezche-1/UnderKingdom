@@ -1,5 +1,7 @@
 # P76 - Efectos de sonido con ElevenLabs
 
+> **Reemplazado (2026-11-29).** Al integrar `v4-6ex` se adoptó el sistema de sonido de Francisco, el autoload `GameAudio` (`SISTEMA_AUDIO.md`). Este sistema (autoload `Sonido`, `catalogo.json`, `sonidos.py` y la skill `sonidos`) se quitó entero sin llegar a tener tomas: solo existió el lote 0, en el commit `f0b45a8` de `edwin/fase-2-auto`. Se guarda como registro.
+
 - El juego no tenía efectos de sonido: solo la narración de la cinemática.
 - Los efectos se generan con ElevenLabs (modelo `eleven_text_to_sound_v3`) desde Claude, por el conector. Edwin elige las tomas en una página y las prueba jugando.
 - Esta etapa cubre solo los efectos. El ambiente en bucle de cada zona y la música van en otra etapa; sus buses (`Ambiente`, `Musica`) ya existen, vacíos.

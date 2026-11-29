@@ -92,4 +92,4 @@
 - **F:** las de la ruina.
 - **G:** las de las profundidades y el infierno. Está lleno.
 
-Una pieza nueva necesita un piso H, y abrirlo obliga a regenerar la base de la zona de pruebas (`ROWS` de `galeria.py`). Por eso la prueba de sonidos de P76 está en el Modo dev y no en la galería.
+Una pieza nueva necesita un piso H, y abrirlo obliga a regenerar la base de la zona de pruebas (`ROWS` de `galeria.py`).

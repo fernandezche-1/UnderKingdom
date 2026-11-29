@@ -2,15 +2,18 @@
 
 Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando Che; colaboradores trabajan en ramas propias. Responder en español.
 
+- **Ramas:** las reglas están en `AGENTS.md`. La base es `v4-2` y no se toca; el desarrollo va a `v4-6ex` (por PR desde una rama propia). Nunca push forzado.
+- **Organización:** las carpetas se reorganizaron en `v4-6ex` (`ORGANIZACION.md`). `documentacion/inventario_traslados.tsv` da la ruta nueva de cada archivo viejo.
+
 ## El juego que se construye (leer primero)
 
 - **Diseño: el juego se recorre bajando**, de la tierra a los abismos y al infierno, al estilo de Terraria.
   - Cada mundo es un mapa para explorar al estilo Hollow Knight: zonas, atajos, checkpoints, enemigos repartidos y una sala de jefe que se cierra al entrar.
   - Los enemigos cambian conforme se baja: personas y bichos comunes arriba; criaturas y esqueletos en medio (el Aprendis, mago de fuego con calavera, cuenta como esqueleto); demonios al fondo.
-  - Cada mundo usa solo los de su profundidad (tabla en `docs/P33_ENEMIGOS_POR_PROFUNDIDAD.md`); no se mezclan con los de otro nivel. Excepción: el infierno, la prueba final, mezcla los más duros de todas las profundidades (P46).
+  - Cada mundo usa solo los de su profundidad (tabla en `documentacion/desarrollo/P33_ENEMIGOS_POR_PROFUNDIDAD.md`); no se mezclan con los de otro nivel. Excepción: el infierno, la prueba final, mezcla los más duros de todas las profundidades (P46).
   - Un enemigo no se repite entre zonas: los que ya salieron más arriba se quitan al vestir cada zona (P33, 2026-11-12).
-- **Qué toca ahora: `TASK.md`**, con el estado, las casillas y las plantillas de prompt. Las tres fases del macro mapa están hechas: las ocho zonas están generadas y vestidas, y falta jugar a mano seis de ellas. Sus pasos están en `docs/historial/TASK_FASES_1_A_3.md`.
-- **Macro mapa (`docs/P46_MACRO_MAPA.md`), el plan de cada zona:** posición, lado de entrada y de salida, cómo se abre la salida y atajos.
+- **Qué toca ahora: `TASK.md`**, con el estado, las casillas y las plantillas de prompt. Las tres fases del macro mapa están hechas: las ocho zonas están generadas y vestidas, y falta jugar a mano seis de ellas. Sus pasos están en `documentacion/historial/TASK_FASES_1_A_3.md`.
+- **Macro mapa (`documentacion/desarrollo/P46_MACRO_MAPA.md`), el plan de cada zona:** posición, lado de entrada y de salida, cómo se abre la salida y atajos.
   - **El mundo:**
     - castillo y cementerio en la superficie, uno al lado del otro;
     - el cementerio baja a su cripta y la cripta a las minas;
@@ -31,7 +34,7 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
     - el Capitán ya no da llave: guarda la tercera tumba sello y da la Ráfaga;
     - `[P6]` se abre con la llama eterna.
   - **Forma de trabajo** (sección 9 de P46):
-    - cada zona es su `mapas_texto/tiles_<zona>.txt`, a escala real (un carácter = una pieza de 16 px), con las letras del constructor;
+    - cada zona es su `mapas/fuentes/tng/tiles_<zona>.txt`, a escala real (un carácter = una pieza de 16 px), con las letras del constructor;
     - no se dibuja una zona nueva sin que se pida.
   - **Progreso del personaje** (sección 10 de P46). Empieza desnudo (E0) y encuentra atuendos con su arma al bajar:
     - E1: los harapos con la espada oxidada (calabozo);
@@ -44,20 +47,20 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
     - Si cambia un desbloqueo, se actualiza esa tabla.
     - El arte de los atuendos se hace con IA, con la receta de esa sección.
   - **Conexiones entre zonas:**
-    - la fuente de verdad es `mapas_texto/macro/conexiones.txt` (lado, posición y ancho de cada apertura) y la posición de cada zona está en `mapas_texto/macro/zonas.txt`;
+    - la fuente de verdad es `mapas/fuentes/macro/conexiones.txt` (lado, posición y ancho de cada apertura) y la posición de cada zona está en `mapas/fuentes/macro/zonas.txt`;
     - antes de tocar el ASCII de una zona se leen las dos tablas, y toda apertura del borde tiene que estar en ellas;
     - al terminar se corre `python3 herramientas/macro_mapa/verificar_mundo.py` (`--unir <archivo>` saca el mundo unido). Una zona no se da por hecha con errores.
   - Si un cambio se aparta del plan, primero se actualizan el documento y su dibujo (`herramientas/macro_mapa/macro_mapa.py`).
 - **Lo que no se rehace:**
-  - "Nueva partida" empieza en la cinemática inicial (`escenas/cinematica/cinematica_inicial.tscn`, P41).
-  - Sigue la cinemática de la prisión (`escenas/mapas/prologo_prision/camara_sellado_alma.tscn`), que sale al calabozo.
-  - El protagonista empieza sin espada: `escenas/prisn.tscn`, que se pone con la opción `jugador:` del constructor. Sin espada corre y salta menos y recibe 0.25 más por golpe (`unarmed_*` en `player.gd`). La espada oxidada (`escenas/objetos/espada_oxidada.tscn`) da los harapos y la espada.
-- **El juego anterior (v1)**, apartado en `archivo/` desde P72 (`archivo/README.md`):
-  - La ruta ya no pasa por `archivo/tiles_v1/`: las ocho zonas están en `escenas/mapas/`. Los niveles viejos no se toman como referencia ni se arreglan.
-  - La clave de guardado `"res://escenas/mapas/tiles_castillo.tscn|PuertaArmeria"` es un id, no una ruta: no se cambia.
-  - Los mapas hechos a mano (`archivo/mapas_viejos/`: `mundo_1` y los demás) no se usan, no se modifican salvo que se pida y no se conectan con la ruta. Tampoco sus scripts (`world1_*`, `story_hidden_actor`…).
-- **Zona de pruebas (`escenas/mapas/zona_pruebas_combate.tscn`):** aquí se prueba todo sprite, animación, enemigo o pieza nueva antes de llevarlo a una zona (P43).
-  - Se abre esa escena y se pulsa F6. Hereda de `zona_pruebas.tscn`, generada desde `mapas_texto/zona_pruebas.txt`.
+  - "Nueva partida" empieza en la cinemática inicial (`narrativa/cinematicas/cinematica_inicial.tscn`, P41).
+  - Sigue la cinemática de la prisión (`mapas/tog/prologo_prision/camara_sellado_alma.tscn`), que sale al calabozo.
+  - El protagonista empieza sin espada: `personajes/jugador/prisn.tscn`, que se pone con la opción `jugador:` del constructor. Sin espada corre y salta menos y recibe 0.25 más por golpe (`unarmed_*` en `player.gd`). La espada oxidada (`objetos/entorno/espada_oxidada.tscn`) da los harapos y la espada; con ellos, rodar y cubrirse usan el arte de `v4-2` (`roll_1` y `defense`).
+- **El juego anterior (v1)**, apartado desde P72 (`archivo/README.md`):
+  - La ruta activa son las ocho zonas de `mapas/tng/`. Los niveles de v1 están en `mapas/tng/historicos/tiles_v1/` y no se toman como referencia ni se arreglan.
+  - La clave de guardado `"res://escenas/mapas/tiles_castillo.tscn|PuertaArmeria"` es un id, no una ruta: no se cambia. `GameManager` traduce las rutas viejas de las partidas guardadas a las nuevas.
+  - Los mapas hechos a mano (`mapas/tog/historicos/mapas_viejos/`: `mundo_1` y los demás) no se usan, no se modifican salvo que se pida y no se conectan con la ruta. Tampoco sus scripts (`world1_*`, `story_hidden_actor`…).
+- **Zona de pruebas (`mapas/tog/pruebas/zona_pruebas_combate.tscn`):** aquí se prueba todo sprite, animación, enemigo o pieza nueva antes de llevarlo a una zona (P43).
+  - Se abre esa escena y se pulsa F6. Hereda de `zona_pruebas.tscn`, generada desde `mapas/fuentes/tog/pruebas/zona_pruebas.txt`.
   - Un enemigo con letra va en el `.txt`; lo que no tiene letra va en la `_combate`, en `Enemigos` u `Objetos`.
   - **Galería (P71):** se llega bajando por la escalera junto al spawn (las bocas van tapadas con "===" y se bajan con S). Tiene un cuarto por pieza, en el orden de la ruta, con un cartel, y un cuarto por tileset con su muestra (qué va en cada piso: P71, sección 6). Está llena hasta el piso G. Se genera con `herramientas/zona_pruebas/galeria.py`: una pieza nueva se añade en ese script, no a mano.
   - El Player es `prisn.tscn`, sin espada. Para tenerla: Modo dev (tecla º), "Dar espada"; para quitarla, F6. Teclas: R reaparecer, H daño de ¼, J daño de 1, K morir. N abre las notas de prueba (P74).
@@ -65,20 +68,24 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
 
 ## Cómo se monta una zona
 
-- La escena base la genera el constructor a partir de `mapas_texto/tiles_<zona>.txt`, en `escenas/mapas/tiles_<zona>.tscn`. No se edita a mano.
+- La escena base la genera el constructor a partir de `mapas/fuentes/tng/tiles_<zona>.txt`, en `mapas/tng/tiles_<zona>.tscn`. No se edita a mano.
 - Jefe, puertas, llaves, objetos y luces van en `tiles_<zona>_combate.tscn`, que hereda de la base. Así se puede regenerar la base sin perderlos.
 - Las salidas se cambian en el `.txt` o, para no regenerar, solo en la línea `target_scene_path` del `.tscn`. Si el mapa tiene `_combate`, apuntan a ella.
 - **Vestir una zona** (P73): primero se genera y se juega con el arte de hoy. Después, en tres pasos:
-  1. ficha aprobada en `docs/P73_VESTIR_ZONAS.md`;
+  1. ficha aprobada en `documentacion/desarrollo/P73_VESTIR_ZONAS.md`;
   2. piezas probadas en la galería;
   3. cabecera y letras nuevas en el `.txt` y regeneración de la base, comprobando que las celdas sólidas no cambian.
-- **Piezas a reutilizar:** `docs/PIEZAS.md` tiene la lista (salas de jefe y de oleadas, barreras, puertas, palancas, sellos, rompibles, objetos, atuendos y lo de `GameManager`). Se lee antes de montar algo en una `_combate`, para no rehacer una pieza que ya existe.
-- **Sonido (P76):** `UnderkingdomAudio.play(&"id", posicion)`, con el id en `assets/sonidos/catalogo.json`. Cada enemigo suena por su `sound_family`. Los sonidos se generan y se revisan con la skill `sonidos` (ElevenLabs).
-- **Jefes** (se reutilizan por su `.tscn` en `escenas/jefes/`). Si uno necesita otros valores o su `BossHealthBar`, se le hace una escena heredada ahí, como `caballero_reina.tscn`.
+- **Piezas a reutilizar:** `documentacion/desarrollo/PIEZAS.md` tiene la lista (salas de jefe y de oleadas, barreras, puertas, palancas, sellos, rompibles, objetos, atuendos y lo de `GameManager`). Se lee antes de montar algo en una `_combate`, para no rehacer una pieza que ya existe.
+- **Sonido (`SISTEMA_AUDIO.md`):** el autoload `GameAudio` (`audio/administrador.gd`), de Francisco.
+  - Efectos con `GameAudio.for_actor(&"id", nodo)`. Los WAV están en `audio/efectos/`, `audio/musica/`, `audio/ambiente/`, `audio/dialogos/` e `audio/interfaz/`.
+  - `audio/catalogo.gd` asigna la música y el ambiente de cada mapa (`MAPAS`), el perfil de cada enemigo (`ENEMIGOS`) y la voz de cada hablante (`VOCES`). Un mapa o un enemigo nuevo se añade ahí.
+  - Seis buses (`audio/buses.tres`) y sus volúmenes en los dos menús, guardados en `user://audio.cfg`.
+  - Los WAV son una mezcla provisional sintetizada por `audio/herramientas/generar_audio.py`; las pruebas de escucha pendientes están en `TASK.md`.
+- **Jefes** (se reutilizan por su `.tscn` en `personajes/jefes/`). Si uno necesita otros valores o su `BossHealthBar`, se le hace una escena heredada ahí, como `caballero_reina.tscn`.
 
   | Zona | Jefe | Escena |
   |---|---|---|
-  | Calabozo | carcelero | `escenas/enemigos/carcelero.tscn` (`jailer_key_drop.gd`) |
+  | Calabozo | carcelero | `personajes/enemigos/carcelero.tscn` (`sistemas/combate/jailer_key_drop.gd`) |
   | Castillo | Rey Caído | `rey_caido.tscn` |
   | Cementerio | Capitán | `capitan.tscn`, con `counts_as_world1_boss = false` |
   | Minas | Caballero de la Reina | `caballero_reina.tscn` |
@@ -89,8 +96,8 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   | Profundidades (altares) | Pesadilla de ceniza, Diablillo mayor, Bestia infernal mayor | `pesadilla_ceniza.tscn`, `diablillo_mayor.tscn`, `bestia_mayor.tscn` (heredan de sus enemigos) |
   | Infierno | Cthulhu | `cthulhu_jefe.tscn` |
 
-  Scripts:
-  - el Capitán usa `scripts/bosses/captain_boss.gd`;
+  Scripts, en `personajes/jefes/`:
+  - el Capitán usa `captain_boss.gd`;
   - la Reina, `queen_boss.gd`;
   - el Rey, el Mauler, el Guardián, el Demon Slime y Cthulhu, `simple_boss.gd`.
 
@@ -105,6 +112,7 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   - 4 corazones al empezar;
   - 5 con la mejora de vida máxima de la tienda (un solo nivel, P47);
   - 6 con los 4 fragmentos de vida (P54).
+  - La vida se conserva al cambiar de mapa (`v4-2`: `GameManager.set_transition` y `consume_transition_player_state`).
 - Colores de las marcas en los mapas:
   - verde: plataforma one-way;
   - rojo o rosado: kill zone;
@@ -114,54 +122,45 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   - amarillo: puerta interna.
 - Las zonas que dependen de marcas visuales las coloca una persona en el editor, o pasa sus coordenadas. No inferir su posición por la forma o el color de una colisión.
 - Pixel art: filtro nearest y resolución base 480x270 con escalado entero. Sprites a escala entera (1 o 2), sin escalas no enteras ni sprites estirados.
-- Texto: lo viste el tema global `escenas/ui/tema_underkingdom.tres`, con Pixel Operator 8 y, para títulos, Jacquard 12 (en `fuentes/`).
+- Texto: lo viste el tema global `interfaces/tema_underkingdom.tres`, con Pixel Operator 8 y, para títulos, Jacquard 12 (en `graficos/tipografias/`).
   - Solo tamaños 8 o 16 (Jacquard: 21 o 42); otros deforman la letra.
   - Para cambiar el estilo se usan sus variaciones (`Titulo`, `Encabezado`, `TextoTenue`, `BotonMenu`…), no overrides.
-  - Detalle en `docs/P37_MENUS_Y_TIPOGRAFIA.md`.
+  - Detalle en `documentacion/desarrollo/P37_MENUS_Y_TIPOGRAFIA.md`.
 
 ## Estructura
 
-Ordenada en P72 (`docs/P72_ORGANIZACION_REPO.md`).
+Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desarrollo/P72_ORGANIZACION_REPO.md`).
 
-- `escenas/mapas/`: las ocho zonas (`tiles_<zona>.tscn` y su `_combate`), además de `prologo_prision/`, `fondos/` y la zona de pruebas.
+- `mapas/`:
+  - `tng/`: las bases generadas `tiles_<zona>.tscn` y sus `_combate`; `historicos/`, los niveles de v1;
+  - `tog/`: `prologo_prision/`, `fondos/`, `pruebas/` (la zona de pruebas y sus muestras) e `historicos/mapas_viejos/`;
+  - `fuentes/`: los `.txt` (`tng/tiles_<zona>.txt`, `tog/pruebas/`), `LEYENDA.md` (guía, colores y letras del constructor; su sección 8 explica cómo integrar un paquete de arte) y `macro/` (`conexiones.txt`, `zonas.txt` y `sugerencias_exploracion.txt`).
   - Cada nivel tiene un nodo `SistemasMapa`, con MapBounds, spawns, escaleras, checkpoints y transiciones.
-- `mapas_texto/`:
-  - `macro/`: `zonas/`, los ASCII aún sin generar; `conexiones.txt`, `zonas.txt` y `sugerencias_exploracion.txt`;
-  - los `tiles_<zona>.txt` ya generados;
-  - `LEYENDA.md`: guía, colores y letras del constructor; su sección 8 explica cómo integrar un paquete de arte.
 - `herramientas/`:
-  - `constructor_mapas/`: `construir_mapa.tscn` genera la escena desde el `.txt`. Cada tileset está en `tilesets/<nombre>.gd`: hoy `mazmorra` (CC0), `cementerio`, `castillo`, `calabozo`, `minas` y `mazmorra_reina`, hechos sobre el atlas de `mazmorra` (`calabozo`, sobre el de `castillo`).
+  - `constructor_mapas/`: `construir_mapa.tscn` genera la escena desde el `.txt` y elige la familia (`tng` o `tog`) por el prefijo `tiles_`. Cada tileset está en `baldosas/<nombre>.gd`: hoy `mazmorra` (CC0), `cementerio`, `castillo`, `calabozo`, `minas` y `mazmorra_reina`, hechos sobre el atlas de `mazmorra` (`calabozo`, sobre el de `castillo`).
     - La colisión de cada pieza se deduce de la opacidad de sus esquinas, así que un tileset nuevo solo usa piezas macizas en los bloques.
   - `macro_mapa/`: `verificar_mundo.py`, `datos_atlas.py` y `macro_mapa.py`;
-  - `sprites/`: `tira_ia_a_hoja.py` y el generador del Fire Knight;
-  - `zona_pruebas/galeria.py`;
-  - `sonido/sonidos.py`: procesa, integra y registra los efectos de sonido (P76).
-- `archivo/` (`archivo/README.md`):
-  - `tiles_v1/`: los niveles de antes, fuera de la ruta;
-  - `mapas_viejos/`: los mapas hechos a mano;
-  - `sin_uso/`, con `.gdignore`: lo que nada referencia.
-- `assets/`:
-  - `cinematica/`;
-  - `sonidos/`: los efectos de sonido, con `catalogo.json` (fuente de verdad) y `ORIGEN.txt` (P76);
-  - `personajes/`: el arte propio del protagonista, con sus fuentes `*_ia`;
-  - `prision/`;
-  - `terceros/<pack>/`: cada pack con su licencia y un `ORIGEN.txt`. Solo lo que se usa; un pack nuevo va aquí con su `ORIGEN.txt`.
-- `sprites/` (monedas, poción, trampas), `fuentes/` y `dialogues/` (JSON de diálogos y lore).
-- `escenas/`:
-  - `enemigos/`, `jefes/`, `atuendos/`, `objetos/`, `items/`, `sistemas/` (one-way, kill zone, burn zone, climb zone, transición, spawn point), `ui/`;
-  - `player.tscn` y `prisn.tscn`.
-- `escenas/menu/`: menú principal y menú de pausa.
-  - El menú de pausa es un autoload (`PauseMenu`, con `scripts/ui/pause_menu_*.gd`). Tiene pestañas de estadísticas, llaves, mejoras (`GameManager.UPGRADE_DEFINITIONS`) y equipo (P70).
+  - `fotogramas/`: `tira_ia_a_hoja.py` y el generador del Fire Knight;
+  - `zona_pruebas/galeria.py`.
+- `personajes/`: `jugador/` (`player.tscn`, `prisn.tscn`, `player.gd`), `enemigos/` (con `enemy_base` en `sistemas/combate/`), `jefes/` (escenas y scripts) y `npc/`.
+- `objetos/`: `entorno/` (palancas, sellos, rompibles, cofres, ascensor, el atuendo que se recoge, la espada oxidada…), `recogibles/` y `equipo/` (los SpriteFrames de los atuendos, como `fire_knight.tres`).
+- `sistemas/`:
+  - `nucleo/`: `game_manager.gd` (el autoload `GameManager`), `dev_mode.gd`, `dev_notes.gd`, `input_config.gd` y `display_settings.gd`;
+  - `combate/`: `enemy_base.gd` (base de todo enemigo con IA), `boss_arena.gd`, `wave_arena.gd`;
+  - `entorno/` (one-way, kill zone, burn zone, climb zone, barreras…), `transiciones/`, `camara/`, `efectos/combat_fx.gd` y `proyectiles/`.
+- `interfaces/`: `menu/` (menú principal y de pausa), `hud/`, `dialogos/` y el tema.
+  - El menú de pausa es un autoload (`PauseMenu`, con `interfaces/menu/pause_menu_*.gd`). Tiene pestañas de estadísticas, llaves, mejoras (`GameManager.UPGRADE_DEFINITIONS`) y equipo (P70).
   - "Nueva partida" llama a `GameManager.reset_for_new_game()` y crea un perfil en una de las 3 ranuras de `user://saves`.
   - Toda variable de progreso nueva se reinicia en `reset_for_new_game` y se guarda en `_make_save_data` / `_restore_game_state`. Si cambia el formato, se sube `SAVE_FORMAT_VERSION`.
-- `scripts/`:
-  - `player/player.gd`;
-  - `combat/enemy_base.gd`, base de todo enemigo con IA;
-  - `core/game_manager.gd`, el autoload `GameManager`;
-  - `bosses/`, `ui/`, `fx/combat_fx.gd`, `transitions/`, `environment/` y `camera/`;
-  - `audio/audio_manager.gd`, el autoload `Sonido`, y `audio/registro_sonidos.gd`, generado.
-- `docs/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P77. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
-  - `docs/historial/` guarda las etapas de sistemas reemplazados, los changelogs y `FASE2_DECISIONES.md`.
+- `narrativa/`: `cinematicas/` y `dialogos/` (JSON de diálogos y lore).
+- `audio/`: el sistema de sonido (arriba, en "Sonido"), con `narracion/narracion_reina.mp3`.
+- `graficos/`: el arte del protagonista (`personajes/jugador/`, con sus fuentes `*_ia`), cinemáticas, interfaz, objetos, trampas, tipografías y `terceros/<pack>/`.
+  - Cada pack de terceros lleva su licencia y un `ORIGEN.txt`. Solo lo que se usa; un pack nuevo va aquí con su `ORIGEN.txt`.
+- `rd/` (con `.gdignore`): la reserva, lo que nada referencia (antes `archivo/sin_uso/`).
+- `archivo/`: el soporte de los mapas históricos e `INVENTARIO_P72.tsv` (`archivo/README.md`).
+- `documentacion/`:
+  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P77. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+  - `historial/`: las etapas de sistemas reemplazados (como P76, el sonido para ElevenLabs), los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)
 
@@ -185,13 +184,14 @@ Ordenada en P72 (`docs/P72_ORGANIZACION_REPO.md`).
 ## Validar cambios
 
 - Arranque sin errores: `godot --headless --quit-after 120` desde la raíz del proyecto. Abre el menú principal, que es la escena principal.
-- La cinemática inicial: `godot --headless res://escenas/cinematica/cinematica_inicial.tscn --quit-after 120`. El aviso de que quedó en uso `narracion_reina.mp3` al salir viene del cierre forzado, no de la escena.
-- La prisión: `godot --headless res://escenas/mapas/prologo_prision/camara_sellado_alma.tscn --quit-after 120`.
-- Una zona: `godot --headless res://escenas/mapas/tiles_<zona>_combate.tscn --quit-after 120`.
-- La zona de pruebas: `godot --headless res://escenas/mapas/zona_pruebas_combate.tscn --quit-after 120`.
+  - Al cerrar así suele salir "2 resources still in use at exit": es la música y el ambiente de `GameAudio`, que siguen sonando al forzar el cierre. No es un fallo de la escena.
+- La cinemática inicial: `godot --headless res://narrativa/cinematicas/cinematica_inicial.tscn --quit-after 120`.
+- La prisión: `godot --headless res://mapas/tog/prologo_prision/camara_sellado_alma.tscn --quit-after 120` (avisa de que no tiene MapBounds; ya lo hacía).
+- Una zona: `godot --headless res://mapas/tng/tiles_<zona>_combate.tscn --quit-after 120`.
+- La zona de pruebas: `godot --headless res://mapas/tog/pruebas/zona_pruebas_combate.tscn --quit-after 120`.
 - Al tocar un script compartido (Player, enemigos, `GameManager`, jefes), se arrancan la zona de pruebas y las ocho `_combate`.
 - Al tocar un ASCII, una conexión o un `tiles_<zona>.txt`: `python3 herramientas/macro_mapa/verificar_mundo.py`, con 0 errores. Después se regenera el Atlas con `datos_atlas.py`.
-- Tras crear un script con `class_name` nuevo, se corre `godot --headless --import` para actualizar la caché de clases.
+- Tras crear un script con `class_name` nuevo, se corre `godot --headless --import` para actualizar la caché de clases. Desde una caché vacía, la primera importación puede caerse con un fallo nativo: se repite hasta que salga sin errores.
 - `godot --check-only --script <archivo>` da un falso "Identifier not found: GameManager" en los scripts que usan el autoload: no sirve como prueba.
 - Para probar lógica sin ventana: una escena temporal con un script que instancia lo necesario, simula entradas con `Input.parse_input_event` y hace `print`. Se borra al terminar.
 
