@@ -295,6 +295,7 @@ var _harapos_sprite_frames: SpriteFrames
 var _armed_animation_scales: Dictionary = ARMED_ANIMATION_SCALES
 var _outfit_look_id: String = ""
 var _outfit_looks: Dictionary = {}
+var _outfit_change_pending: bool = false
 @export var debug_slide_collisions: bool = true
 var _last_blocked_contact_signature: String = ""
 var _armory_stuck_frames: int = 0
@@ -343,6 +344,7 @@ func _ready() -> void:
     _harapos_sprite_frames = _armed_sprite_frames
     _select_outfit_look()
     sprite.animation_changed.connect(_on_sprite_animation_changed)
+    sprite.sprite_frames_changed.connect(_on_sprite_frames_changed)
     GameManager.outfit_changed.connect(_on_outfit_changed)
     set_sword_equipped(GameManager.has_sword)
     floor_max_angle = deg_to_rad(max_stair_slope_degrees)
@@ -368,6 +370,7 @@ func _ready() -> void:
         debug_hud.visible = show_debug_hud
 
     _restore_sprite_visibility()
+    _log_player_visual("ready", "")
     _update_hud("LISTO")
     health_changed.emit(current_health, max_health)
 
@@ -527,8 +530,19 @@ static func _copy_sprite_animation(source: SpriteFrames, target: SpriteFrames, a
 
 ## Al encontrar un atuendo cambia el aspecto sin cortar la acción en curso.
 func _on_outfit_changed(_outfit_id: String) -> void:
+    if _action in [PlayerAction.ROLL, PlayerAction.AIR_DASH, PlayerAction.DEFEND]:
+        _outfit_change_pending = true
+        _log_player_visual("outfit_change_deferred:%s" % _outfit_look_id, "")
+        return
+    _apply_current_outfit_look()
+
+
+func _apply_current_outfit_look() -> void:
+    var previous_id := _outfit_look_id
     var previous := _armed_sprite_frames
-    if not _select_outfit_look() or sprite.sprite_frames != previous:
+    var selected_changed := _select_outfit_look()
+    _log_player_visual("outfit_changed:%s->%s" % [previous_id, _outfit_look_id], "")
+    if not selected_changed or sprite.sprite_frames != previous:
         return
     var animation := sprite.animation
     var frame := sprite.frame
@@ -550,6 +564,69 @@ func _on_outfit_changed(_outfit_id: String) -> void:
 func _on_sprite_animation_changed() -> void:
     if sprite.sprite_frames == _armed_sprite_frames:
         sprite.scale = _current_armed_scale()
+    _log_player_visual("animation_changed", String(sprite.animation))
+
+
+func _on_sprite_frames_changed() -> void:
+    _log_player_visual("sprite_frames_changed", String(sprite.animation))
+
+
+func _log_player_visual(event_name: String, requested_animation: String) -> void:
+    var active_frames := sprite.sprite_frames
+    var current_scene := get_tree().current_scene
+    var scene_path := current_scene.scene_file_path if current_scene != null else "<no-current-scene>"
+    var player_scene_path := String(get("scene_file_path"))
+    if player_scene_path.is_empty():
+        player_scene_path = "<runtime-instanced-player>"
+    var script_path := String(get_script().resource_path) if get_script() != null else "<no-script>"
+    var weapon_id := "oxidada" if GameManager.has_sword else "ninguna"
+    var active_animation := String(sprite.animation)
+    var tracked_animation := active_animation in ["roll", "roll_1", "defende", "defense"]
+    if not tracked_animation and requested_animation not in ["roll", "roll_1", "defende", "defense"] and event_name not in ["ready", "animation_changed", "sprite_frames_changed"] and not event_name.begins_with("outfit_changed"):
+        return
+    var resource_id := active_frames.get_instance_id() if active_frames != null else 0
+    var roll_sources := _animation_texture_sources(active_frames, &"roll_1")
+    var defense_sources := _animation_texture_sources(active_frames, &"defense")
+    var player_count := get_tree().get_nodes_in_group("player").size()
+    print("[PLAYER_VISUAL] event=%s current_scene=%s player_scene=%s script=%s player=%s player_count=%d outfit=%s look_id=%s weapon=%s requested=%s active=%s resource_id=%d has_roll_1=%s roll_1_sources=%s has_defense=%s defense_sources=%s is_playing=%s action=%s" % [
+        event_name,
+        scene_path,
+        player_scene_path,
+        script_path,
+        get_path(),
+        player_count,
+        GameManager.get_outfit_id(),
+        _outfit_look_id,
+        weapon_id,
+        requested_animation if not requested_animation.is_empty() else "<signal>",
+        active_animation,
+        resource_id,
+        active_frames != null and active_frames.has_animation(&"roll_1"),
+        roll_sources,
+        active_frames != null and active_frames.has_animation(&"defense"),
+        defense_sources,
+        sprite.is_playing(),
+        _action_name() if _action != PlayerAction.NORMAL else "NORMAL",
+    ])
+
+
+func _animation_texture_sources(frames: SpriteFrames, animation_name: StringName) -> String:
+    if frames == null or not frames.has_animation(animation_name):
+        return "<missing>"
+    var sources := PackedStringArray()
+    for index in frames.get_frame_count(animation_name):
+        var texture := frames.get_frame_texture(animation_name, index)
+        var source_path := "<texture-without-path>"
+        var region := ""
+        if texture is AtlasTexture:
+            var atlas_texture := texture as AtlasTexture
+            if atlas_texture.atlas != null:
+                source_path = atlas_texture.atlas.resource_path
+            region = "@%s" % atlas_texture.region
+        elif texture != null:
+            source_path = texture.resource_path
+        sources.append("%d:%s%s" % [index, source_path, region])
+    return ";".join(sources)
 
 
 func _body_feet(body: CollisionShape2D) -> Vector2:
@@ -853,13 +930,14 @@ func request_roll() -> void:
     _invulnerability_left = maxf(_invulnerability_left, _action_total_time * 0.82)
     _enable_roll_enemy_passthrough()
     sprite.play(roll_animation)
+    _log_player_visual("roll_started", String(roll_animation))
 
 
-## Conserva la rodada antigua para otras apariencias; los harapos con espada
-## recuperada usan la hoja nueva integrada en sus SpriteFrames.
+## Los atuendos sin una hoja propia conservan las animaciones nuevas de los
+## harapos; Fire Knight mantiene sus animaciones originales.
 func _roll_animation_for_current_look() -> StringName:
     if (
-        _uses_harapos_action_animations()
+        _outfit_look_id != "fire_knight"
         and sprite.sprite_frames.has_animation(&"roll_1")
     ):
         return &"roll_1"
@@ -868,32 +946,11 @@ func _roll_animation_for_current_look() -> StringName:
 
 func _defense_animation_for_current_look() -> StringName:
     if (
-        _uses_harapos_action_animations()
+        _outfit_look_id != "fire_knight"
         and sprite.sprite_frames.has_animation(&"defense")
     ):
         return &"defense"
     return &"defende"
-
-
-## Identifica los harapos por el idle que se dibuja realmente. El id devuelto
-## por GameManager puede ser un atuendo encontrado aunque su capa no cambie
-## el aspecto; comparar el recurso completo también falla con SpriteFrames
-## derivados que copian los mismos frames de idle.
-func _uses_harapos_action_animations() -> bool:
-    if not GameManager.has_sword or _harapos_sprite_frames == null:
-        return false
-    var active_frames := sprite.sprite_frames
-    if active_frames == null or not active_frames.has_animation(&"idle"):
-        return false
-    if not _harapos_sprite_frames.has_animation(&"idle"):
-        return false
-    var frame_count := _harapos_sprite_frames.get_frame_count(&"idle")
-    if active_frames.get_frame_count(&"idle") != frame_count:
-        return false
-    for frame_index in frame_count:
-        if active_frames.get_frame_texture(&"idle", frame_index) != _harapos_sprite_frames.get_frame_texture(&"idle", frame_index):
-            return false
-    return true
 
 
 ## Rodar pulsado en el aire. Solo con la habilidad, sin acción en curso y una
@@ -916,6 +973,7 @@ func _request_air_dash() -> void:
     # Arte provisional (R5): la animación de rodar, apretada al tiempo del dash.
     var roll_animation := _roll_animation_for_current_look()
     sprite.play(roll_animation)
+    _log_player_visual("air_dash_started", String(roll_animation))
     sprite.speed_scale = maxf(_animation_duration(roll_animation) / air_dash_time, 1.0)
 
 
@@ -1353,6 +1411,9 @@ func _finish_action() -> void:
     sprite.speed_scale = 1.0
     attack_hitbox.scale = Vector2.ONE
     _update_attack_hitbox_position()
+    if _outfit_change_pending:
+        _outfit_change_pending = false
+        _apply_current_outfit_look()
 
 
 func _update_defense_state() -> void:
@@ -2268,6 +2329,7 @@ func _leave_guard_for_action() -> void:
 func _set_static_defense_pose() -> void:
     var defense_animation := _defense_animation_for_current_look()
     if not sprite.sprite_frames.has_animation(defense_animation):
+        _log_player_visual("defense_animation_missing", String(defense_animation))
         return
     sprite.speed_scale = 1.0
     if sprite.animation != defense_animation:
@@ -2278,6 +2340,7 @@ func _set_static_defense_pose() -> void:
     sprite.frame = clampi(5, 0, maxi(frame_count - 1, 0))
     sprite.frame_progress = 0.0
     sprite.pause()
+    _log_player_visual("defense_started", String(defense_animation))
 
 
 func _perform_parry(source_global_position: Vector2) -> void:
