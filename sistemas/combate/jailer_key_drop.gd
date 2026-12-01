@@ -8,6 +8,8 @@ const KEY_ID := "calabozo_salida"
 const KEY_SCENE := preload("res://objetos/recogibles/llave_jefe_m1.tscn")
 
 func _ready() -> void:
+	# Pelea de jefe (P77): sin visión ni olvido, persigue por distancia.
+	use_vision = false
 	super._ready()
 	GameManager.start_sword_mission()
 	if GameManager.is_encounter_completed(ENCOUNTER_ID):

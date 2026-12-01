@@ -4,6 +4,7 @@ class_name UnderkingdomEnemyBase
 ## Base reutilizable para enemigos terrestres o flotantes.
 ## P1: patrulla, detección, persecución, pérdida de aggro y regreso.
 ## P2: ataque ofensivo reutilizable, daño al Player y defensa opcional.
+## P77: visión (delante, sin muros), olvido y búsqueda antes de volver.
 
 signal health_changed(current_health: float, max_health: float)
 signal damaged(amount: float)
@@ -21,7 +22,14 @@ enum AIState {
     RETURN,
     ATTACK,
     DEFEND,
+    SEARCH,
 }
+
+## Segundos sin ver al Player que aguanta persiguiéndolo antes de pasar a
+## buscarlo: evita que salte de un estado a otro por un instante tapado.
+const SIGHT_GRACE_TIME: float = 0.35
+## Máscara de lo que tapa la vista: el terreno sólido (las one-way, capa 2, no).
+const SIGHT_BLOCK_MASK: int = 1
 
 @export_category("Vida")
 @export_range(0.25, 100.0, 0.25) var max_health: float = 3.0
@@ -59,6 +67,21 @@ enum AIState {
 @export_range(0.0, 300.0, 5.0) var separation_speed: float = 80.0
 @export var return_to_origin: bool = true
 @export_range(0.0, 100.0, 1.0) var return_tolerance: float = 5.0
+
+@export_category("IA - Visión")
+## P77. Sin esto el enemigo detecta y persigue solo por distancia, como antes.
+## Los jefes (grupo boss) no la usan: sus salas ya los encierran con el Player.
+@export var use_vision: bool = true
+## La vista no atraviesa suelo ni paredes.
+@export var require_line_of_sight: bool = true
+## Solo ve hacia donde mira; a la espalda solo lo oye a hearing_range
+## (distancia horizontal).
+@export var vision_only_forward: bool = true
+@export_range(0.0, 300.0, 1.0) var hearing_range: float = 48.0
+## Segundos que camina hacia donde vio al Player por última vez.
+@export_range(0.0, 10.0, 0.05) var lose_sight_time: float = 2.5
+## Segundos que se queda mirando allí (se gira una vez) antes de volver.
+@export_range(0.0, 10.0, 0.05) var search_time: float = 1.2
 
 @export_category("Ataque")
 @export var attacks_enabled: bool = true
@@ -137,6 +160,11 @@ var _spawn_global_position: Vector2
 var _patrol_direction: float = 1.0
 var _has_aggro: bool = false
 var _target: Node2D = null
+var _last_seen_position: Vector2 = Vector2.ZERO
+var _sight_lost_time: float = 0.0
+var _searching: bool = false
+var _search_walk_left: float = 0.0
+var _search_look_left: float = 0.0
 
 var _attack_time_left: float = 0.0
 var _attack_total_time: float = 0.0
@@ -321,6 +349,8 @@ func _update_ai(delta: float) -> void:
         var wanted_y := _spawn_global_position.y
         if _has_aggro and is_instance_valid(_target):
             wanted_y = _target.global_position.y + fly_target_offset_y
+        elif _searching:
+            wanted_y = _last_seen_position.y + fly_target_offset_y
         velocity.y = clampf((wanted_y - global_position.y) * 4.0, -chase_speed, chase_speed)
 
     if not is_instance_valid(_target):
@@ -330,6 +360,10 @@ func _update_ai(delta: float) -> void:
 
     if _has_aggro and is_instance_valid(_target):
         _chase_target(delta)
+        return
+
+    if _searching:
+        _search(delta)
         return
 
     if return_to_origin and absf(global_position.x - _spawn_global_position.x) > return_tolerance:
@@ -358,19 +392,46 @@ func _find_target() -> void:
 func _update_aggro() -> void:
     if not is_instance_valid(_target):
         _set_aggro(false)
+        _searching = false
         return
 
     var offset := _target.global_position - Vector2(_body_global_x(), global_position.y)
     var horizontal_distance := absf(offset.x)
     var vertical_distance := absf(offset.y)
+    var horizontal_limit := maxf(lose_aggro_range, detection_range)
+    var vertical_limit := maxf(lose_aggro_vertical_range, detection_vertical_range)
+    var out_of_range := horizontal_distance > horizontal_limit or vertical_distance > vertical_limit
 
+    if not _uses_vision():
+        if _has_aggro:
+            if out_of_range:
+                _set_aggro(false)
+        elif horizontal_distance <= detection_range and vertical_distance <= detection_vertical_range:
+            _set_aggro(true)
+        return
+
+    var sees := false
     if _has_aggro:
-        var horizontal_limit := maxf(lose_aggro_range, detection_range)
-        var vertical_limit := maxf(lose_aggro_vertical_range, detection_vertical_range)
-        if horizontal_distance > horizontal_limit or vertical_distance > vertical_limit:
-            _set_aggro(false)
-    elif horizontal_distance <= detection_range and vertical_distance <= detection_vertical_range:
+        # Persiguiendo ya lo tiene de frente: basta con que no lo tape un muro
+        # dentro del radio de pérdida.
+        sees = not out_of_range and _has_line_of_sight()
+    else:
+        sees = _can_detect_target(offset)
+
+    if sees:
+        _last_seen_position = _target.global_position
+        _sight_lost_time = 0.0
+        _searching = false
         _set_aggro(true)
+        return
+
+    if not _has_aggro:
+        return
+
+    _sight_lost_time += get_physics_process_delta_time()
+    if out_of_range or _sight_lost_time >= SIGHT_GRACE_TIME:
+        _set_aggro(false)
+        _start_search()
 
 
 func _set_aggro(active: bool) -> void:
@@ -378,6 +439,114 @@ func _set_aggro(active: bool) -> void:
         return
     _has_aggro = active
     aggro_changed.emit(active)
+
+
+func _uses_vision() -> bool:
+    return use_vision and not is_in_group("boss")
+
+
+## Detectarlo sin aggro: en rango, delante (o lo bastante cerca para oírlo) y
+## sin terreno de por medio.
+func _can_detect_target(offset: Vector2) -> bool:
+    if absf(offset.x) > detection_range or absf(offset.y) > detection_vertical_range:
+        return false
+    # El oído mide solo en horizontal: los orígenes del Player y del enemigo
+    # no están a la misma altura (el del Player queda unos 40 px más arriba).
+    if vision_only_forward and absf(offset.x) > hearing_range:
+        if offset.x * _facing_direction() < 0.0:
+            return false
+    return _has_line_of_sight()
+
+
+func _has_line_of_sight() -> bool:
+    if not require_line_of_sight or not is_instance_valid(_target):
+        return true
+
+    var from := global_position
+    if body_collision != null:
+        from = body_collision.global_position
+    var to := _target.global_position
+    var target_shape := _target.get_node_or_null("CollisionShape2D") as CollisionShape2D
+    if target_shape != null:
+        to = target_shape.global_position
+
+    var exclude: Array[RID] = [get_rid()]
+    if _target is CollisionObject2D:
+        exclude.append((_target as CollisionObject2D).get_rid())
+
+    var space := get_world_2d().direct_space_state
+    # Otros personajes (enemigos, NPC) no tapan la vista: se saltan.
+    for i in 4:
+        var query := PhysicsRayQueryParameters2D.create(from, to, SIGHT_BLOCK_MASK, exclude)
+        query.collide_with_areas = false
+        query.collide_with_bodies = true
+        var hit := space.intersect_ray(query)
+        if hit.is_empty():
+            return true
+        if hit.get("collider") is CharacterBody2D:
+            exclude.append(hit.get("rid") as RID)
+            continue
+        return false
+    return true
+
+
+func _start_search() -> void:
+    if lose_sight_time <= 0.0 and search_time <= 0.0:
+        _searching = false
+        return
+    _searching = true
+    _sight_lost_time = 0.0
+    _search_walk_left = lose_sight_time
+    _search_look_left = search_time
+
+
+## Va hacia donde lo vio por última vez, mira a un lado y a otro y se rinde:
+## después _update_ai lo devuelve a su origen y a la patrulla.
+func _search(delta: float) -> void:
+    ai_state = AIState.SEARCH
+
+    if _search_walk_left > 0.0:
+        _search_walk_left = maxf(_search_walk_left - delta, 0.0)
+        var offset_x := _last_seen_position.x - _body_global_x()
+        if absf(offset_x) > return_tolerance + 4.0:
+            var direction := _normalized_direction(offset_x)
+            _face_direction(direction)
+            if _can_move_horizontally(direction):
+                velocity.x = direction * (patrol_speed + chase_speed) * 0.5
+                _play_movement_animation()
+                return
+        # Llegó, o un muro o un borde no lo dejan seguir.
+        _search_walk_left = 0.0
+
+    velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * delta)
+    _play_if_exists(&"idle")
+
+    if _search_look_left > 0.0:
+        var half := search_time * 0.5
+        var before := _search_look_left
+        _search_look_left = maxf(_search_look_left - delta, 0.0)
+        if before > half and _search_look_left <= half:
+            _face_direction(-_facing_direction())
+        if _search_look_left > 0.0:
+            return
+
+    _searching = false
+
+
+## Un golpe lo pone en alerta aunque no viera al Player (por la espalda o desde
+## lejos) y lo gira hacia él.
+func _alert_from_hit(source_global_position: Vector2) -> void:
+    if dead or not _uses_vision() or not is_instance_valid(_target):
+        return
+    _last_seen_position = _target.global_position
+    _sight_lost_time = 0.0
+    _searching = false
+    if not _has_aggro:
+        var toward := _target.global_position.x - _body_global_x()
+        if source_global_position != Vector2.ZERO:
+            toward = source_global_position.x - _body_global_x()
+        _face_direction(_normalized_direction(toward))
+        _set_aggro(true)
 
 
 func _chase_target(delta: float) -> void:
@@ -802,6 +971,8 @@ func take_continuous_damage_from(source_global_position: Vector2, amount: float)
         die()
         return true
 
+    _alert_from_hit(source_global_position)
+
     # Sin knockback ni reinicio continuo de take hit: eso evitaría que el
     # enemigo pudiera contraatacar mientras el Player está girando.
     return true
@@ -842,6 +1013,7 @@ func take_damage(
         die()
         return true
 
+    _alert_from_hit(source_global_position)
     _invulnerability_left = invulnerability_time
     if resists_stun:
         return true
@@ -912,6 +1084,7 @@ func _start_defense() -> void:
 
 func _block_defense_hit() -> void:
     blocked.emit()
+    _alert_from_hit(Vector2.ZERO)
     _defense_hits_remaining = maxi(_defense_hits_remaining - 1, 0)
 
     if _defense_hits_remaining > 0:
