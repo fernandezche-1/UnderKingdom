@@ -44,7 +44,9 @@ En la categoría "IA - Visión" del enemigo:
 | `ignore_other_levels` | sí | Ignora al Player en otro nivel (estado 4). |
 | `max_level_difference` | 20 px | Diferencia de altura de los pies a partir de la que es otro nivel. |
 
-- Quedan fuera, con la lógica de distancia de siempre, los jefes (grupo `boss`: Rey, Capitán, Reina, Mauler, Guardián, Demon Slime, Cthulhu, arquero) y el carcelero (`jailer_key_drop.gd` pone `use_vision = false`). Sus salas ya los encierran con el Player.
+- Quedan fuera, con la lógica de distancia de siempre, los jefes (grupo `boss`: Rey, Capitán, Reina, Mauler, Guardián, Demon Slime, Cthulhu, arquero). Sus salas ya los encierran con el Player.
+- El carcelero **sí** usa la visión. Al principio se dejó fuera como jefe, pero no tiene sala cerrada: está suelto en el piso de arriba del calabozo, junto a la escalera, y detectaba al Player de espaldas y a través de las paredes (2026-12-01).
+  - Su música de pelea (`GameAudio.encounter_started`, P76/Francisco) sigue mientras busca al Player y solo se apaga cuando se rinde (`_on_audio_search`), para no cortarla y reempezarla cada vez que lo pierde. Por eso, al ver al Player se activa el aggro antes de acabar la búsqueda, y al perderlo se empieza a buscar antes de soltar el aggro.
 - Los voladores (`fly_toward_target`) buscan también a la altura donde te vieron.
 - La señal `aggro_changed` se emite igual que antes.
 
@@ -53,7 +55,7 @@ En la categoría "IA - Visión" del enemigo:
 - `sistemas/combate/enemy_alert_mark.gd` (`UnderkingdomEnemyAlertMark`), un nodo `MarcaAlerta` que `enemy_base` crea justo encima de la barra de vida (10 px sobre el borde superior del dibujo, con `health_bar_offset_y`).
   - **"!"** ámbar al empezar el ataque (verte o recibir un golpe): sube 3 px y baja en 0.15 s, dura 0.8 s y se desvanece.
   - **"?"** gris claro mientras busca (señal nueva `search_changed`): parpadea y se desvanece al rendirse. Si te vuelve a ver, lo reemplaza el "!".
-  - No sale en los jefes, el carcelero ni con `use_vision` o `show_alert_marks` desactivados, y se quita al morir.
+  - No sale en los jefes ni con `use_vision` o `show_alert_marks` desactivados, y se quita al morir.
 - **Letra:** Pixel Operator 8 negrita a tamaño 8, la familia del tema, importada sin antialiasing, sin hinting y sin subpíxel.
   - El contorno es de 1 px del juego: la letra se dibuja desplazada en las 8 direcciones en color oscuro y encima la de color. `draw_string_outline` no sirve: lo traza a la resolución de la pantalla (2 px de pantalla con esquinas redondas).
   - Comprobado en capturas reales a 1440x810 (480x270 ×3): solo 3 colores (fondo, contorno, letra) y ningún bloque de 3x3 mezclado, así que cada píxel del juego es un bloque entero, como el texto del HUD.
@@ -80,7 +82,7 @@ Revisión de lo que podía sentirse injusto (2026-12-01). Se aplican tres cambio
   - con aggro, si el Player se esconde tras un muro pasa a buscar, luego vuelve y acaba en su origen patrullando;
   - un golpe por la espalda le da aggro y lo gira; a 35 px a la espalda lo oye;
   - el Rey Caído lo detecta por distancia de espaldas y tras un muro, como antes.
-- Prueba de los avisos (9 comprobaciones, todas bien): sin verlo no hay marca; al verlo sale el "!" y se va solo; al perderlo tras un muro sale el "?" y se quita al rendirse; un golpe por la espalda saca el "!"; el Rey Caído no muestra marca y el carcelero no la tiene.
+- Prueba de los avisos (9 comprobaciones, todas bien): sin verlo no hay marca; al verlo sale el "!" y se va solo; al perderlo tras un muro sale el "?" y se quita al rendirse; un golpe por la espalda saca el "!"; el Rey Caído no muestra marca. (Entonces el carcelero tampoco la tenía; desde que usa la visión, sí.)
 - Prueba de los niveles (9 comprobaciones, todas bien), con un piso alto y uno bajo sin nada que tape la vista entre ellos:
   - con el Player abajo no lo persigue; si baja mientras lo persigue, lo suelta sin buscarlo y vuelve a su sitio a patrullar;
   - trepando a la altura de su piso lo persigue, 40 px por debajo lo suelta y al salir de la escalera lo vuelve a ver;
@@ -88,6 +90,7 @@ Revisión de lo que podía sentirse injusto (2026-12-01). Se aplican tres cambio
 - Prueba de los golpes (14 comprobaciones, todas bien): vanguardia, kolbo, guardia, esqueleto y cuervo esperan 0.42 s del "!" al ataque y avisan al menos 0.32 s (0.52 el esqueleto, que ya avisaba); el Rey Caído no recibe pausa; el guardia con 100 % de cubrirse para de frente y recibe por la espalda, también con la guardia alzada y con golpe continuo.
   - El cuervo falla a veces la primera embestida si el Player está muy cerca (a 40 px), con o sin estos cambios: es de cómo apunta la embestida, no de P77.
 - Prueba del giro y el calabozo (4 comprobaciones, todas bien): el esqueleto tarda 0.27 s en girarse si el Player pasa a su espalda y el Rey Caído 0.02 s; en `tiles_calabozo_combate` los 10 enemigos tienen 0.5 de daño y sin armadura; un golpe le corta el ataque a la rata.
+- Prueba del carcelero (7 comprobaciones, todas bien): no ve al Player por la espalda a 150 px ni tras un muro; de frente lo ve y suena la música de pelea; al perderlo busca y la música sigue; al volver a verlo no se corta; al rendirse se apaga.
 - Arrancan el juego, la zona de pruebas y las ocho `_combate` sin errores.
 
 ## 6. Pendiente

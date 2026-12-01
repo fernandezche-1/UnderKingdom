@@ -212,6 +212,7 @@ var _reaction_left: float = 0.0
 var _turn_wait_left: float = 0.0
 var _sprite_base_x: float = 0.0
 var _audio_attack_window := -1
+var _audio_encounter_on: bool = false
 
 
 func _ready() -> void:
@@ -219,6 +220,7 @@ func _ready() -> void:
     damaged.connect(_on_audio_damaged)
     died.connect(_on_audio_died)
     aggro_changed.connect(_on_audio_aggro)
+    search_changed.connect(_on_audio_search)
     if has_signal(&"phase_changed"):
         connect(&"phase_changed", _on_audio_phase)
     add_to_group("enemy")
@@ -251,16 +253,34 @@ func _on_audio_phase(phase: int) -> void:
         GameAudio.for_actor(StringName("jefe_fase_%d" % phase), self, 1.0, -7.0)
 
 
-func _on_audio_aggro(active: bool) -> void:
+func _is_audio_encounter_enemy() -> bool:
     var current := get_tree().current_scene
     var historical_boss := current != null and "/historicos/" in current.scene_file_path and is_in_group("boss")
-    if not historical_boss and scene_file_path.get_file() != "carcelero.tscn":
+    return historical_boss or scene_file_path.get_file() == "carcelero.tscn"
+
+
+## La música de pelea sigue mientras busca al Player (P77): solo se apaga
+## cuando se rinde, para no cortarla y reempezarla cada vez que lo pierde.
+func _on_audio_aggro(active: bool) -> void:
+    if not _is_audio_encounter_enemy():
         return
     if active and not dead:
-        GameAudio.encounter_started(self, "jefe")
-        _on_audio_phase(1)
-    else:
-        GameAudio.encounter_finished(self)
+        if not _audio_encounter_on:
+            _audio_encounter_on = true
+            GameAudio.encounter_started(self, "jefe")
+            _on_audio_phase(1)
+    elif not _searching:
+        _end_audio_encounter()
+
+
+func _on_audio_search(active: bool) -> void:
+    if not active and not _has_aggro and _is_audio_encounter_enemy():
+        _end_audio_encounter()
+
+
+func _end_audio_encounter() -> void:
+    _audio_encounter_on = false
+    GameAudio.encounter_finished(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -482,8 +502,10 @@ func _update_aggro() -> void:
     if sees:
         _last_seen_position = _target.global_position
         _sight_lost_time = 0.0
-        _set_searching(false)
+        # Primero el aggro y luego acabar la búsqueda: así la música de pelea
+        # y el "!" no ven un instante sin ninguno de los dos.
         _set_aggro(true)
+        _set_searching(false)
         return
 
     if not _has_aggro:
@@ -491,8 +513,9 @@ func _update_aggro() -> void:
 
     _sight_lost_time += get_physics_process_delta_time()
     if out_of_range or _sight_lost_time >= SIGHT_GRACE_TIME:
-        _set_aggro(false)
+        # Primero la búsqueda y luego soltar el aggro, por lo mismo.
         _start_search()
+        _set_aggro(false)
 
 
 func _set_aggro(active: bool) -> void:
@@ -633,13 +656,13 @@ func _alert_from_hit(source_global_position: Vector2) -> void:
         return
     _last_seen_position = _target.global_position
     _sight_lost_time = 0.0
-    _set_searching(false)
     if not _has_aggro:
         var toward := _target.global_position.x - _body_global_x()
         if source_global_position != Vector2.ZERO:
             toward = source_global_position.x - _body_global_x()
         _face_direction(_normalized_direction(toward))
         _set_aggro(true)
+    _set_searching(false)
 
 
 func _chase_target(delta: float) -> void:
