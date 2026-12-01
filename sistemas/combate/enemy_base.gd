@@ -86,6 +86,13 @@ const SIGHT_BLOCK_MASK: int = 1
 @export_range(0.0, 10.0, 0.05) var search_time: float = 1.2
 ## "!" sobre la cabeza al verte y "?" mientras te busca.
 @export var show_alert_marks: bool = true
+## Un enemigo de suelo no salta ni se baja de un borde: si el Player está en
+## otro nivel (trepando una escalera o de pie en otro piso) no puede llegar a
+## él, así que lo ignora y sigue patrullando. Los voladores no lo usan.
+@export var ignore_other_levels: bool = true
+## Diferencia de altura entre sus pies y los del Player (px) a partir de la que
+## cuenta como otro nivel. 20 deja en el mismo nivel un escalón de una pieza.
+@export_range(4.0, 200.0, 1.0) var max_level_difference: float = 20.0
 
 @export_category("Ataque")
 @export var attacks_enabled: bool = true
@@ -169,6 +176,7 @@ var _sight_lost_time: float = 0.0
 var _searching: bool = false
 var _search_walk_left: float = 0.0
 var _search_look_left: float = 0.0
+var _target_on_other_level: bool = false
 
 var _attack_time_left: float = 0.0
 var _attack_total_time: float = 0.0
@@ -427,6 +435,14 @@ func _update_aggro() -> void:
             _set_aggro(true)
         return
 
+    # En otro nivel no puede alcanzarlo: deja de perseguirlo y vuelve a su
+    # patrulla sin buscarlo, para que el Player pueda subir o pasar.
+    _update_target_level()
+    if _target_on_other_level:
+        _set_aggro(false)
+        _set_searching(false)
+        return
+
     var sees := false
     if _has_aggro:
         # Persiguiendo ya lo tiene de frente: basta con que no lo tape un muro
@@ -463,6 +479,27 @@ func _set_searching(active: bool) -> void:
         return
     _searching = active
     search_changed.emit(active)
+
+
+func _update_target_level() -> void:
+    if not ignore_other_levels or not use_gravity or not is_instance_valid(_target):
+        _target_on_other_level = false
+        return
+    var climbing := _target.has_method(&"is_climbing") and bool(_target.call(&"is_climbing"))
+    var grounded := _target is CharacterBody2D and (_target as CharacterBody2D).is_on_floor()
+    # En el aire (un salto) se mantiene lo que había: saltar delante de él no
+    # lo despista, y saltar desde otro piso no cuenta hasta aterrizar.
+    if not climbing and not grounded:
+        return
+    var own_feet := global_position.y + _collision_foot_y()
+    _target_on_other_level = absf(_target_feet_y() - own_feet) > max_level_difference
+
+
+func _target_feet_y() -> float:
+    var shape_node := _target.get_node_or_null("CollisionShape2D") as CollisionShape2D
+    if shape_node == null or shape_node.shape == null:
+        return _target.global_position.y
+    return shape_node.global_position.y + _shape_half_height(shape_node.shape)
 
 
 func _uses_vision() -> bool:
@@ -561,6 +598,8 @@ func _search(delta: float) -> void:
 ## lejos) y lo gira hacia él.
 func _alert_from_hit(source_global_position: Vector2) -> void:
     if dead or not _uses_vision() or not is_instance_valid(_target):
+        return
+    if _target_on_other_level:
         return
     _last_seen_position = _target.global_position
     _sight_lost_time = 0.0
@@ -920,17 +959,17 @@ func _collision_foot_y() -> float:
     if body_collision == null or body_collision.shape == null:
         return 16.0
 
-    var shape := body_collision.shape
-    var half_height := 16.0
+    return body_collision.position.y + _shape_half_height(body_collision.shape)
 
+
+func _shape_half_height(shape: Shape2D) -> float:
     if shape is RectangleShape2D:
-        half_height = (shape as RectangleShape2D).size.y * 0.5
-    elif shape is CapsuleShape2D:
-        half_height = (shape as CapsuleShape2D).height * 0.5
-    elif shape is CircleShape2D:
-        half_height = (shape as CircleShape2D).radius
-
-    return body_collision.position.y + half_height
+        return (shape as RectangleShape2D).size.y * 0.5
+    if shape is CapsuleShape2D:
+        return (shape as CapsuleShape2D).height * 0.5
+    if shape is CircleShape2D:
+        return (shape as CircleShape2D).radius
+    return 16.0
 
 
 func _normalized_direction(value: float) -> float:

@@ -21,6 +21,12 @@
    - se queda mirando allí `search_time` (1.2 s) y se gira una vez;
    - después vuelve a su origen (`_return_to_origin`) y retoma la patrulla.
    - Si te vuelve a ver mientras busca, vuelve a atacar.
+4. **Otro nivel:** un enemigo de suelo no salta ni se baja de un borde, así que no alcanza al Player si está en otro nivel. Antes se quedaba plantado en el borde de una escalera mirándote subir (por el hueco no hay muro que tape la vista) y no te dejaba salir.
+   - Si estás trepando o de pie en otro piso y tus pies quedan a más de `max_level_difference` (20 px) de los suyos, ni te detecta ni te persigue: suelta el aggro sin buscarte (sin "?") y vuelve a su patrulla.
+   - Saltando se mantiene lo que había: saltar delante de él no lo despista y saltar desde otro piso no cuenta hasta aterrizar.
+   - Al salir de la escalera a su piso te vuelve a ver y pelea normal.
+   - Un escalón de una pieza (16 px) sigue contando como el mismo nivel.
+   - Los voladores (`use_gravity = false`) no lo usan: te persiguen a cualquier piso. Los de suelo a distancia (la bestia infernal) tampoco te disparan a otro piso.
 
 ## 2. Ajustes
 
@@ -35,6 +41,8 @@ En la categoría "IA - Visión" del enemigo:
 | `lose_sight_time` | 2.5 s | Lo que camina hacia el último sitio donde te vio. |
 | `search_time` | 1.2 s | Lo que se queda mirando allí. |
 | `show_alert_marks` | sí | El "!" y el "?" sobre la cabeza (sección 3). |
+| `ignore_other_levels` | sí | Ignora al Player en otro nivel (estado 4). |
+| `max_level_difference` | 20 px | Diferencia de altura de los pies a partir de la que es otro nivel. |
 
 - Quedan fuera, con la lógica de distancia de siempre, los jefes (grupo `boss`: Rey, Capitán, Reina, Mauler, Guardián, Demon Slime, Cthulhu, arquero) y el carcelero (`jailer_key_drop.gd` pone `use_vision = false`). Sus salas ya los encierran con el Player.
 - Los voladores (`fly_toward_target`) buscan también a la altura donde te vieron.
@@ -58,10 +66,15 @@ En la categoría "IA - Visión" del enemigo:
   - un golpe por la espalda le da aggro y lo gira; a 35 px a la espalda lo oye;
   - el Rey Caído lo detecta por distancia de espaldas y tras un muro, como antes.
 - Prueba de los avisos (9 comprobaciones, todas bien): sin verlo no hay marca; al verlo sale el "!" y se va solo; al perderlo tras un muro sale el "?" y se quita al rendirse; un golpe por la espalda saca el "!"; el Rey Caído no muestra marca y el carcelero no la tiene.
+- Prueba de los niveles (9 comprobaciones, todas bien), con un piso alto y uno bajo sin nada que tape la vista entre ellos:
+  - con el Player abajo no lo persigue; si baja mientras lo persigue, lo suelta sin buscarlo y vuelve a su sitio a patrullar;
+  - trepando a la altura de su piso lo persigue, 40 px por debajo lo suelta y al salir de la escalera lo vuelve a ver;
+  - saltando en su piso lo sigue persiguiendo; el ojo volador lo persigue aunque esté abajo.
 - Arrancan el juego, la zona de pruebas y las ocho `_combate` sin errores.
 
 ## 5. Pendiente
 
 - Probarlo jugando en la zona de pruebas (F6) y en las zonas, y ajustar `hearing_range`, `lose_sight_time` y `search_time`.
+- Si a algún enemigo de suelo a distancia le conviene disparar a otro piso, se le pone `ignore_other_levels = false` en su escena.
 - Si algún enemigo queda demasiado ciego (por ejemplo, uno que vigila un pasillo de espaldas), se ajusta en su escena: `vision_only_forward = false` o más `hearing_range`.
 - Ver jugando si el "!" y el "?" se leen bien sobre los fondos de cada zona y con enemigos altos (el ogro, el minotauro).
