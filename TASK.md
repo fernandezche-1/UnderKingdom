@@ -3,7 +3,7 @@
 ## Ahora
 
 1. **Jugar las zonas vestidas:** seis zonas están vestidas y comprobadas sin ventana, pero falta jugarlas a mano. Lista "Por jugar", abajo.
-2. **Sonido:** cambiar los sonidos sintetizados por sonidos de ElevenLabs, por lotes (P78), y escuchar el `GameAudio` de Francisco jugando. Sección "Sonido", abajo.
+2. **Sonido:** poner sonido con ElevenLabs a los eventos que no tienen (P78, tres lotes) y escuchar el `GameAudio` de Francisco jugando. Sección "Sonido", abajo.
 3. **Arte de los atuendos:** E2 (soldado), E3 (caballero de la cripta) y E4 (abrigo), con IA y la receta de P46, sección 10, y las tiras que faltan de E1.
 
 ## Hecho
@@ -41,43 +41,34 @@ Además, al jugar:
 
 El sistema es el `GameAudio` de Francisco. Sus 107 WAV son una mezcla provisional sintetizada (`audio/herramientas/generar_audio.py`).
 
-### Sonidos de ElevenLabs (`documentacion/desarrollo/P78_SONIDO_ELEVENLABS.md`)
+### Sonidos que faltan, con ElevenLabs (`documentacion/desarrollo/P78_SONIDO_ELEVENLABS.md`)
 
-Se sustituyen por lotes, sin pisar los sintetizados: lo elegido va a `audio/elevenlabs/` y borrarlo devuelve el original. La lista de cada lote, con prompts y estado, está en P78, sección 5.
+Solo se pone sonido a los eventos que hoy no suenan; los 107 sintetizados se quedan como están. Lo nuevo va a `audio/elevenlabs/`. La lista de cada lote, con su script, prompt y estado, está en P78, sección 4.
 
-Por lote: "genera el lote N" (Claude enseña el gasto antes) → escuchar las tomas en el juego con **M** (Modo dev) y elegir con Enter o pedir rehacer con R → "aplica las elecciones de sonido" → jugar donde dice P78 y anotar con N. Estado: `python3 herramientas/sonido/sonidos.py estado`.
+Por lote: "genera el lote N" (Claude conecta los scripts y enseña el gasto antes de generar) → escuchar las tomas en el juego con **M** (Modo dev) y elegir con Enter o pedir rehacer con R → "aplica las elecciones de sonido" → jugar donde dice P78 y anotar con N. Estado: `python3 herramientas/sonido/sonidos.py estado`.
 
 - [x] 0. Preparación: carpeta `audio/elevenlabs/` con variantes, `sonidos.py` y el probador (M).
-- [ ] 1. Jugador (18): pasos, salto, rodar, tajos, guardia, daño, muerte. Se prueba en la zona de pruebas.
-- [ ] 2. Enemigos y proyectiles (25): las 7 familias y flechas y bolas de fuego. Se prueba en la galería.
-- [ ] 3. Sonidos que faltan (19): antes, conectarlos en sus scripts (P78, sección 6).
-- [ ] 4. Ambientes de las zonas (9).
-- [ ] 5. Mundo e interfaz (16).
-- [ ] 6. Habilidades y jefes (19).
-- [ ] 7. Música (15): decidir antes el estilo.
-- [ ] 8. Voces de diálogo (4), opcional.
-
-Mejor un lote por sesión (o medio, si es grande como el 2), para gastar créditos poco a poco y escuchar cada tanda antes de seguir.
+- [ ] 1. Enemigos y combate (5): alerta "!" y búsqueda "?", salir de la tierra, golpear y romper paredes agrietadas.
+- [ ] 2. Puertas, sellos y llaves (6): tumbas sello, puerta con llave, velas, hielo de [P6], llave del carcelero.
+- [ ] 3. Recogibles y entorno (4): fragmento de vida, mejora encontrada, llama eterna, escombros.
 
 **Plantillas de prompt:**
 
 | Para | Prompt |
 |---|---|
-| Generar un lote (antes enseña el gasto) | `Genera el lote 1 de sonidos (P78).` |
-| Solo una parte | `Genera del lote 1 solo efectos/tajo, efectos/tajo_ascendente y efectos/golpe_final.` |
-| Con tope de gasto | `Genera el lote 2 de sonidos, sin pasar de 3000 créditos.` |
-| Con otro estilo (cambia los prompts en `sonidos.json`) | `Genera el lote 1 de sonidos. Quiero los golpes más secos y pesados, menos "whoosh".` |
+| Generar un lote (conecta los scripts y enseña el gasto antes) | `Genera el lote 1 de sonidos (P78).` |
+| Solo una parte | `Genera del lote 1 solo efectos/alerta y efectos/alerta_busqueda.` |
+| Con tope de gasto | `Genera el lote 2 de sonidos, sin pasar de 1000 créditos.` |
+| Con otro estilo (cambia los prompts en `sonidos.json`) | `Genera el lote 1 de sonidos. Quiero la alerta más grave y seca, menos metálica.` |
 | Integrar lo elegido con M y rehacer lo pedido con R | `Aplica las elecciones de sonido.` |
-| Rehacer uno ya integrado | `Rehaz efectos/paso: suena muy agudo, lo quiero más grave y apagado.` |
-| Lote 3 (pide código antes) | `Conecta los sonidos del lote 3 en sus scripts (P78, sección 6) y después genera el lote 3.` |
-| Lote 7 (decidir antes el estilo) | `Genera el lote 7 de sonidos. Estilo de la música: [estilo y referencias].` |
+| Rehacer uno ya integrado | `Rehaz efectos/romper: suena muy ligero, lo quiero más pesado.` |
 | Ver cómo va | `¿Cómo va el sonido? Dime el estado de los lotes.` |
 
-Entre generar y aplicar: ejecutar cualquier escena desde Godot, M, escuchar las tomas (3-9), Enter para elegir y R para rehacer. Después de aplicar, reiniciar el juego para que cargue los sonidos nuevos.
+Entre generar y aplicar: ejecutar cualquier escena desde Godot, M, escuchar las tomas (2-9), Enter para elegir y R para rehacer. Después de aplicar, reiniciar el juego para que cargue los sonidos nuevos.
 
 ### Pruebas de escucha del sistema
 
-De su documento; conviene repetirlas al terminar los lotes 1, 4 y 7:
+De su documento:
 
 - [ ] 1. Con auriculares y con altavoces: que la narración se entienda sobre la música y que el sonido posicional marque de dónde vienen los ataques.
 - [ ] 2. Prisión, calabozo y castillo: pasos al cambiar de velocidad, escalera, salto, guardia, rodada y el fundido entre zonas.
@@ -85,7 +76,7 @@ De su documento; conviene repetirlas al terminar los lotes 1, 4 y 7:
 - [ ] 4. Contra el Capitán, la Reina y el Caballero: las tres fases; un encuentro con oleadas y uno del infierno.
 - [ ] 5. Los seis volúmenes en los dos menús: cerrar desde Salir, volver a abrir y ver que se conservan. Pasar rápido varias líneas con la Reina y el Barquero y ver que no queda una vocalización anterior.
 
-Un sonido que no convenza se rehace con ElevenLabs (P78) o se ajusta su perfil en `audio/catalogo.gd` (tono por enemigo, voz por hablante). Un mapa o un enemigo nuevo se añade a `MAPAS` o a `ENEMIGOS` de ese catálogo.
+Un sonido de Francisco que no convenza se ajusta con su perfil en `audio/catalogo.gd` (tono por enemigo, voz por hablante). Un mapa o un enemigo nuevo se añade a `MAPAS` o a `ENEMIGOS` de ese catálogo.
 
 ---
 

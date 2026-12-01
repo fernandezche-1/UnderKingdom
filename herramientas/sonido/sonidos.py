@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Sonidos de ElevenLabs para UnderKingdom (P78).
 
-La lista de sonidos está en sonidos.json, junto a este script. Las tomas van
-fuera de git, en sonidos_tomas/<carpeta>/<id>/; lo elegido se copia a
-audio/elevenlabs/<carpeta>/<id>[_k].wav, que GameAudio prefiere al sintetizado.
+Solo para los eventos que no tenían sonido: los que ya suenan (audio/<carpeta>/)
+se quedan como están. La lista está en sonidos.json, junto a este script. Las
+tomas van fuera de git, en sonidos_tomas/<carpeta>/<id>/; lo elegido se copia a
+audio/elevenlabs/<carpeta>/<id>[_k].wav, donde lo busca GameAudio.
 
     python3 herramientas/sonido/sonidos.py estado [--lote N]
     python3 herramientas/sonido/sonidos.py procesar [--lote N] [carpeta/id ...]
@@ -74,6 +75,11 @@ def buscar(datos: dict, texto: str) -> dict:
         if clave(sonido) == texto:
             return sonido
     sys.exit(f"No está en sonidos.json: {texto} (se escribe carpeta/id, p. ej. efectos/tajo)")
+
+
+def ya_suena(sonido: dict) -> bool:
+    """Tiene un sonido propio en audio/<carpeta>/: no se le pone otro."""
+    return (RAIZ / "audio" / sonido["carpeta"] / f"{sonido['id']}.wav").exists()
 
 
 def tomas_brutas(sonido: dict) -> list[Path]:
@@ -234,6 +240,8 @@ def orden_procesar(datos: dict, args) -> None:
 
 def integrar(datos: dict, texto: str, toma: int, variante: int) -> Path:
     sonido = buscar(datos, texto)
+    if ya_suena(sonido):
+        sys.exit(f"{texto} ya tiene sonido en audio/{sonido['carpeta']}/: lo que ya suena no se cambia.")
     origen = TOMAS / clave(sonido) / f"toma{toma}.wav"
     if not origen.exists():
         sys.exit(f"No existe {origen.relative_to(RAIZ)}")
@@ -322,8 +330,11 @@ def orden_verificar(datos: dict, _args) -> None:
         sueltos = list(carpeta.glob(f"{sonido['id']}_[2-9].wav")) if carpeta.exists() else []
         if len(sueltos) > max(0, len(nuevos) - 1):
             errores.append(f"{clave(sonido)}: las variantes no van seguidas desde {sonido['id']}.wav")
+        if ya_suena(sonido):
+            errores.append(f"{clave(sonido)}: ya tiene sonido en audio/{sonido['carpeta']}/; "
+                           "sonidos.json solo lleva los que faltan")
         if nuevos and sonido.get("conectado", True) is False:
-            avisos.append(f"{clave(sonido)}: integrado, pero el juego todavía no lo pide (lote 3)")
+            avisos.append(f"{clave(sonido)}: integrado, pero su script todavía no lo pide")
     for texto in avisos:
         print("Aviso:", texto)
     for texto in errores:
@@ -340,12 +351,13 @@ def orden_tabla(datos: dict, _args) -> None:
         partes.append("")
         partes.append(f"Se prueba: {lote['prueba']}")
         partes.append("")
-        partes.append("| Id | Cuándo suena | Prompt | s | Var. | Estado |")
-        partes.append("|---|---|---|---|---|---|")
+        partes.append("| Id | Cuándo suena | Script | Prompt | s | Var. | Estado |")
+        partes.append("|---|---|---|---|---|---|---|")
         for s in sonidos:
             duracion = f"{s['duracion']:g}" + (" bucle" if s.get("bucle") else "")
-            partes.append(
-                f"| `{clave(s)}` | {s['cuando']} | {s['prompt']} | {duracion} | {s.get('variantes', 1)} | {estado(s)} |")
+            scripts = ", ".join(f"`{p.strip()}`" for p in s.get("script", "").split(",") if p.strip())
+            partes.append(f"| `{clave(s)}` | {s['cuando']} | {scripts} | {s['prompt']} | {duracion} "
+                          f"| {s.get('variantes', 1)} | {estado(s)} |")
         partes.append("")
     partes.append(MARCA_FIN)
     texto = DOCUMENTO.read_text(encoding="utf-8")

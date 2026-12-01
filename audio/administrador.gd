@@ -15,8 +15,8 @@ const HEARING_DISTANCE := 760.0
 const SILENCE := -80.0
 const FADE := 1.15
 const LOCAL_PLAYERS := &"audio_local_juego"
-## Sonidos de ElevenLabs (P78). Si un evento tiene archivo aquí, se usa en lugar
-## del sintetizado; al borrarlo vuelve el original.
+## Sonidos de ElevenLabs (P78) para los eventos que no tenían sonido. Si un
+## evento tiene archivo aquí, se usa este; si no, el de audio/<carpeta>/.
 const REPLACEMENTS := "res://audio/elevenlabs"
 const MAX_VARIANTS := 4
 
@@ -139,8 +139,8 @@ func original_path(folder: String, event: StringName) -> String:
 	return "res://audio/%s/%s.wav" % [folder, event]
 
 
-## Sonidos de ElevenLabs que sustituyen a un evento (P78): <id>.wav y sus
-## variantes <id>_2.wav, <id>_3.wav... Vacío si el evento usa el original.
+## Sonidos de ElevenLabs de un evento (P78): <id>.wav y sus variantes
+## <id>_2.wav, <id>_3.wav... Vacío si no tiene.
 func replacement_paths(folder: String, event: StringName) -> PackedStringArray:
 	var key := "%s/%s" % [folder, event]
 	if _replacements.has(key):
@@ -166,7 +166,8 @@ func _sample(folder: String, event: StringName, looped: bool = false) -> AudioSt
 		# que el fundido reconozca el tema que ya suena.
 		path = replacements[0] if looped else replacements[_rng.randi() % replacements.size()]
 	if not _samples.has(path):
-		var sample := load(path) as AudioStreamWAV
+		# Un evento nuevo (P78) se conecta antes de tener sonido: calla sin error.
+		var sample := load(path) as AudioStreamWAV if ResourceLoader.exists(path) else null
 		if sample != null and looped:
 			sample.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			sample.loop_begin = 0

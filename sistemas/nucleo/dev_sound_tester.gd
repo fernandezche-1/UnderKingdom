@@ -2,16 +2,16 @@ extends Control
 class_name UnderkingdomDevSoundTester
 
 ## Probador de sonidos (P78), parte del Modo dev: con M se pausa el juego y se
-## escucha cada sonido de herramientas/sonido/sonidos.json: el sintetizado, el
-## de ElevenLabs ya integrado (audio/elevenlabs/) y las tomas sin elegir
-## (sonidos_tomas/, fuera de git, que se cargan sin importar). Las elecciones
-## van a sonidos_tomas/elecciones.md; "aplica las elecciones de sonido" las
-## integra con sonidos.py aplicar.
+## escuchan los sonidos nuevos de herramientas/sonido/sonidos.json (los eventos
+## que no tenían sonido): el ya integrado (audio/elevenlabs/) y las tomas sin
+## elegir (sonidos_tomas/, fuera de git, que se cargan sin importar). Las
+## elecciones van a sonidos_tomas/elecciones.md; "aplica las elecciones de
+## sonido" las integra con sonidos.py aplicar.
 ##
 ## Teclas: izquierda/derecha cambian de lote, arriba/abajo de sonido. 1 el
-## sintetizado, 2 el integrado (cada pulsación, la variante siguiente), 3-9 las
-## tomas 1-7, Espacio repite. Enter elige la toma que suena, R pide rehacer el
-## sonido con una nota. M o Esc cierra. Lo crea y lo maneja dev_mode.gd.
+## integrado (cada pulsación, la variante siguiente), 2-9 las tomas 1-8,
+## Espacio repite. Enter elige la toma que suena, R pide rehacer el sonido con
+## una nota. M o Esc cierra. Lo crea y lo maneja dev_mode.gd.
 
 const DATA_FILE := "res://herramientas/sonido/sonidos.json"
 const TAKES_DIR := "res://sonidos_tomas"
@@ -35,7 +35,7 @@ var _sounds: Array = []
 var _lot_index: int = 0
 var _sound_index: int = 0
 var _variant_cursor: int = 0
-## Lo último que sonó: "original", "nuevo" o "toma", y el número de toma.
+## Lo último que sonó: "nuevo" (integrado) o "toma", y el número de toma.
 var _last_kind: String = ""
 var _last_take: int = 0
 var _last_stream: AudioStream
@@ -121,8 +121,6 @@ func handle_input(event: InputEvent) -> void:
         KEY_DOWN:
             _change_sound(1)
         KEY_1:
-            _play_original()
-        KEY_2:
             _play_replacement()
         KEY_SPACE:
             _replay()
@@ -131,8 +129,8 @@ func handle_input(event: InputEvent) -> void:
         KEY_R:
             _ask_redo()
         _:
-            var take := int(key_event.physical_keycode) - int(KEY_2)
-            if take >= 1 and take <= 7:
+            var take := int(key_event.physical_keycode) - int(KEY_1)
+            if take >= 1 and take <= 8:
                 _play_take(take)
     _refresh()
 
@@ -196,15 +194,13 @@ func _state(sound: Dictionary) -> String:
     var replacements := GameAudio.replacement_paths(String(sound.carpeta), StringName(sound.id))
     var wanted := int(sound.get("variantes", 1))
     if not replacements.is_empty():
-        parts.append("nuevo %d/%d" % [replacements.size(), wanted])
+        parts.append("integrado %d/%d" % [replacements.size(), wanted])
     var takes := _takes(sound).size()
     if takes > 0:
         parts.append("%d tomas" % takes)
-    if not ResourceLoader.exists(GameAudio.original_path(String(sound.carpeta), StringName(sound.id))):
-        parts.append("sin sintetizado")
     if not bool(sound.get("conectado", true)):
         parts.append("sin conectar")
-    return ", ".join(parts) if not parts.is_empty() else "sintetizado"
+    return ", ".join(parts) if not parts.is_empty() else "pendiente"
 
 
 # --- Acciones ----------------------------------------------------------------
@@ -231,25 +227,16 @@ func _reset_selection() -> void:
     _status = ""
 
 
-func _play_original() -> void:
-    var sound := _current()
-    var path := GameAudio.original_path(String(sound.carpeta), StringName(sound.id))
-    if not ResourceLoader.exists(path):
-        _status = "No tiene sintetizado (es nuevo, del lote 3)."
-        return
-    _play(load(path) as AudioStream, sound, "original", 0, "Sintetizado")
-
-
 func _play_replacement() -> void:
     var sound := _current()
     var paths := GameAudio.replacement_paths(String(sound.carpeta), StringName(sound.id))
     if paths.is_empty():
-        _status = "Todavía no hay sonido de ElevenLabs integrado."
+        _status = "Todavía no tiene sonido integrado."
         return
     var index := _variant_cursor % paths.size()
     _variant_cursor += 1
     _play(load(paths[index]) as AudioStream, sound, "nuevo", 0,
-        "ElevenLabs, variante %d de %d" % [index + 1, paths.size()])
+        "integrado, variante %d de %d" % [index + 1, paths.size()])
 
 
 func _play_take(number: int) -> void:
@@ -290,7 +277,7 @@ func _replay() -> void:
 
 func _choose_take() -> void:
     if _last_kind != "toma":
-        _status = "Enter elige una toma: pulsa antes 3-9 para escucharla."
+        _status = "Enter elige una toma: pulsa antes 2-9 para escucharla."
         return
     var sound := _current()
     var variant := _pending_choices(_key(sound)) + 1
@@ -428,8 +415,8 @@ func _refresh() -> void:
     _detail.text = "%s\nVariantes: %d.  Se prueba: %s" % [
         String(sound.get("cuando", "")), int(sound.get("variantes", 1)), String(lot.get("prueba", ""))]
     var takes := _takes(sound).size()
-    var keys := "1 sintetizado  2 nuevo"
+    var keys := "1 integrado"
     if takes > 0:
-        keys += "  3-%d tomas" % (2 + mini(takes, 7))
+        keys += "  2-%d tomas" % (1 + mini(takes, 8))
     keys += "  Espacio repite  Enter elige  R rehacer"
     _hint.text = keys + ("\n" + _status if not _status.is_empty() else "")

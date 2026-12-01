@@ -81,9 +81,9 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   - `audio/catalogo.gd` asigna la música y el ambiente de cada mapa (`MAPAS`), el perfil de cada enemigo (`ENEMIGOS`) y la voz de cada hablante (`VOCES`). Un mapa o un enemigo nuevo se añade ahí.
   - Seis buses (`audio/buses.tres`) y sus volúmenes en los dos menús, guardados en `user://audio.cfg`.
   - Los WAV son una mezcla provisional sintetizada por `audio/herramientas/generar_audio.py`; las pruebas de escucha pendientes están en `TASK.md`.
-  - **ElevenLabs (P78):** se sustituyen por lotes. Lo elegido va a `audio/elevenlabs/<carpeta>/<id>.wav` (variantes `<id>_2.wav`...), que `GameAudio` prefiere al sintetizado; nunca se sobrescriben los de `audio/<carpeta>/`.
-    - La lista, con prompts y lotes, es `herramientas/sonido/sonidos.json`; las tomas van a `sonidos_tomas/` (fuera de git) y se manejan con `herramientas/sonido/sonidos.py`.
-    - "Genera el lote N" y "aplica las elecciones de sonido" siguen la sección 2 de P78. Antes de generar se enseña el gasto de créditos.
+  - **ElevenLabs (P78):** solo para los eventos que no tienen sonido; los sintetizados que ya suenan no se cambian. Lo nuevo va a `audio/elevenlabs/<carpeta>/<id>.wav` (variantes `<id>_2.wav`...), donde `GameAudio` lo busca antes que en `audio/<carpeta>/`.
+    - La lista, con scripts, prompts y lotes, es `herramientas/sonido/sonidos.json`; las tomas van a `sonidos_tomas/` (fuera de git) y se manejan con `herramientas/sonido/sonidos.py`.
+    - "Genera el lote N" y "aplica las elecciones de sonido" siguen la sección 2 de P78: conectar los scripts, enseñar el gasto de créditos antes de generar, elegir con el probador (M).
 - **Jefes** (se reutilizan por su `.tscn` en `personajes/jefes/`). Si uno necesita otros valores o su `BossHealthBar`, se le hace una escena heredada ahí, como `caballero_reina.tscn`.
 
   | Zona | Jefe | Escena |
