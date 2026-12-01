@@ -15,12 +15,17 @@ const HEARING_DISTANCE := 760.0
 const SILENCE := -80.0
 const FADE := 1.15
 const LOCAL_PLAYERS := &"audio_local_juego"
+## Sonidos de ElevenLabs (P78). Si un evento tiene archivo aquí, se usa en lugar
+## del sintetizado; al borrarlo vuelve el original.
+const REPLACEMENTS := "res://audio/elevenlabs"
+const MAX_VARIANTS := 4
 
 var _settings := ConfigFile.new()
 var _settings_timer: Timer
 var _dirty := false
 var _closing := false
 var _samples: Dictionary = {}
+var _replacements: Dictionary = {}
 var _positional: Array[AudioStreamPlayer2D] = []
 var _ui: Array[AudioStreamPlayer] = []
 var _last: Dictionary = {}
@@ -127,10 +132,39 @@ func _apply_volume(bus: StringName, value: float) -> void:
 		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(value, 0.0001)))
 
 
-func _sample(folder: String, event: StringName, looped: bool = false) -> AudioStream:
-	var path := "res://audio/%s/%s.wav" % [folder, event]
+## Ruta del sonido sintetizado (o de terceros) de un evento.
+func original_path(folder: String, event: StringName) -> String:
 	if folder == "interfaz" and event == &"interruptor":
-		path = "res://audio/terceros/brackeys/tap.wav"
+		return "res://audio/terceros/brackeys/tap.wav"
+	return "res://audio/%s/%s.wav" % [folder, event]
+
+
+## Sonidos de ElevenLabs que sustituyen a un evento (P78): <id>.wav y sus
+## variantes <id>_2.wav, <id>_3.wav... Vacío si el evento usa el original.
+func replacement_paths(folder: String, event: StringName) -> PackedStringArray:
+	var key := "%s/%s" % [folder, event]
+	if _replacements.has(key):
+		return _replacements[key]
+	var found := PackedStringArray()
+	var base := "%s/%s/%s" % [REPLACEMENTS, folder, event]
+	if ResourceLoader.exists(base + ".wav"):
+		found.append(base + ".wav")
+		for variant in range(2, MAX_VARIANTS + 1):
+			var path := "%s_%d.wav" % [base, variant]
+			if not ResourceLoader.exists(path):
+				break
+			found.append(path)
+	_replacements[key] = found
+	return found
+
+
+func _sample(folder: String, event: StringName, looped: bool = false) -> AudioStream:
+	var path := original_path(folder, event)
+	var replacements := replacement_paths(folder, event)
+	if not replacements.is_empty():
+		# Los bucles (música, ambiente) usan siempre la primera versión, para
+		# que el fundido reconozca el tema que ya suena.
+		path = replacements[0] if looped else replacements[_rng.randi() % replacements.size()]
 	if not _samples.has(path):
 		var sample := load(path) as AudioStreamWAV
 		if sample != null and looped:
@@ -259,6 +293,17 @@ func preview(bus: StringName) -> void:
 	_preview.stream = _sample("dialogos", &"clara") if bus == &"Dialogos" else _sample("efectos", &"paso")
 	_preview.volume_db = -11.0
 	_preview.play()
+
+
+## Detiene un momento la música y el ambiente de la zona (probador de sonidos, P78).
+func pause_zone_audio(paused: bool) -> void:
+	for player: AudioStreamPlayer in _score + _ambience:
+		player.stream_paused = paused
+
+
+## Vuelve a buscar los sonidos de ElevenLabs (tras integrar uno sin reiniciar).
+func refresh_replacements() -> void:
+	_replacements.clear()
 
 
 func vocalize(player: AudioStreamPlayer, profile: Array, letter: String) -> void:
