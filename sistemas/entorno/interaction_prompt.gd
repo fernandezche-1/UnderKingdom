@@ -17,12 +17,33 @@ const KEY_BORDER_COLOR := Color(0.91, 0.86, 0.75, 1.0)
 const KEY_DEPTH_COLOR := Color(0.45, 0.40, 0.38, 1.0)
 const GLYPH_COLOR := Color(0.94, 0.84, 0.62, 1.0)
 
-## Medidas en píxeles. La letra en negrita de Pixel Operator 8 ocupa 6 x 7 y
-## empieza 1 px a la derecha del origen de su Label.
+## Medidas en píxeles. La tecla mide 9 x 9: borde de 1, la letra de 3 x 5
+## (MINI_FONT) y 2 px de aire a los lados y 1 arriba y abajo.
 const PADDING: int = 2
 const GAP: int = 3
-const KEY_HEIGHT: int = 11
+const KEY_HEIGHT: int = 9
+## Tecla con nombre (Espacio, Tab...): Label en negrita, de 7 px de alto.
+const LABEL_KEY_HEIGHT: int = 11
+const KEY_WIDTH: int = 9
 const KEY_DEPTH: int = 1
+
+## Letras de 3 x 5 px dibujadas a mano, fila a fila ("1" = píxel), para que la
+## tecla sea pequeña: la fuente del tema solo va a 8 o 16 y su negrita ocupa
+## 6 x 7. Una tecla que no esté aquí (Espacio, Tab...) usa un Label.
+const MINI_FONT: Dictionary = {
+    "A": "010101111101101", "B": "110101110101110", "C": "011100100100011",
+    "D": "110101101101110", "E": "111100110100111", "F": "111100110100100",
+    "G": "011100101101011", "H": "101101111101101", "I": "111010010010111",
+    "J": "001001001101010", "K": "101101110101101", "L": "100100100100111",
+    "M": "101111111101101", "N": "110101101101101", "O": "010101101101010",
+    "P": "110101110100100", "Q": "010101101110011", "R": "110101110101101",
+    "S": "011100010001110", "T": "111010010010010", "U": "101101101101111",
+    "V": "101101101101010", "W": "101101111111101", "X": "101101010101101",
+    "Y": "101101010010010", "Z": "111001010100111", "0": "111101101101111",
+    "1": "010110010010111", "2": "110001010100111", "3": "110001010001110",
+    "4": "101101111001001", "5": "111100110001110", "6": "011100110101010",
+    "7": "111001010010010", "8": "010101010101010", "9": "010101011001110",
+}
 const FADE_TIME: float = 0.12
 const BOB_PERIOD: float = 0.5
 
@@ -126,6 +147,10 @@ func _is_triangle() -> bool:
     return _glyph == "TRIANGULO"
 
 
+func _is_mini() -> bool:
+    return MINI_FONT.has(_glyph)
+
+
 func _is_gamepad() -> bool:
     var input_config := get_node_or_null("/root/InputConfig")
     return input_config != null and bool(input_config.get("using_gamepad"))
@@ -134,27 +159,33 @@ func _is_gamepad() -> bool:
 func _layout() -> void:
     if _glyph_label == null:
         return
-    _glyph_label.text = "" if _is_triangle() else _glyph
+    var drawn := _is_triangle() or _is_mini()
+    _glyph_label.text = "" if drawn else _glyph
     _text_label.text = text
     _text_label.visible = not text.is_empty()
 
-    # Tecla: 12 px de ancho para una letra (2 px a cada lado de la tinta) y
-    # 13 para el triángulo, que tiene 7 px y necesita ancho impar.
-    var glyph_ink := 6
-    if not _is_triangle():
-        glyph_ink = maxi(6, int(_glyph_label.get_minimum_size().x) - 2)
-    var key_width := 13 if _is_triangle() else glyph_ink + 6
+    # Tecla: 9 x 9 para una letra de MINI_FONT o el triángulo (5 px). Una
+    # tecla con nombre usa el Label: 11 de alto y 2 px de aire a cada lado.
+    var glyph_ink := 3
+    var key_width := KEY_WIDTH
+    var key_height := KEY_HEIGHT
+    if not drawn:
+        glyph_ink = int(_glyph_label.get_minimum_size().x) - 2
+        key_width = glyph_ink + 6
+        key_height = LABEL_KEY_HEIGHT
     var text_width := 0 if text.is_empty() else int(_text_label.get_minimum_size().x) - 1
     var content_width := key_width + (0 if text.is_empty() else GAP + text_width)
     var plate_width := content_width + PADDING * 2
-    var plate_height := KEY_HEIGHT + KEY_DEPTH + PADDING * 2
+    var plate_height := key_height + KEY_DEPTH + PADDING * 2
     var left := -int(plate_width / 2.0)
     _plate_rect = Rect2i(left, -plate_height, plate_width, plate_height)
-    _key_rect = Rect2i(left + PADDING, -plate_height + PADDING, key_width, KEY_HEIGHT)
+    _key_rect = Rect2i(left + PADDING, -plate_height + PADDING, key_width, key_height)
 
-    # La tinta de la letra empieza 1 px a la derecha y en la fila 0 del Label.
-    _glyph_label.position = Vector2(_key_rect.position.x + int((key_width - glyph_ink) / 2.0) - 1, _key_rect.position.y + 2)
-    _text_label.position = Vector2(_key_rect.end.x + GAP, _key_rect.position.y + 2)
+    # La tinta de un Label empieza 1 px a la derecha y en su fila 0, y mide
+    # 7 de alto: se centra en la tecla.
+    var ink_row := _key_rect.position.y + int((key_height - 7) / 2.0)
+    _glyph_label.position = Vector2(_key_rect.position.x + int((key_width - glyph_ink) / 2.0) - 1, ink_row)
+    _text_label.position = Vector2(_key_rect.end.x + GAP, ink_row)
     queue_redraw()
 
 
@@ -168,16 +199,28 @@ func _draw() -> void:
     _draw_cut_rect(_key_rect.grow(-1), maxi(cut - 1, 0), KEY_FACE_COLOR)
     if _is_triangle():
         _draw_triangle()
+    elif _is_mini():
+        _draw_mini_glyph()
 
 
-## Triángulo hueco de 7 x 7 px centrado en la tecla, fila a fila.
+## Letra de MINI_FONT (3 x 5) centrada en la tecla.
+func _draw_mini_glyph() -> void:
+    var bits: String = MINI_FONT[_glyph]
+    var left := _key_rect.position.x + int((_key_rect.size.x - 3) / 2.0)
+    var top := _key_rect.position.y + 2
+    for i in range(bits.length()):
+        if bits[i] == "1":
+            draw_rect(Rect2(left + i % 3, top + int(i / 3.0), 1, 1), GLYPH_COLOR)
+
+
+## Triángulo hueco de 5 x 5 px centrado en la tecla, fila a fila.
 func _draw_triangle() -> void:
     var center_x := _key_rect.position.x + int(_key_rect.size.x / 2.0)
     var top := _key_rect.position.y + 2
-    for row in range(7):
+    for row in range(5):
         var half := int(row / 2.0)
-        if row == 6:
-            draw_rect(Rect2(center_x - 3, top + row, 7, 1), GLYPH_COLOR)
+        if row == 4:
+            draw_rect(Rect2(center_x - 2, top + row, 5, 1), GLYPH_COLOR)
         else:
             draw_rect(Rect2(center_x - half, top + row, 1, 1), GLYPH_COLOR)
             draw_rect(Rect2(center_x + half, top + row, 1, 1), GLYPH_COLOR)

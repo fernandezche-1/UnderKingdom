@@ -23,11 +23,12 @@
 ## 2. Aviso de interacción (`sistemas/entorno/interaction_prompt.gd`)
 
 - `UnderkingdomInteractionPrompt` (Node2D) es una placa oscura con una tecla dibujada en pixel art y, al lado, lo que hace ("Abrir").
-  - La letra usa la variación `TextoFuerte` del tema y el texto, `Label`. Sin overrides de fuente.
+  - La tecla mide 9 x 9 px. Su letra se dibuja a mano con `MINI_FONT`, una letra de 3 x 5 px para A-Z y 0-9, porque la fuente del tema solo va a 8 o 16 y su negrita (6 x 7) hacía la tecla demasiado grande.
+  - Una tecla con nombre (Espacio, Tab...) usa un Label con `TextoFuerte` y una tecla de 11 de alto. El texto ("Abrir") es un Label con la variación por defecto. Sin overrides de fuente.
   - Se dibuja con `_draw`: el borde claro y 1 px de grosor abajo de la tecla.
 - Lo que hay que pulsar depende de lo último que se tocó:
   - con teclado o ratón, la tecla de la acción `interact` (hoy E);
-  - con mando, un botón redondo: "Y" en Xbox o genérico, "X" en Nintendo o el triángulo en PlayStation (se dibuja, la fuente no lo trae).
+  - con mando, un botón redondo: "Y" en Xbox o genérico, "X" en Nintendo o el triángulo en PlayStation (hueco, de 5 x 5).
   - Lo decide `InputConfig` (`sistemas/nucleo/input_config.gd`): `using_gamepad`, la señal `input_device_changed` e `interact_glyph()`. El tipo de mando sale de `Input.get_joy_name`.
 - Uso: `place(Vector2i)` (centro de la base de la placa, en coordenadas del padre), `show_prompt()` y `hide_prompt()`.
   - Aparece y se va con un fundido de 0.12 s.
