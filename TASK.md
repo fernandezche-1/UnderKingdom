@@ -34,6 +34,7 @@ Además, al jugar:
 - **Calabozo:** se empieza sin espada (`prisn.tscn`); con la espada oxidada, rodar y cubrirse usan el arte nuevo de Armando (`roll_1` y `defense`).
 - **Castillo:** la repisa de la palanca (filapli, x 69-74) queda 4 piezas sobre el suelo de la antecámara. Se sube con E1, pero la cabecera dice que ningún escalón pasa de 3.
 - **Jefes:** jugar los nuevos y ajustar su dificultad, sobre todo tras el nerfeo de la espada (P75).
+- **Estética (P80):** cruzar varias transiciones (el fundido) y ver el título de cada zona la primera vez y al volver; el polvo al saltar, aterrizar, girar y rodar, y la estela al rodar y en el dash, con los harapos y con otro atuendo; recibir daño hasta 1 corazón (franja, temblor y latido) y curarse.
 - **Cofres (P79):** el del calabozo y uno del castillo, con teclado y con mando: el aviso "[E] Abrir" (o el botón), la tapa, la luz y las chispas. En las minas, que el Mimic enseña el mismo aviso y despierta al pulsar E.
 
 ---
@@ -78,6 +79,31 @@ De su documento:
 - [ ] 5. Los seis volúmenes en los dos menús: cerrar desde Salir, volver a abrir y ver que se conservan. Pasar rápido varias líneas con la Reina y el Barquero y ver que no queda una vocalización anterior.
 
 Un sonido de Francisco que no convenza se ajusta con su perfil en `audio/catalogo.gd` (tono por enemigo, voz por hablante). Un mapa o un enemigo nuevo se añade a `MAPAS` o a `ENEMIGOS` de ese catálogo.
+
+---
+
+## Estética (`documentacion/desarrollo/P80_ESTETICA.md`)
+
+Hechos en P80: fundido entre mapas, polvo bajo los pies, estela al rodar y en el dash, vida con daño visible y nombre de la zona al entrar. Lo que queda, en el orden de P80, sección 7 (lo que más se nota por lo que cuesta). Cada pieza nueva se prueba antes en la zona de pruebas (P43) y, si es una pieza que se coloca, con su cuarto en la galería (P71).
+
+- [x] Fundido entre mapas, polvo, estela, vida con daño visible y título de zona (P80, secciones 1 a 5).
+- [ ] 1. Partículas de ambiente por zona: polvo en el calabozo, niebla y hojas en el cementerio, gotas en las minas, brasas en profundidades e infierno.
+- [ ] 2. Fondos con parallax en el calabozo y el infierno (los únicos sin él). Pide elegir arte: ficha de P73 antes.
+- [ ] 3. Jefes: entrada con su nombre en grande al cerrarse la sala y muerte con cámara lenta, destello, explosiones escalonadas y un silencio antes del botín.
+- [ ] 4. Monedas que saltan y van al Player, y contador de monedas que sube número a número.
+- [ ] 5. Checkpoints que se encienden: luz, chispas y sonido.
+- [ ] 6. Lava y agua animadas con un shader.
+- [ ] 7. Arco del tajo y chispas en la dirección del golpe.
+- [ ] 8. Detalles: escombros al romper, puertas y rejas que tiemblan y sueltan polvo, tinte por zona (`ambient_color`) y menús con cursor animado y transiciones.
+
+**Plantillas de prompt:**
+
+| Para | Prompt |
+|---|---|
+| Seguir por el siguiente | `Sigue con la estética: haz el punto 1 de P80, sección 7.` |
+| Uno concreto | `Haz el punto 3 de la estética (P80): la entrada y la muerte de los jefes.` |
+| Varios de una vez | `Haz los puntos 4 y 5 de la estética de P80.` |
+| Ajustar lo hecho | `El polvo de aterrizar se ve muy grande: hazlo más pequeño (P80).` |
 
 ---
 

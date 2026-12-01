@@ -27,6 +27,9 @@ Los jefes están en la tabla de `CLAUDE.md`. El sonido está en `SISTEMA_AUDIO.m
 - `objetos/recogibles/llama_eterna.tscn`: llama eterna, que da la llave `antorcha` (P65).
 - `objetos/recogibles/reliquia_habilidad.tscn`: reliquia que da una habilidad (P35).
 - `sistemas/entorno/fuego_infernal.tscn`: fuego que solo se cruza con E5 (P61).
+- Efectos para cualquier pieza (P80): `UnderkingdomCombatFX.play_dust(nodo, &"polvo_aterrizaje" | &"polvo_salto" | &"polvo_giro", pies, voltear)` (polvo apoyado en el suelo), `afterimage(sprite)` (estela), `sparkle_burst` (chispas, P79) y `play_sprite` (efectos de `SPRITE_FX`), en `sistemas/efectos/combat_fx.gd`.
+- `sistemas/transiciones/screen_fade.gd` (`UnderkingdomScreenFade.change_scene(nodo, ruta)`): cambio de escena con fundido a negro; lo usa `map_transition.gd` (P80).
+- `interfaces/hud/zone_title.gd` (`UnderkingdomZoneTitle`): nombre de la zona al entrar; las zonas están en `GameManager.ZONES` (P80).
 - Dash en el aire (`air_dash`, P66): es una habilidad del Player, no una escena. Se da con `ability_reward` o con una reliquia.
 - En `GameManager`:
   - llaves (`grant_key` / `has_key`);

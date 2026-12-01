@@ -124,6 +124,10 @@ func _place_player() -> void:
 	_set_player_spawn(player, spawn_position)
 	_ensure_player_camera(player)
 
+	# Nombre de la zona al entrar (P80); antes del autoguardado, que así ya
+	# recuerda la zona como visitada.
+	UnderkingdomZoneTitle.announce(current_scene)
+
 	if current_scene != null:
 		GameManager.autosave_region_entry(
 			player,

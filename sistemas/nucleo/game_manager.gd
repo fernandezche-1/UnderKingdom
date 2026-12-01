@@ -356,9 +356,58 @@ func delete_save_slot(slot_id: int) -> bool:
 	return true
 
 
+## Zonas de la ruta (mapas/tng/tiles_<archivo>), por id del macro mapa
+## (mapas/fuentes/macro/zonas.txt): archivo, nombre corto y título que sale
+## al entrar (P80).
+const ZONES := {
+	"calabozo": {"file": "calabozo", "name": "Calabozo", "title": "El Calabozo"},
+	"castillo": {"file": "castillo", "name": "Castillo", "title": "El Castillo"},
+	"cementerio": {"file": "cementerio", "name": "Cementerio", "title": "El Cementerio"},
+	"minas": {"file": "mineria", "name": "Minas", "title": "Las Minas"},
+	"mazmorra": {"file": "mazmorra", "name": "Mazmorra", "title": "La Mazmorra"},
+	"ruina": {"file": "ruina", "name": "Ruina", "title": "La Ruina"},
+	"profundidades": {"file": "profundidades", "name": "Profundidades", "title": "Las Profundidades"},
+	"infierno": {"file": "infierno", "name": "Infierno", "title": "El Infierno"},
+}
+## Prefijo de las claves de cinematics_seen que marcan una zona ya visitada:
+## la primera vez su título sale en grande (P80).
+const ZONE_TITLE_SEEN_PREFIX := "titulo_zona:"
+
+
+## Id de zona (ZONES) de una escena de la ruta, o "" si no es una zona: la
+## prisión, la zona de pruebas y los niveles históricos no lo son.
+func zone_id_for_scene(scene_path: String) -> String:
+	if scene_path.is_empty() or not scene_path.contains("/mapas/tng/") or scene_path.contains("/historicos/"):
+		return ""
+	var file := scene_path.get_file().get_basename().trim_suffix("_combate").trim_prefix("tiles_")
+	for zone_id: String in ZONES:
+		if String(ZONES[zone_id].file) == file:
+			return zone_id
+	return ""
+
+
+func zone_title(zone_id: String) -> String:
+	return String(ZONES.get(zone_id, {}).get("title", ""))
+
+
+## Marca la zona como visitada. Devuelve true si es la primera vez.
+func mark_zone_visited(zone_id: String) -> bool:
+	if zone_id.is_empty():
+		return false
+	var seen_id := ZONE_TITLE_SEEN_PREFIX + zone_id
+	if has_seen_cinematic(seen_id):
+		return false
+	mark_cinematic_seen(seen_id)
+	return true
+
+
 func region_name_for_scene(scene_path: String) -> String:
 	if scene_path.contains("prologo_prision"):
 		return "Cámara del Sellado"
+	# Los perfiles guardan la ruta vieja (persistent_scene_path).
+	var zone_id := zone_id_for_scene(_runtime_scene_path(scene_path))
+	if not zone_id.is_empty():
+		return String(ZONES[zone_id].name)
 	if scene_path.contains("tiles_castillo"):
 		return "Castillo"
 	if scene_path.contains("cementerio"):

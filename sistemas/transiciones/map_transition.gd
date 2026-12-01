@@ -122,6 +122,11 @@ func _request_transition() -> void:
     if trigger_delay > 0.0:
         await get_tree().create_timer(trigger_delay).timeout
 
-    # Diferido: al entrar tocando la zona estamos dentro de una señal de física
-    # y Godot no permite quitar la escena en ese momento.
-    get_tree().call_deferred("change_scene_to_file", target_scene_path)
+    # Fundido a negro y cambio de escena (P80). El fundido cambia la escena
+    # desde su propio tween, fuera de la señal de física de esta zona. Con
+    # otro fundido en marcha no se hace nada (ya se está cambiando); si el
+    # fundido no puede empezar por otra razón, el cambio directo de siempre
+    # (diferido: Godot no deja quitar la escena dentro de una señal de física).
+    if not UnderkingdomScreenFade.change_scene(self, target_scene_path):
+        if not UnderkingdomScreenFade.is_fading():
+            get_tree().call_deferred("change_scene_to_file", target_scene_path)

@@ -18,9 +18,26 @@ const SPRITE_FX := {
     &"muerte": ["res://graficos/terceros/gothicvania/efectos/muerte_enemigo.png", 48, 48, 14.0],
     &"recoger": ["res://graficos/terceros/super_gruta/recoger.png", 16, 16, 16.0],
     &"explosion_suelo": ["res://graficos/terceros/gothicvania/efectos/explosion_suelo.png", 112, 128, 14.0],
+    # Polvo del Player (P80), dibujado por herramientas/efectos/generar_polvo.py.
+    &"polvo_aterrizaje": ["res://graficos/efectos/polvo_aterrizaje.png", 48, 14, 16.0],
+    &"polvo_salto": ["res://graficos/efectos/polvo_salto.png", 32, 14, 16.0],
+    &"polvo_giro": ["res://graficos/efectos/polvo_giro.png", 24, 12, 16.0],
 }
 
+## Estela del Player al rodar y en el dash en el aire (P80): copias del cuadro
+## que se tiñen de este color y se desvanecen.
+const AFTERIMAGE_COLOR := Color(0.45, 0.7, 1.0)
+const AFTERIMAGE_SHADER_CODE := """
+shader_type canvas_item;
+uniform vec4 tint : source_color = vec4(0.45, 0.7, 1.0, 1.0);
+void fragment() {
+	vec4 texel = texture(TEXTURE, UV);
+	COLOR = vec4(mix(texel.rgb, tint.rgb, 0.75), texel.a * COLOR.a);
+}
+"""
+
 static var _sprite_frames_cache: Dictionary = {}
+static var _afterimage_shader: Shader = null
 ## Hitstop en curso: cuál es el último (cada uno suma 1) y cuándo termina
 ## (Time.get_ticks_msec).
 static var _hit_stop_serial: int = 0
@@ -74,7 +91,14 @@ static func pickup_sparkle(item: Node2D) -> void:
 
 ## Reproduce una vez un efecto de SPRITE_FX centrado en global_pos. Se cuelga
 ## de la escena, no de quien lo pide: así sobrevive si este desaparece.
-static func play_sprite(source: Node2D, fx_name: StringName, global_pos: Vector2) -> void:
+## flip_h voltea el efecto (el polvo de giro sale hacia el otro lado).
+static func play_sprite(
+    source: Node2D,
+    fx_name: StringName,
+    global_pos: Vector2,
+    flip_h: bool = false,
+    z: int = 20
+) -> void:
     if not is_instance_valid(source) or not source.is_inside_tree():
         return
     var frames := _sprite_frames(fx_name)
@@ -82,7 +106,8 @@ static func play_sprite(source: Node2D, fx_name: StringName, global_pos: Vector2
         return
     var fx := AnimatedSprite2D.new()
     fx.sprite_frames = frames
-    fx.z_index = 20
+    fx.flip_h = flip_h
+    fx.z_index = z
     var host := source.get_tree().current_scene
     if host == null:
         host = source.get_parent()
@@ -90,6 +115,59 @@ static func play_sprite(source: Node2D, fx_name: StringName, global_pos: Vector2
     fx.global_position = global_pos.round()
     fx.animation_finished.connect(fx.queue_free)
     fx.play(&"fx")
+
+
+## Polvo con la base en feet_pos (los pies): la última fila de la hoja es el suelo.
+static func play_dust(source: Node2D, fx_name: StringName, feet_pos: Vector2, flip_h: bool = false) -> void:
+    if not SPRITE_FX.has(fx_name):
+        return
+    var data: Array = SPRITE_FX[fx_name]
+    # El cuadro va centrado: se sube medio alto para apoyarlo en el suelo. Alto
+    # par: el centro cae en un píxel entero.
+    var height := int(data[2])
+    play_sprite(source, fx_name, feet_pos.round() - Vector2(0.0, float(height) * 0.5), flip_h, 5)
+
+
+## Copia del cuadro que muestra sprite, teñida y desvaneciéndose en duration.
+## Va detrás del Player (z_index uno menos) y colgada de la escena.
+static func afterimage(
+    sprite: AnimatedSprite2D,
+    color: Color = AFTERIMAGE_COLOR,
+    alpha: float = 0.55,
+    duration: float = 0.22
+) -> void:
+    if not is_instance_valid(sprite) or not sprite.is_inside_tree() or not sprite.is_visible_in_tree():
+        return
+    if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(sprite.animation):
+        return
+    var texture := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+    if texture == null:
+        return
+    var ghost := Sprite2D.new()
+    ghost.texture = texture
+    ghost.centered = sprite.centered
+    ghost.offset = sprite.offset
+    ghost.flip_h = sprite.flip_h
+    ghost.flip_v = sprite.flip_v
+    ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    ghost.z_index = sprite.z_index - 1
+    ghost.z_as_relative = false
+    if _afterimage_shader == null:
+        _afterimage_shader = Shader.new()
+        _afterimage_shader.code = AFTERIMAGE_SHADER_CODE
+    var material := ShaderMaterial.new()
+    material.shader = _afterimage_shader
+    material.set_shader_parameter(&"tint", color)
+    ghost.material = material
+    ghost.modulate = Color(1.0, 1.0, 1.0, alpha)
+    var host := sprite.get_tree().current_scene
+    if host == null:
+        return
+    host.add_child(ghost)
+    ghost.global_transform = sprite.global_transform
+    var tween := ghost.create_tween()
+    tween.tween_property(ghost, "modulate:a", 0.0, duration)
+    tween.tween_callback(ghost.queue_free)
 
 
 static func _sprite_frames(fx_name: StringName) -> SpriteFrames:

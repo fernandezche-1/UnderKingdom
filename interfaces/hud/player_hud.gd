@@ -8,6 +8,18 @@ class_name UnderkingdomPlayerHUD
 @export_range(0.0, 1.0, 0.05) var ultimate_charging_alpha: float = 0.55
 @export_range(0.5, 10.0, 0.1) var ability_notice_time: float = 3.0
 
+@export_group("Vida (P80)")
+## Tras un golpe, la franja clara enseña lo que se perdió: espera esto y baja.
+@export_range(0.0, 2.0, 0.05) var health_chip_hold: float = 0.4
+@export_range(0.05, 2.0, 0.05) var health_chip_drain_time: float = 0.35
+@export var health_chip_color: Color = Color(1.0, 0.93, 0.8)
+## Temblor de la vida al recibir daño, en píxeles enteros. 0 lo quita.
+@export_range(0, 4, 1) var health_shake_pixels: int = 2
+## Con esta vida o menos (y viva), la barra late en rojo.
+@export_range(0.0, 3.0, 0.25) var low_health_threshold: float = 1.0
+@export var low_health_color: Color = Color(1.0, 0.45, 0.45)
+@export var heal_flash_color: Color = Color(0.55, 1.0, 0.6)
+
 @onready var health_bar: TextureProgressBar = $Raiz/BarraVida
 @onready var ultimate_bar: TextureProgressBar = $Raiz/BarraUltimate
 @onready var key_icon: TextureRect = $Raiz/IconoLlave
@@ -19,10 +31,20 @@ var _ability_notice: Label = null
 var _ability_notice_tween: Tween = null
 var _mission_panel: PanelContainer
 var _mission_label: Label
+## Franja clara detrás de la vida que baja con retraso tras un golpe (P80).
+var _health_chip: TextureProgressBar = null
+var _health_chip_tween: Tween = null
+var _health_shake_tween: Tween = null
+var _health_flash_tween: Tween = null
+var _low_health_tween: Tween = null
+var _health_known: bool = false
+var _last_health: float = 0.0
+var _raiz_base_position: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
     _player = get_parent()
+    _build_health_chip()
 
     if _player != null and _player.has_signal("health_changed"):
         _player.connect("health_changed", _on_health_changed)
@@ -56,6 +78,131 @@ func _process(_delta: float) -> void:
 func _on_health_changed(current_health: float, max_health: float) -> void:
     health_bar.max_value = max_health
     health_bar.value = current_health
+    if _health_chip != null:
+        _health_chip.max_value = max_health
+    if not _health_known:
+        _health_known = true
+        _last_health = current_health
+        if _health_chip != null:
+            _health_chip.value = current_health
+        _update_low_health(current_health)
+        return
+    if current_health < _last_health:
+        _on_health_lost(current_health)
+    elif current_health > _last_health:
+        _on_health_gained(current_health)
+    _last_health = current_health
+    _update_low_health(current_health)
+
+
+## La franja se queda donde estaba la vida y, tras health_chip_hold, baja.
+## Un golpe seguido vuelve a esperar desde el valor más alto que enseñaba.
+func _on_health_lost(current_health: float) -> void:
+    if _health_chip != null:
+        if _health_chip_tween != null:
+            _health_chip_tween.kill()
+        _health_chip.value = maxf(_health_chip.value, _last_health)
+        _health_chip_tween = create_tween()
+        _health_chip_tween.tween_interval(health_chip_hold)
+        _health_chip_tween.tween_property(_health_chip, "value", current_health, health_chip_drain_time) \
+            .set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+    _shake_health()
+    _flash_health(Color(1.0, 0.55, 0.5), 0.2)
+
+
+func _on_health_gained(current_health: float) -> void:
+    if _health_chip != null:
+        if _health_chip_tween != null:
+            _health_chip_tween.kill()
+        _health_chip.value = current_health
+    _flash_health(heal_flash_color, 0.35)
+
+
+## Temblor de la fila de vida y Ultimate, en píxeles enteros.
+func _shake_health() -> void:
+    if health_shake_pixels <= 0:
+        return
+    var raiz := health_bar.get_parent() as Control
+    if raiz == null:
+        return
+    if _health_shake_tween != null and _health_shake_tween.is_valid():
+        _health_shake_tween.kill()
+        raiz.position = _raiz_base_position
+    var p := float(health_shake_pixels)
+    _health_shake_tween = create_tween()
+    for step: Vector2 in [Vector2(p, 0.0), Vector2(-p, 0.0), Vector2(0.0, -1.0), Vector2(1.0, 0.0), Vector2.ZERO]:
+        _health_shake_tween.tween_callback(func() -> void: raiz.position = _raiz_base_position + step)
+        _health_shake_tween.tween_interval(0.04)
+
+
+func _flash_health(color: Color, duration: float) -> void:
+    if _health_flash_tween != null:
+        _health_flash_tween.kill()
+    health_bar.modulate = color
+    _health_flash_tween = create_tween()
+    _health_flash_tween.tween_property(health_bar, "modulate", Color.WHITE, duration)
+
+
+## Latido doble de la vida (sobre self_modulate, para no pisar los destellos).
+func _update_low_health(current_health: float) -> void:
+    var low := current_health > 0.0 and current_health <= low_health_threshold
+    if not low:
+        if _low_health_tween != null:
+            _low_health_tween.kill()
+            _low_health_tween = null
+        health_bar.self_modulate = Color.WHITE
+        return
+    if _low_health_tween != null and _low_health_tween.is_valid():
+        return
+    _low_health_tween = create_tween().set_loops()
+    _low_health_tween.tween_property(health_bar, "self_modulate", low_health_color, 0.1)
+    _low_health_tween.tween_property(health_bar, "self_modulate", Color.WHITE, 0.12)
+    _low_health_tween.tween_property(health_bar, "self_modulate", low_health_color, 0.1)
+    _low_health_tween.tween_property(health_bar, "self_modulate", Color.WHITE, 0.25)
+    _low_health_tween.tween_interval(0.55)
+
+
+## Copia de la barra de vida, detrás de ella, con el relleno aclarado. El fondo
+## pasa a la copia, para que la franja quede entre el fondo y el relleno.
+func _build_health_chip() -> void:
+    var raiz := health_bar.get_parent() as Control
+    if raiz == null:
+        return
+    _raiz_base_position = raiz.position
+    var fill := health_bar.texture_progress
+    if fill == null:
+        return
+    var image := fill.get_image()
+    if image == null:
+        return
+    image.convert(Image.FORMAT_RGBA8)
+    for y in image.get_height():
+        for x in image.get_width():
+            var pixel := image.get_pixel(x, y)
+            if pixel.a <= 0.0:
+                continue
+            # Conserva el sombreado del relleno, mucho más claro.
+            var light := pixel.lerp(Color.WHITE, 0.7)
+            light.a = pixel.a
+            image.set_pixel(x, y, light)
+    _health_chip = TextureProgressBar.new()
+    _health_chip.name = "BarraVidaRetraso"
+    _health_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _health_chip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    _health_chip.position = health_bar.position
+    _health_chip.size = health_bar.size
+    _health_chip.texture_under = health_bar.texture_under
+    _health_chip.texture_progress = ImageTexture.create_from_image(image)
+    _health_chip.texture_progress_offset = health_bar.texture_progress_offset
+    _health_chip.tint_progress = health_chip_color
+    _health_chip.min_value = health_bar.min_value
+    _health_chip.max_value = health_bar.max_value
+    # Sin paso: baja suave entre cuartos de corazón.
+    _health_chip.step = 0.0
+    _health_chip.value = health_bar.value
+    raiz.add_child(_health_chip)
+    raiz.move_child(_health_chip, health_bar.get_index())
+    health_bar.texture_under = null
 
 
 func _on_key_changed(_has_key: bool) -> void:

@@ -143,6 +143,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
   - `constructor_mapas/`: `construir_mapa.tscn` genera la escena desde el `.txt` y elige la familia (`tng` o `tog`) por el prefijo `tiles_`. Cada tileset está en `baldosas/<nombre>.gd`: hoy `mazmorra` (CC0), `cementerio`, `castillo`, `calabozo`, `minas` y `mazmorra_reina`, hechos sobre el atlas de `mazmorra` (`calabozo`, sobre el de `castillo`).
     - La colisión de cada pieza se deduce de la opacidad de sus esquinas, así que un tileset nuevo solo usa piezas macizas en los bloques.
   - `macro_mapa/`: `verificar_mundo.py`, `datos_atlas.py` y `macro_mapa.py`;
+  - `efectos/generar_polvo.py`: dibuja las hojas de polvo del Player (`graficos/efectos/`, P80);
   - `fotogramas/`: `tira_ia_a_hoja.py`, `hoja_recortada_a_hoja.py` (hojas ya recortadas, como rodar y cubrirse de `v4-2`) y el generador del Fire Knight;
   - `zona_pruebas/galeria.py`;
   - `sonido/`: `sonidos.json` y `sonidos.py` (P78).
@@ -163,7 +164,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
 - `rd/` (con `.gdignore`): la reserva, lo que nada referencia (antes `archivo/sin_uso/`).
 - `archivo/`: el soporte de los mapas históricos e `INVENTARIO_P72.tsv` (`archivo/README.md`).
 - `documentacion/`:
-  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P80. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P81. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
   - `historial/`: las etapas de sistemas reemplazados (como P76, el sonido para ElevenLabs), los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)
@@ -185,6 +186,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
 - El tajo que conecta echa al Player hacia atrás, como en Hollow Knight (`hit_recoil_distance`, P75).
 - Ráfaga (`combo_2`) acelera los dos tajos y Golpe final (`combo_3`) hace más fuerte el ascendente.
 - Al conectar un golpe, `UnderkingdomCombatFX.hit_stop` y `shake()` de la cámara (solo mueve el `offset`) le dan peso. Sus ajustes están en la categoría "Impacto" del Player (P36).
+- **Estética (P80):** fundido entre mapas (`screen_fade.gd`), polvo y estela del Player (`sistemas/efectos/player_motion_fx.gd`, que el Player crea solo; hojas de `herramientas/efectos/generar_polvo.py`), franja de daño, temblor y latido de la vida en el HUD y el nombre de la zona al entrar (`interfaces/hud/zone_title.gd`, zonas en `GameManager.ZONES`). Las ideas que faltan están en P80, sección 7, y en `TASK.md`.
 
 ## Validar cambios
 

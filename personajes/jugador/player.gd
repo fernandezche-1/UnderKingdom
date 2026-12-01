@@ -10,6 +10,8 @@ signal damaged(amount: float)
 signal died
 signal respawned
 signal attack_started(animation_name: StringName, damage: float)
+## Despega un salto desde el suelo (polvo de P80).
+signal jumped
 
 enum PlayerAction {
     NORMAL,
@@ -386,6 +388,12 @@ func _ready() -> void:
 
     if debug_hud:
         debug_hud.visible = show_debug_hud
+
+    # Polvo y estela (P80): si la escena no trae el nodo, se crea con sus valores.
+    if get_node_or_null("EfectosMovimiento") == null:
+        var motion_fx := UnderkingdomPlayerMotionFX.new()
+        motion_fx.name = "EfectosMovimiento"
+        add_child(motion_fx)
 
     _restore_sprite_visibility()
     _update_hud("LISTO")
@@ -1515,6 +1523,7 @@ func _process_normal_movement(delta: float) -> void:
         velocity.y = get_jump_velocity()
         _jump_rising = true
         GameAudio.for_actor(&"salto", self)
+        jumped.emit()
     _jump_requested = false
     _apply_jump_cut()
 
