@@ -36,7 +36,8 @@ func _start_enemy_attack(animation_name: StringName) -> void:
 func _update_attack_damage_window() -> void:
     if _attack_time_left <= 0.0 or _current_attack_animation == &"":
         return
-    var elapsed := _attack_total_time - _attack_time_left
+    # Sin contar la pausa de aviso mínimo (min_attack_windup), que va antes.
+    var elapsed := _attack_total_time - _attack_time_left - _attack_hold_total
     if elapsed < lunge_windup:
         velocity.x = 0.0
         if not use_gravity:
@@ -58,6 +59,10 @@ func _update_attack_damage_window() -> void:
 
 ## Todo el impulso es ventana de golpe: el daño se limita por tiempo, no por
 ## cuadro de animación.
+func _natural_attack_windup(_animation_name: StringName) -> float:
+    return lunge_windup
+
+
 func _active_frame_range_for_attack(animation_name: StringName) -> Vector2i:
     return Vector2i(0, maxi(sprite.sprite_frames.get_frame_count(animation_name) - 1, 0))
 

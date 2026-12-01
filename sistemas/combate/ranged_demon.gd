@@ -21,6 +21,21 @@ func _start_enemy_attack(animation_name: StringName) -> void:
 	super._start_enemy_attack(animation_name)
 
 
+## El aviso llega hasta el cuadro en que suelta la bola de fuego.
+func _natural_attack_windup(animation_name: StringName) -> float:
+	if not sprite.sprite_frames.has_animation(animation_name):
+		return 0.0
+	var fps := sprite.sprite_frames.get_animation_speed(animation_name)
+	if fps <= 0.0:
+		return 0.0
+	var frame_count := sprite.sprite_frames.get_frame_count(animation_name)
+	var release_frame := clampi(projectile_release_frame, 0, maxi(frame_count - 1, 0))
+	var windup := 0.0
+	for frame_index in range(release_frame):
+		windup += sprite.sprite_frames.get_frame_duration(animation_name, frame_index) / fps
+	return windup
+
+
 func _update_attack_damage_window() -> void:
 	if _attack_time_left <= 0.0 or _current_attack_animation == &"":
 		return

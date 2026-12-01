@@ -103,6 +103,14 @@ const SIGHT_BLOCK_MASK: int = 1
 @export_range(-1, 120, 1) var attack_active_end_frame: int = -1
 @export var attack_hitbox_size: Vector2 = Vector2(48.0, 36.0)
 @export var attack_hitbox_offset: Vector2 = Vector2(30.0, 12.0)
+## P77: tiempo mínimo entre que empieza el ataque y su primer cuadro de daño.
+## Si la animación avisa menos, se queda quieto en su primer cuadro lo que
+## falte. Por debajo de ~0.25 s un golpe no se puede leer. 0 = sin mínimo.
+## Los jefes (grupo boss) no lo usan.
+@export_range(0.0, 1.0, 0.05) var min_attack_windup: float = 0.3
+## P77: tras el "!" se queda mirando este tiempo antes de moverse o atacar,
+## para que aparecer a su lado no sea un golpe seguro.
+@export_range(0.0, 2.0, 0.05) var reaction_time: float = 0.4
 ## Varias ventanas de golpe dentro de una misma animación de ataque
 ## (por ejemplo dos hachazos). Vacío = una sola ventana (attack_active_*).
 @export var attack_hit_windows: Array[Vector2i] = []
@@ -194,6 +202,9 @@ var _defense_time_left: float = 0.0
 var _defense_cooldown_left: float = 0.0
 var _defense_hits_remaining: int = 3
 var _attack_window_index: int = -1
+var _attack_hold_left: float = 0.0
+var _attack_hold_total: float = 0.0
+var _reaction_left: float = 0.0
 var _sprite_base_x: float = 0.0
 var _audio_attack_window := -1
 
@@ -277,6 +288,15 @@ func _physics_process(delta: float) -> void:
     if _attack_time_left > 0.0:
         ai_state = AIState.ATTACK
         velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * 1.6 * delta)
+        if _attack_hold_left > 0.0:
+            # Aviso: quieto en el primer cuadro del ataque, sin hacer daño.
+            _attack_hold_left = maxf(_attack_hold_left - delta, 0.0)
+            if not use_gravity:
+                velocity.y = 0.0
+            if _attack_hold_left <= 0.0:
+                sprite.play()
+            move_and_slide()
+            return
         _update_attack_damage_window()
         move_and_slide()
         return
@@ -340,6 +360,9 @@ func _update_combat_timers(delta: float) -> void:
 
     if _contact_cooldown_left > 0.0:
         _contact_cooldown_left = maxf(_contact_cooldown_left - delta, 0.0)
+
+    if _reaction_left > 0.0:
+        _reaction_left = maxf(_reaction_left - delta, 0.0)
 
     if _defense_cooldown_left > 0.0:
         _defense_cooldown_left = maxf(_defense_cooldown_left - delta, 0.0)
@@ -471,6 +494,7 @@ func _set_aggro(active: bool) -> void:
     if _has_aggro == active:
         return
     _has_aggro = active
+    _reaction_left = reaction_time if active and _uses_vision() else 0.0
     aggro_changed.emit(active)
 
 
@@ -622,6 +646,13 @@ func _chase_target(delta: float) -> void:
     var direction := _normalized_direction(offset_x)
     _face_direction(direction)
 
+    # Recién te ha visto ("!"): te mira un momento antes de moverse o atacar.
+    if _reaction_left > 0.0:
+        ai_state = AIState.HOLD
+        velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * 2.2 * delta)
+        _play_if_exists(&"idle")
+        return
+
     # Si por inercia o knockback el enemigo quedó demasiado encima del Player,
     # retrocede ligeramente en lugar de seguir empujándolo y quedarse pegado.
     if horizontal_distance < minimum_player_distance:
@@ -679,7 +710,34 @@ func _start_enemy_attack(animation_name: StringName) -> void:
     _update_attack_hitbox_transform(animation_name)
     ai_state = AIState.ATTACK
     sprite.play(animation_name)
+
+    _attack_hold_total = 0.0
+    if min_attack_windup > 0.0 and not is_in_group("boss"):
+        _attack_hold_total = maxf(min_attack_windup - _natural_attack_windup(animation_name), 0.0)
+    _attack_hold_left = _attack_hold_total
+    if _attack_hold_total > 0.0:
+        sprite.pause()
+        _attack_total_time += _attack_hold_total
+        _attack_time_left = _attack_total_time
+
     attack_started.emit(animation_name, _current_attack_damage)
+
+
+## Lo que la animación tarda en llegar a su primer cuadro de daño. Las
+## subclases que golpean de otra forma (embestida, proyectil) lo redefinen.
+func _natural_attack_windup(animation_name: StringName) -> float:
+    if not sprite.sprite_frames.has_animation(animation_name):
+        return 0.0
+    var fps := sprite.sprite_frames.get_animation_speed(animation_name)
+    if fps <= 0.0:
+        return 0.0
+    var first_frame := _active_frame_range_for_attack(animation_name).x
+    if not attack_hit_windows.is_empty():
+        first_frame = attack_hit_windows[0].x
+    var windup := 0.0
+    for frame_index in range(mini(first_frame, sprite.sprite_frames.get_frame_count(animation_name))):
+        windup += sprite.sprite_frames.get_frame_duration(animation_name, frame_index) / fps
+    return windup
 
 
 func _update_attack_damage_window() -> void:
@@ -1019,12 +1077,13 @@ func take_continuous_damage_from(source_global_position: Vector2, amount: float)
     if dead or amount <= 0.0 or _is_special_invulnerable():
         return false
 
-    if _defense_time_left <= 0.0 and _can_block_incoming():
-        _start_defense()
+    if _hit_from_front(source_global_position):
+        if _defense_time_left <= 0.0 and _can_block_incoming():
+            _start_defense()
 
-    if _defense_time_left > 0.0:
-        _block_defense_hit()
-        return true
+        if _defense_time_left > 0.0:
+            _block_defense_hit()
+            return true
 
     current_health = maxf(current_health - amount, 0.0)
     damaged.emit(amount)
@@ -1056,12 +1115,13 @@ func take_damage(
     # Si este enemigo dispone de defensa, puede reaccionar al golpe antes de
     # entrar a take hit. Mientras la guardia esté activa bloquea completamente
     # hasta defense_max_hits impactos; el último rompe la guardia.
-    if _defense_time_left <= 0.0 and _can_block_incoming():
-        _start_defense()
+    if _hit_from_front(source_global_position):
+        if _defense_time_left <= 0.0 and _can_block_incoming():
+            _start_defense()
 
-    if _defense_time_left > 0.0:
-        _block_defense_hit()
-        return true
+        if _defense_time_left > 0.0:
+            _block_defense_hit()
+            return true
 
     var resists_stun := _resists_stun()
     if not resists_stun:
@@ -1100,6 +1160,18 @@ func take_damage(
 
     _restart_if_exists(_hurt_animation_name())
     return true
+
+
+## P77: el escudo solo para golpes de frente; por la espalda entra el daño
+## aunque tenga la guardia alzada. Sin origen (Vector2.ZERO) cuenta como de
+## frente. Los jefes se quedan como estaban.
+func _hit_from_front(source_global_position: Vector2) -> bool:
+    if source_global_position == Vector2.ZERO or is_in_group("boss"):
+        return true
+    var side := source_global_position.x - _body_global_x()
+    if absf(side) < 2.0:
+        return true
+    return side * _facing_direction() > 0.0
 
 
 func _resists_stun() -> bool:
@@ -1185,6 +1257,8 @@ func _body_global_x() -> float:
 
 func _cancel_attack() -> void:
     _attack_window_index = -1
+    _attack_hold_left = 0.0
+    _attack_hold_total = 0.0
     _attack_time_left = 0.0
     _attack_total_time = 0.0
     _current_attack_animation = &""

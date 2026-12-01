@@ -58,7 +58,18 @@ En la categoría "IA - Visión" del enemigo:
   - El contorno es de 1 px del juego: la letra se dibuja desplazada en las 8 direcciones en color oscuro y encima la de color. `draw_string_outline` no sirve: lo traza a la resolución de la pantalla (2 px de pantalla con esquinas redondas).
   - Comprobado en capturas reales a 1440x810 (480x270 ×3): solo 3 colores (fondo, contorno, letra) y ningún bloque de 3x3 mezclado, así que cada píxel del juego es un bloque entero, como el texto del HUD.
 
-## 4. Prueba
+## 4. Golpes que se pueden leer
+
+Revisión de lo que podía sentirse injusto (2026-12-01). Se aplican tres cambios; los jefes (grupo `boss`) se quedan como estaban.
+
+1. **Aviso mínimo** (`min_attack_windup`, 0.3 s, categoría "Ataque"). Varios enemigos hacían daño casi al empezar la animación, por debajo de lo que tarda una persona en reaccionar (~0.25 s): vanguardia 0.11 s, kolbo 0.14-0.17, guardia 0.19, reina 0.20.
+   - Si la animación avisa menos, el enemigo se queda quieto en el primer cuadro del ataque lo que falte, sin hacer daño. Las animaciones no se tocan.
+   - El aviso natural lo da `_natural_attack_windup`: el primer cuadro de daño (`attack_active_start_frame` o la primera de `attack_hit_windows`). La embestida (`lunge_enemy.gd`) usa `lunge_windup` y el proyectil (`ranged_demon.gd`), el cuadro en que suelta la bola.
+   - Medido: vanguardia, kolbo y guardia pasan a 0.32 s; el esqueleto (0.5 s) no cambia; el cuervo (0.25) gana 0.05.
+2. **Reacción tras el "!"** (`reaction_time`, 0.4 s). Antes atacaba en el mismo instante en que te veía, así que aparecer a su lado (al entrar en una sala o salir de una escalera) era un golpe seguro. Ahora te mira ese tiempo antes de moverse o atacar. Vale también si te ve de nuevo mientras te busca.
+3. **El escudo solo para de frente.** El guardia y la reina (enemigo) se cubren al azar y paraban hasta 3 golpes vinieran de donde vinieran. Ahora un golpe por la espalda entra siempre, aunque tenga la guardia alzada (`_hit_from_front`). Un golpe sin origen cuenta como de frente.
+
+## 5. Prueba
 
 - Prueba sin ventana con un esqueleto y `prisn.tscn` sobre un suelo, con y sin un muro (11 comprobaciones, todas bien):
   - detrás a 150 px no lo ve; delante a 150 px lo persigue; tras un muro no lo ve;
@@ -70,11 +81,14 @@ En la categoría "IA - Visión" del enemigo:
   - con el Player abajo no lo persigue; si baja mientras lo persigue, lo suelta sin buscarlo y vuelve a su sitio a patrullar;
   - trepando a la altura de su piso lo persigue, 40 px por debajo lo suelta y al salir de la escalera lo vuelve a ver;
   - saltando en su piso lo sigue persiguiendo; el ojo volador lo persigue aunque esté abajo.
+- Prueba de los golpes (14 comprobaciones, todas bien): vanguardia, kolbo, guardia, esqueleto y cuervo esperan 0.42 s del "!" al ataque y avisan al menos 0.32 s (0.52 el esqueleto, que ya avisaba); el Rey Caído no recibe pausa; el guardia con 100 % de cubrirse para de frente y recibe por la espalda, también con la guardia alzada y con golpe continuo.
+  - El cuervo falla a veces la primera embestida si el Player está muy cerca (a 40 px), con o sin estos cambios: es de cómo apunta la embestida, no de P77.
 - Arrancan el juego, la zona de pruebas y las ocho `_combate` sin errores.
 
-## 5. Pendiente
+## 6. Pendiente
 
-- Probarlo jugando en la zona de pruebas (F6) y en las zonas, y ajustar `hearing_range`, `lose_sight_time` y `search_time`.
+- Probarlo jugando en la zona de pruebas (F6) y en las zonas, y ajustar `hearing_range`, `lose_sight_time`, `search_time`, `min_attack_windup` y `reaction_time`.
+- Quedan de la revisión, sin aplicar: que tarden ~0.25 s en darse la vuelta (para poder ponerse a su espalda) y suavizar el calabozo (sus tres enemigos normales tienen armadura y quitan 0.75, un corazón entero sin espada, y aún no se puede rodar para cruzarlos).
 - Si a algún enemigo de suelo a distancia le conviene disparar a otro piso, se le pone `ignore_other_levels = false` en su escena.
 - Si algún enemigo queda demasiado ciego (por ejemplo, uno que vigila un pasillo de espaldas), se ajusta en su escena: `vision_only_forward = false` o más `hearing_range`.
 - Ver jugando si el "!" y el "?" se leen bien sobre los fondos de cada zona y con enemigos altos (el ogro, el minotauro).
