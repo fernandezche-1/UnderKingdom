@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://graficos/terceros/criaturas_2/mimico/Idle_closed.png" id="1_cerrado"]
 [ext_resource type="Texture2D" path="res://graficos/terceros/criaturas_2/mimico/idle_open.png" id="2_abierto"]
 [ext_resource type="Script" path="res://sistemas/entorno/chest_interactable.gd" id="3_chest"]
+[ext_resource type="Texture2D" path="res://graficos/terceros/criaturas_2/mimico/mimic.png" id="4_mimic"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cerrado"]
 atlas = ExtResource("1_cerrado")
@@ -26,6 +27,49 @@ animations = [{
 "speed": 1.0
 }]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_abrir_1"]
+atlas = ExtResource("4_mimic")
+region = Rect2(98, 12, 46, 33)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_abrir_2"]
+atlas = ExtResource("4_mimic")
+region = Rect2(182, 12, 46, 33)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_abrir_3"]
+atlas = ExtResource("4_mimic")
+region = Rect2(266, 12, 46, 33)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_abrir_4"]
+atlas = ExtResource("4_mimic")
+region = Rect2(350, 12, 46, 33)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_abrir_5"]
+atlas = ExtResource("4_mimic")
+region = Rect2(434, 12, 46, 33)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_abrir"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_abrir_1")
+}, {
+"duration": 1.4,
+"texture": SubResource("AtlasTexture_abrir_2")
+}, {
+"duration": 1.4,
+"texture": SubResource("AtlasTexture_abrir_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_abrir_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_abrir_5")
+}],
+"loop": false,
+"name": &"default",
+"speed": 12.0
+}]
+
 [node name="CofreMadera" type="AnimatedSprite2D"]
 offset = Vector2(-6, 0)
 sprite_frames = SubResource("SpriteFrames_cofre")
@@ -33,6 +77,8 @@ script = ExtResource("3_chest")
 interaction_radius = 64.0
 coin_count = 3
 potion_count = 1
+opening_frames = SubResource("SpriteFrames_abrir")
+opening_offset = Vector2(1.5, -6.5)
 
 [node name="LootSpawnPoint" type="Marker2D" parent="."]
 position = Vector2(0, 0)

@@ -143,6 +143,13 @@ static func heal(body: Node2D, sprite: CanvasItem) -> void:
     _flash(sprite, HEAL_COLOR, 0.3)
 
 
+## Chispas que suben desde global_pos, como el brillo de un cofre al abrirse.
+static func sparkle_burst(source: Node2D, global_pos: Vector2, color: Color, amount: int = 14) -> void:
+    if not is_instance_valid(source) or not source.is_inside_tree():
+        return
+    _burst_at(source, global_pos, color, amount, 42.0, 40.0, 0.75, Vector2(0.0, -24.0))
+
+
 static func _burst(
     body: Node2D,
     color: Color,
@@ -154,7 +161,19 @@ static func _burst(
 ) -> void:
     if not is_instance_valid(body) or not body.is_inside_tree():
         return
+    _burst_at(body, _body_center(body), color, amount, speed, spread_degrees, lifetime, particle_gravity)
 
+
+static func _burst_at(
+    body: Node2D,
+    global_pos: Vector2,
+    color: Color,
+    amount: int,
+    speed: float,
+    spread_degrees: float,
+    lifetime: float,
+    particle_gravity: Vector2
+) -> void:
     var particles := CPUParticles2D.new()
     particles.one_shot = true
     particles.emitting = false
@@ -180,7 +199,7 @@ static func _burst(
     if host == null:
         host = body.get_parent()
     host.add_child(particles)
-    particles.global_position = _body_center(body)
+    particles.global_position = global_pos.round()
     particles.finished.connect(particles.queue_free)
     particles.emitting = true
 

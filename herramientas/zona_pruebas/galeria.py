@@ -850,7 +850,7 @@ room("D", "Cementerio", "TILESET CEMENTERIO",
 
 # ---- 10. Minas (piso E, P73): los enemigos nuevos y el tileset.
 # El ojo volador vuela desde el principio; el sapo patrulla a saltos; el Mimic
-# duerme como un cofre cerrado (sin "E Abrir") hasta que el Player se acerca.
+# duerme como un cofre cerrado (con el mismo "E Abrir", P79) hasta que el Player se acerca.
 def b_minas_enemigos(c):
     c.cell(3, c.F - 4, "p")
     c.cell(8, c.F - 1, "s")

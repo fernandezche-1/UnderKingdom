@@ -193,7 +193,7 @@ El estado de partida sale de la cabecera de cada ASCII (`mapas/fuentes/macro/zon
 - **Cofres:** los 4 cofres `c` toman el aspecto del cofre del Mimic (`Idle_closed` cerrado, `idle_open` abierto), para que el jugador se acostumbre a ese cofre y el Mimic de más abajo lo sorprenda.
   - Escena nueva `objetos/entorno/cofre_madera.tscn`, con el mismo `chest_interactable.gd`.
   - El tileset la elige con una clave nueva, `cofre`; el constructor usa `cofre.tscn` si el tileset no la trae.
-  - El calabozo conserva el cofre del pack de la prisión.
+  - El calabozo conservaba el cofre del pack de la prisión; desde P79 también usa el del Mimic.
   - Mide 31x20 px (casi 2 piezas). En la capilla, el cofre de (58, 18) tapa la mitad de la antorcha de (59, 18): al vestir se mueve el decorado, sin tocar celdas sólidas.
 - **Decorados:**
 
@@ -252,8 +252,8 @@ El estado de partida sale de la cabecera de cada ASCII (`mapas/fuentes/macro/zon
   `A` y `O` apoyan abajo; `D` y `Q` van centrados en su hueco.
 - **Cofre:** `objetos/entorno/cofre_madera.tscn`, con `Idle_closed` e `idle_open` del Mimic (`graficos/terceros/criaturas_2/mimico/`).
   - Los dos cuadros usan la misma región, 43x20, porque la tapa abierta cae a la izquierda; `offset.x = -6` centra el cuerpo del cofre en su pieza.
-  - No usa la animación `opening`: `chest_interactable.gd` pone el cuadro 1 al abrir.
-  - El constructor lo toma de la clave `cofre` del tileset, y el calabozo sigue con `cofre.tscn`.
+  - No usa la animación `opening`: `chest_interactable.gd` pone el cuadro 1 al abrir. Desde P79 anima la tapa con los cuadros de `rise` de `mimic.png` (`opening_frames`).
+  - El constructor lo toma de la clave `cofre` del tileset; el calabozo siguió con `cofre.tscn` hasta P79.
 - **Letras** `A`, `D`, `O` y `Q`: en `COLORS`, la paleta y LEYENDA (sección 5). Solo el tileset `castillo` las dibuja.
 - **La zona de pruebas** usa el tileset `castillo`, así que ya lleva el tablón, la pared con pilastras y el estandarte nuevo.
   - Las colisiones salen iguales.
@@ -656,7 +656,7 @@ El estado de partida sale de la cabecera de cada ASCII (`mapas/fuentes/macro/zon
   |---|---|---|---|---|
   | Ojo volador `p` | `personajes/enemigos/ojo_volador.tscn` | `lunge_enemy.gd`, sin gravedad | 2 | Aleteo en `idle`, `move` y `attack`; avisa 0.3 s y embiste 0.35 s. Muere con el efecto `muerte` |
   | Sapo de la cueva `s` | `personajes/enemigos/sapo.tscn` | `enemy_base.gd` | 3 | `move` es `jump`; el lengüetazo golpea en el cuadro 2 de `attack` (caja de 28x14, 26 px por delante). Sin `hurt` ni `death`: muere con el efecto `muerte` |
-  | Mimic `i` | `personajes/enemigos/mimic.tscn` | `rising_enemy.gd` | 4 | Duerme como cofre (capa 0, sin "E Abrir") y despierta a 48 px de lado y 40 de alto. `attack` es `attack_1`: se alza 0.65 s (aviso) y se lanza 0.3 s. Muere con `death` |
+  | Mimic `i` | `personajes/enemigos/mimic.tscn` | `rising_enemy.gd` | 4 | Duerme como cofre (capa 0; desde P79 enseña el mismo "E Abrir" que un cofre, con `bait_prompt_radius`) y despierta a 48 px de lado y 40 de alto. `attack` es `attack_1`: se alza 0.65 s (aviso) y se lanza 0.3 s. Muere con `death` |
 
   - Hojas: `graficos/terceros/super_gruta/ojo_volador.png`, `graficos/terceros/gothicvania/personajes/sapo.png` y `graficos/terceros/criaturas_2/mimico/mimic.png` (cuadros recortados a 84x46, sin cambiar el arte), anotadas en sus `ORIGEN.txt`.
   - Letras `p`, `s` e `i` en `COLORS` y `ENEMIES`, la paleta, LEYENDA (sección 5) y P33.

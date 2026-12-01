@@ -163,7 +163,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
 - `rd/` (con `.gdignore`): la reserva, lo que nada referencia (antes `archivo/sin_uso/`).
 - `archivo/`: el soporte de los mapas históricos e `INVENTARIO_P72.tsv` (`archivo/README.md`).
 - `documentacion/`:
-  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P79. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P80. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
   - `historial/`: las etapas de sistemas reemplazados (como P76, el sonido para ElevenLabs), los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)

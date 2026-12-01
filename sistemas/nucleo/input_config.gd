@@ -3,9 +3,22 @@ extends Node
 ## Se registran por código para que el mapa de controles viva en un solo archivo.
 
 const STICK_DEADZONE: float = 0.5
+## Glifo del botón de arriba de un mando de PlayStation: la fuente no trae el
+## triángulo, así que quien lo muestre lo dibuja (interaction_prompt.gd).
+const GLYPH_TRIANGLE: String = "TRIANGULO"
+
+## Cambia cuando el jugador pasa del teclado (o el ratón) al mando, o al revés.
+signal input_device_changed(using_gamepad: bool)
+
+## Verdadero si lo último que se tocó fue un mando. Lo usan los avisos de
+## interacción para enseñar la tecla o el botón.
+var using_gamepad: bool = false
+var _last_joy_device: int = 0
 
 
 func _init() -> void:
+	# También en pausa, para que los menús y avisos sigan el último dispositivo.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_add_action("move_left", [_key(KEY_A), _key(KEY_LEFT), _axis(JOY_AXIS_LEFT_X, -1.0), _button(JOY_BUTTON_DPAD_LEFT)])
 	_add_action("move_right", [_key(KEY_D), _key(KEY_RIGHT), _axis(JOY_AXIS_LEFT_X, 1.0), _button(JOY_BUTTON_DPAD_RIGHT)])
 	_add_action("move_up", [_key(KEY_W), _key(KEY_UP), _axis(JOY_AXIS_LEFT_Y, -1.0), _button(JOY_BUTTON_DPAD_UP)])
@@ -21,6 +34,47 @@ func _init() -> void:
 	_add_action("pause", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
 	_add_action("toggle_fullscreen", [_key(KEY_F11)])
 	_add_action("dialogue_advance", [_key(KEY_E), _key(KEY_ENTER), _key(KEY_SPACE), _button(JOY_BUTTON_A), _button(JOY_BUTTON_Y)])
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
+		_set_using_gamepad(true, event.device)
+	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) >= STICK_DEADZONE:
+		_set_using_gamepad(true, event.device)
+	elif event is InputEventKey and (event as InputEventKey).pressed:
+		_set_using_gamepad(false, 0)
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		_set_using_gamepad(false, 0)
+
+
+## Lo que hay que pulsar para interactuar con el dispositivo de ahora: la
+## tecla de la acción interact ("E") o el botón de arriba del mando ("Y" en
+## Xbox, "X" en Nintendo, GLYPH_TRIANGLE en PlayStation).
+func interact_glyph() -> String:
+	if not using_gamepad:
+		for event: InputEvent in InputMap.action_get_events(&"interact"):
+			if event is InputEventKey:
+				var key := event as InputEventKey
+				var keycode := key.keycode if key.keycode != KEY_NONE else key.physical_keycode
+				return OS.get_keycode_string(keycode)
+		return "E"
+	var joy_name := Input.get_joy_name(_last_joy_device).to_lower()
+	for hint: String in ["playstation", "dualshock", "dualsense", "sony", "ps3", "ps4", "ps5"]:
+		if joy_name.contains(hint):
+			return GLYPH_TRIANGLE
+	for hint: String in ["nintendo", "switch", "joy-con", "pro controller"]:
+		if joy_name.contains(hint):
+			return "X"
+	return "Y"
+
+
+func _set_using_gamepad(value: bool, device: int) -> void:
+	if value:
+		_last_joy_device = device
+	if using_gamepad == value:
+		return
+	using_gamepad = value
+	input_device_changed.emit(using_gamepad)
 
 
 func _add_action(action: StringName, events: Array[InputEvent]) -> void:

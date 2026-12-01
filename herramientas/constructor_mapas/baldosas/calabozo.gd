@@ -39,6 +39,10 @@ const DATA := {
     # una vía sin mirarlas.
     "plataformas": Vector2i(4, 20),
 
+    # Cofre (c): el del Mimic, el mismo que en las demás zonas, para que todos
+    # los cofres del juego se vean iguales.
+    "cofre": "res://objetos/entorno/cofre_madera.tscn",
+
     # Decorados: letra -> [pieza de abajo a la izquierda, tamaño en piezas].
     "decorados": {
         "t": [Vector2i(15, 20), Vector2i(1, 1)],   # antorcha de Raou (animada)

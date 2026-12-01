@@ -16,6 +16,8 @@ Los jefes están en la tabla de `CLAUDE.md`. El sonido está en `SISTEMA_AUDIO.m
 - `objetos/entorno/palanca.tscn`: palanca que marca un `encounter_id` (P49).
 - `objetos/entorno/sello.tscn`: sello de un contador (`seal_group`, `seal_id`, `seal_total`) (P55).
 - `objetos/entorno/objeto_lore.tscn`: lore que se lee con E, con un diálogo en JSON (P50).
+- `objetos/entorno/cofre_madera.tscn`: el cofre de todas las zonas (`c`), con aviso de tecla, apertura animada con luz y chispas, y botín (`coin_count`, `potion_count`); abierto no se cierra (P79).
+- `sistemas/entorno/interaction_prompt.gd` (`UnderkingdomInteractionPrompt`): aviso "[E] Abrir" con la tecla o el botón del mando según lo último que se tocó; se crea por código con `place()`, `show_prompt()` y `hide_prompt()` (P79). Hoy lo usan el cofre y el Mimic; los demás interactuables siguen con su texto.
 - `objetos/entorno/pared_agrietada.tscn`: pared falsa que se rompe a golpes (P48); `pared_agrietada_profundidades.tscn` la hereda con la roca de las profundidades.
 - `objetos/entorno/rompible_selectivo.tscn`: solo se rompe con el tajo ascendente con Golpe final o con la Ultimate (P56).
 - `objetos/entorno/ascensor.tscn`: ascensor minero (`:C:`), con `requires_encounter` (P60).

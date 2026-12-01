@@ -19,8 +19,9 @@
 [ext_resource type="PackedScene" path="res://objetos/entorno/coin_pickup.tscn" id="17_y7h04"]
 [ext_resource type="Script" path="res://objetos/recogibles/collectible_pickup.gd" id="18_64ock"]
 [ext_resource type="PackedScene" path="res://objetos/entorno/potion_pickup.tscn" id="19_msj26"]
-[ext_resource type="PackedScene" path="res://objetos/entorno/cofre.tscn" id="20_rn5wf"]
-[ext_resource type="Texture2D" path="res://graficos/terceros/baldosas_mazmorra/Dungeon Tile Set.png" id="21_h30h6"]
+[ext_resource type="PackedScene" path="res://objetos/entorno/cofre_madera.tscn" id="20_58woj"]
+[ext_resource type="Texture2D" path="res://graficos/terceros/criaturas_2/mimico/Idle_closed.png" id="21_eh1fk"]
+[ext_resource type="Texture2D" path="res://graficos/terceros/criaturas_2/mimico/idle_open.png" id="22_8iwgu"]
 [ext_resource type="Script" path="res://sistemas/entorno/chest_interactable.gd" id="22_sv8iv"]
 [ext_resource type="PackedScene" path="res://personajes/jugador/prisn.tscn" id="23_h3815"]
 [ext_resource type="Script" path="res://personajes/jugador/player.gd" id="24_onctt"]
@@ -4093,12 +4094,12 @@ size = Vector2(24, 112)
 size = Vector2(24, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cerrado"]
-atlas = ExtResource("21_h30h6")
-region = Rect2(192, 144, 16, 18)
+atlas = ExtResource("21_eh1fk")
+region = Rect2(46, 63, 43, 20)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_abierto"]
-atlas = ExtResource("21_h30h6")
-region = Rect2(208, 144, 16, 18)
+atlas = ExtResource("22_8iwgu")
+region = Rect2(46, 63, 43, 20)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_cofre"]
 animations = [{
@@ -4513,9 +4514,10 @@ position = Vector2(648, 168)
 collision_layer = 0
 script = ExtResource("18_64ock")
 
-[node name="Cofre4" type="AnimatedSprite2D" parent="Objetos" unique_id=928324088 instance=ExtResource("20_rn5wf")]
-position = Vector2(824, 167)
+[node name="Cofre4" type="AnimatedSprite2D" parent="Objetos" unique_id=928324088 instance=ExtResource("20_58woj")]
+position = Vector2(824, 166)
 sprite_frames = SubResource("SpriteFrames_cofre")
+offset = Vector2(-6, 0)
 script = ExtResource("22_sv8iv")
 interaction_radius = 64.0
 coin_count = 3
@@ -4533,9 +4535,10 @@ position = Vector2(1080, 424)
 collision_layer = 0
 script = ExtResource("18_64ock")
 
-[node name="Cofre7" type="AnimatedSprite2D" parent="Objetos" unique_id=1963238869 instance=ExtResource("20_rn5wf")]
-position = Vector2(1128, 423)
+[node name="Cofre7" type="AnimatedSprite2D" parent="Objetos" unique_id=1963238869 instance=ExtResource("20_58woj")]
+position = Vector2(1128, 422)
 sprite_frames = SubResource("SpriteFrames_cofre")
+offset = Vector2(-6, 0)
 script = ExtResource("22_sv8iv")
 interaction_radius = 64.0
 coin_count = 3

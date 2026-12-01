@@ -2,13 +2,40 @@ extends AnimatedSprite2D
 class_name UnderkingdomChest
 
 ## Cofre de dos estados: frame 0 cerrado, frame 1 abierto.
-## E abre/cierra visualmente. El loot solo sale en la primera apertura.
+## Al acercarse sale el aviso de la tecla o el botón (interaction_prompt.gd)
+## y el cofre late en cálido. Con E se abre una sola vez y se queda abierto:
+## anima la tapa (opening_frames), enciende una luz, suelta chispas y después
+## el botín. Abierto ya no se puede usar, así que E vuelve a ser la Ultimate.
 
 const COIN_SCENE: PackedScene = preload("res://objetos/entorno/coin_pickup.tscn")
 const POTION_SCENE: PackedScene = preload("res://objetos/entorno/potion_pickup.tscn")
 
+## Latido del cofre mientras se ve el aviso.
+const PULSE_COLOR := Color(1.15, 1.08, 0.95)
+const PULSE_PERIOD: float = 1.2
+## Destello del sprite, luz y chispas al levantarse la tapa.
+const FLASH_COLOR := Color(1.2, 1.12, 1.0)
+const LIGHT_COLOR := Color(1.0, 0.78, 0.42)
+const SPARK_COLOR := Color(1.0, 0.92, 0.55)
+## Altura de la boca del cofre sobre su centro, en píxeles.
+const MOUTH_HEIGHT: float = 8.0
+
 @export_category("Interaccion")
 @export_range(16.0, 160.0, 1.0) var interaction_radius: float = 54.0
+## Texto del aviso, al lado de la tecla.
+@export var prompt_text: String = "Abrir"
+
+@export_category("Apertura")
+## Animación de la tapa ("default", sin bucle), con el cofre abierto en el
+## último cuadro. Vacía: pasa del cuadro cerrado al abierto sin animar.
+@export var opening_frames: SpriteFrames
+## Cuánto se mueve el sprite durante la animación para que su base y su
+## centro coincidan con los del cofre (se suma a offset).
+@export var opening_offset: Vector2 = Vector2.ZERO
+## Cuadro de opening_frames con la tapa arriba: ahí salen la luz y las chispas.
+@export_range(0, 20, 1) var opening_burst_frame: int = 1
+@export_range(0.0, 3.0, 0.05) var light_energy: float = 0.8
+@export_range(0.1, 3.0, 0.05) var light_time: float = 0.8
 
 @export_category("Loot")
 @export_range(0, 20, 1) var coin_count: int = 0
@@ -16,27 +43,47 @@ const POTION_SCENE: PackedScene = preload("res://objetos/entorno/potion_pickup.t
 @export var coin_offsets: PackedVector2Array = PackedVector2Array()
 @export var potion_offsets: PackedVector2Array = PackedVector2Array()
 
+static var _light_texture: GradientTexture2D = null
+
 var is_open: bool = false
 var loot_given: bool = false
 var _opening: bool = false
+var _burst_done: bool = false
+var _pulse_time: float = 0.0
+var _prompt: UnderkingdomInteractionPrompt = null
 var _used_loot_x: Array[float] = []
 
 
 func _ready() -> void:
-    stop()
-    # Si ya se abriÃ³, conserva el frame y vuelve a mostrar solo el botÃ­n pendiente.
+    # Si ya se abrió, conserva el frame y vuelve a mostrar solo el botín pendiente.
     var chest_key := _persistent_chest_key()
     loot_given = GameManager.consumed_objects.has(chest_key) if not chest_key.is_empty() else GameManager.is_object_consumed(self)
     is_open = loot_given
-    frame = 1 if is_open else 0
-    frame_progress = 0.0
+    _set_frame(1 if is_open else 0)
     add_to_group("interactable")
+    _build_prompt()
     if loot_given:
         call_deferred("_spawn_loot")
 
 
+func _process(delta: float) -> void:
+    if _prompt == null or _opening:
+        return
+    var player := get_tree().get_first_node_in_group("player") as Node2D
+    var near := player != null and can_interact(player)
+    if near:
+        _prompt.show_prompt()
+        _pulse_time = fmod(_pulse_time + delta, PULSE_PERIOD)
+        var glow := 0.5 - 0.5 * cos(_pulse_time / PULSE_PERIOD * TAU)
+        self_modulate = Color.WHITE.lerp(PULSE_COLOR, glow)
+    elif _prompt.is_shown():
+        _prompt.hide_prompt()
+        _pulse_time = 0.0
+        self_modulate = Color.WHITE
+
+
 func can_interact(player: Node) -> bool:
-    if not (player is Node2D):
+    if is_open or _opening or not (player is Node2D):
         return false
     return global_position.distance_to((player as Node2D).global_position) <= interaction_radius
 
@@ -44,28 +91,18 @@ func can_interact(player: Node) -> bool:
 func interact(player: Node) -> bool:
     if not can_interact(player):
         return false
-    _toggle_chest()
+    _open_chest()
     return true
 
 
-func _toggle_chest() -> void:
-    if _opening:
-        return
-    if is_open:
-        is_open = false
-        stop()
-        frame = 0
-        frame_progress = 0.0
-        return
-
+func _open_chest() -> void:
     is_open = true
+    _opening = true
+    _burst_done = false
+    _pulse_time = 0.0
+    self_modulate = Color.WHITE
+    _prompt.hide_prompt()
     GameAudio.for_actor(&"cofre", self)
-    stop()
-    frame = 0
-    frame_progress = 0.0
-    if loot_given:
-        frame = 1
-        return
 
     loot_given = true
     var chest_key := _persistent_chest_key()
@@ -74,15 +111,105 @@ func _toggle_chest() -> void:
     else:
         GameManager.consumed_objects[chest_key] = true
         GameManager.request_autosave()
-    _opening = true
-    if sprite_frames != null and sprite_frames.has_animation(animation) and sprite_frames.get_frame_count(animation) > 1:
-        play()
-        await animation_finished
-    stop()
-    frame = 1
-    frame_progress = 0.0
+
+    await _play_opening()
+    _set_frame(1)
     _opening = false
     _spawn_loot()
+
+
+## Anima la tapa con opening_frames y deja el SpriteFrames y el offset de
+## siempre. Sin animación, solo cambia al cuadro abierto.
+func _play_opening() -> void:
+    var frames := opening_frames
+    if frames == null or not frames.has_animation(&"default") or frames.get_frame_count(&"default") < 2:
+        _set_frame(1)
+        _opening_burst()
+        return
+
+    var closed_frames := sprite_frames
+    var closed_animation := animation
+    var closed_offset := offset
+    sprite_frames = frames
+    offset = closed_offset + opening_offset
+    frame_changed.connect(_on_opening_frame_changed)
+    play(&"default")
+    await animation_finished
+    frame_changed.disconnect(_on_opening_frame_changed)
+    stop()
+    sprite_frames = closed_frames
+    animation = closed_animation
+    offset = closed_offset
+    _opening_burst()
+
+
+func _on_opening_frame_changed() -> void:
+    if frame >= opening_burst_frame:
+        _opening_burst()
+
+
+## Destello, luz cálida y chispas en la boca del cofre. Una vez por apertura.
+func _opening_burst() -> void:
+    if _burst_done:
+        return
+    _burst_done = true
+    var mouth := to_global(Vector2(0.0, -MOUTH_HEIGHT))
+
+    self_modulate = FLASH_COLOR
+    var flash := create_tween()
+    flash.tween_property(self, "self_modulate", Color.WHITE, 0.3)
+
+    var light := PointLight2D.new()
+    light.name = "LuzApertura"
+    light.texture = _glow_texture()
+    light.color = LIGHT_COLOR
+    light.energy = 0.0
+    light.position = Vector2(0.0, -MOUTH_HEIGHT)
+    add_child(light)
+    var fade := light.create_tween()
+    fade.tween_property(light, "energy", light_energy, light_time * 0.15)
+    fade.tween_property(light, "energy", 0.0, light_time * 0.85).set_ease(Tween.EASE_IN)
+    fade.tween_callback(light.queue_free)
+
+    UnderkingdomCombatFX.sparkle_burst(self, mouth, SPARK_COLOR, 16)
+
+
+static func _glow_texture() -> GradientTexture2D:
+    if _light_texture != null:
+        return _light_texture
+    var gradient := Gradient.new()
+    gradient.set_color(0, Color.WHITE)
+    gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+    gradient.add_point(0.35, Color(1.0, 1.0, 1.0, 0.6))
+    _light_texture = GradientTexture2D.new()
+    _light_texture.gradient = gradient
+    _light_texture.fill = GradientTexture2D.FILL_RADIAL
+    _light_texture.fill_from = Vector2(0.5, 0.5)
+    _light_texture.fill_to = Vector2(1.0, 0.5)
+    _light_texture.width = 112
+    _light_texture.height = 112
+    return _light_texture
+
+
+func _build_prompt() -> void:
+    _prompt = UnderkingdomInteractionPrompt.new()
+    _prompt.name = "Aviso"
+    _prompt.text = prompt_text
+    add_child(_prompt)
+    _prompt.place(Vector2i(0, -roundi(_sprite_half_height()) - 3))
+
+
+func _sprite_half_height() -> float:
+    if sprite_frames == null or not sprite_frames.has_animation(animation) or sprite_frames.get_frame_count(animation) == 0:
+        return 8.0
+    var texture := sprite_frames.get_frame_texture(animation, 0)
+    return 8.0 if texture == null else texture.get_height() * 0.5
+
+
+func _set_frame(index: int) -> void:
+    stop()
+    frame = index
+    frame_progress = 0.0
 
 
 func _spawn_loot() -> void:

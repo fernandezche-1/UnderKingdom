@@ -34,6 +34,7 @@ Además, al jugar:
 - **Calabozo:** se empieza sin espada (`prisn.tscn`); con la espada oxidada, rodar y cubrirse usan el arte nuevo de Armando (`roll_1` y `defense`).
 - **Castillo:** la repisa de la palanca (filapli, x 69-74) queda 4 piezas sobre el suelo de la antecámara. Se sube con E1, pero la cabecera dice que ningún escalón pasa de 3.
 - **Jefes:** jugar los nuevos y ajustar su dificultad, sobre todo tras el nerfeo de la espada (P75).
+- **Cofres (P79):** el del calabozo y uno del castillo, con teclado y con mando: el aviso "[E] Abrir" (o el botón), la tapa, la luz y las chispas. En las minas, que el Mimic enseña el mismo aviso y despierta al pulsar E.
 
 ---
 
