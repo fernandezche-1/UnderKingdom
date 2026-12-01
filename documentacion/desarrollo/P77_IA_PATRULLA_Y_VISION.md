@@ -68,6 +68,10 @@ Revisión de lo que podía sentirse injusto (2026-12-01). Se aplican tres cambio
    - Medido: vanguardia, kolbo y guardia pasan a 0.32 s; el esqueleto (0.5 s) no cambia; el cuervo (0.25) gana 0.05.
 2. **Reacción tras el "!"** (`reaction_time`, 0.4 s). Antes atacaba en el mismo instante en que te veía, así que aparecer a su lado (al entrar en una sala o salir de una escalera) era un golpe seguro. Ahora te mira ese tiempo antes de moverse o atacar. Vale también si te ve de nuevo mientras te busca.
 3. **El escudo solo para de frente.** El guardia y la reina (enemigo) se cubren al azar y paraban hasta 3 golpes vinieran de donde vinieran. Ahora un golpe por la espalda entra siempre, aunque tenga la guardia alzada (`_hit_from_front`). Un golpe sin origen cuenta como de frente.
+4. **Giro lento** (`turn_delay`, 0.25 s). Persiguiendo se giraban hacia el Player en cada fotograma, así que nunca se le podía coger la espalda. Ahora, si el Player pasa detrás (rodando o saltando por encima), el enemigo se queda quieto ese tiempo antes de darse la vuelta, sin atacar. Justo encima o debajo (menos de 4 px) no cambia de lado. Al empezar cada persecución el contador se reinicia.
+5. **Calabozo más suave.** Sus tres enemigos normales (rata, slime y murciélago grande, que solo salen allí) tenían armadura (`attack_ignores_hits`) y quitaban 0.75, un corazón entero sin espada, cuando el Player solo pega 0.25 y aún no puede rodar para cruzarlos.
+   - Ahora quitan 0.5 y un golpe les corta el ataque. Mantienen `stun_immunity_time` (1 s) para que machacar no los deje sin atacar (P42).
+   - Cambian sus escenas y, línea a línea, sus 10 instancias en la base `tiles_calabozo.tscn`, que guarda una copia de sus propiedades. No se regeneró la base: se perdería el ajuste a mano de la Escalera2 (TASK.md). Si se regenera, el constructor copia los valores nuevos de las escenas.
 
 ## 5. Prueba
 
@@ -83,12 +87,14 @@ Revisión de lo que podía sentirse injusto (2026-12-01). Se aplican tres cambio
   - saltando en su piso lo sigue persiguiendo; el ojo volador lo persigue aunque esté abajo.
 - Prueba de los golpes (14 comprobaciones, todas bien): vanguardia, kolbo, guardia, esqueleto y cuervo esperan 0.42 s del "!" al ataque y avisan al menos 0.32 s (0.52 el esqueleto, que ya avisaba); el Rey Caído no recibe pausa; el guardia con 100 % de cubrirse para de frente y recibe por la espalda, también con la guardia alzada y con golpe continuo.
   - El cuervo falla a veces la primera embestida si el Player está muy cerca (a 40 px), con o sin estos cambios: es de cómo apunta la embestida, no de P77.
+- Prueba del giro y el calabozo (4 comprobaciones, todas bien): el esqueleto tarda 0.27 s en girarse si el Player pasa a su espalda y el Rey Caído 0.02 s; en `tiles_calabozo_combate` los 10 enemigos tienen 0.5 de daño y sin armadura; un golpe le corta el ataque a la rata.
 - Arrancan el juego, la zona de pruebas y las ocho `_combate` sin errores.
 
 ## 6. Pendiente
 
 - Probarlo jugando en la zona de pruebas (F6) y en las zonas, y ajustar `hearing_range`, `lose_sight_time`, `search_time`, `min_attack_windup` y `reaction_time`.
-- Quedan de la revisión, sin aplicar: que tarden ~0.25 s en darse la vuelta (para poder ponerse a su espalda) y suavizar el calabozo (sus tres enemigos normales tienen armadura y quitan 0.75, un corazón entero sin espada, y aún no se puede rodar para cruzarlos).
+- Ajustar jugando `turn_delay` y ver si el calabozo queda demasiado fácil (se puede devolver la armadura a uno solo, o el daño a 0.75).
+- Queda de la revisión, menor: varios enemigos pueden atacar a la vez, sin turnarse.
 - Si a algún enemigo de suelo a distancia le conviene disparar a otro piso, se le pone `ignore_other_levels = false` en su escena.
 - Si algún enemigo queda demasiado ciego (por ejemplo, uno que vigila un pasillo de espaldas), se ajusta en su escena: `vision_only_forward = false` o más `hearing_range`.
 - Ver jugando si el "!" y el "?" se leen bien sobre los fondos de cada zona y con enemigos altos (el ogro, el minotauro).

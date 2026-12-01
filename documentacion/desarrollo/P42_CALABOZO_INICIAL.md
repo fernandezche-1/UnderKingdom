@@ -99,21 +99,21 @@ Se pusieron a mano en `tiles_calabozo_combate.tscn` para ver cómo reaccionan; n
 
 | Enemigo | Escena | Dónde | Vida | Puños | Ataque |
 |---|---|---|---|---|---|
-| Rata | `enemigos/rata.tscn` | tramo lineal, x 300 y 500 | 1.25 | 5 | mordisco, 0.75 cada 1.6 s |
-| Rata | `enemigos/rata.tscn` | pasillo, x 940 y 1120 | 1.25 | 5 | mordisco, 0.75 cada 1.6 s |
-| Murciélago grande | `enemigos/murcielago_grande.tscn` | pasillo, x 1030 | 1 | 4 | embestida (`lunge_enemy.gd`), 0.75 cada 1.8 s |
-| Slime | `enemigos/slime.tscn` | pasillo, x 1200 | 0.75 | 3 | escupitajo, 0.75 cada 2 s |
-| Rata | `enemigos/rata.tscn` | sala izquierda, x 1380 | 1.25 | 5 | mordisco, 0.75 cada 1.6 s |
-| Slime | `enemigos/slime.tscn` | sala izquierda, x 1480 | 0.75 | 3 | escupitajo, 0.75 cada 2 s |
-| Rata | `enemigos/rata.tscn` | zona honda, x 1072, 1248 y 1400 | 1.25 | 5 | mordisco, 0.75 cada 1.6 s |
-| Murciélago grande | `enemigos/murcielago_grande.tscn` | zona honda, x 1000 y 1336 | 1 | 4 | embestida (`lunge_enemy.gd`), 0.75 cada 1.8 s |
+| Rata | `enemigos/rata.tscn` | tramo lineal, x 300 y 500 | 1.25 | 5 | mordisco, 0.5 cada 1.6 s |
+| Rata | `enemigos/rata.tscn` | pasillo, x 940 y 1120 | 1.25 | 5 | mordisco, 0.5 cada 1.6 s |
+| Murciélago grande | `enemigos/murcielago_grande.tscn` | pasillo, x 1030 | 1 | 4 | embestida (`lunge_enemy.gd`), 0.5 cada 1.8 s |
+| Slime | `enemigos/slime.tscn` | pasillo, x 1200 | 0.75 | 3 | escupitajo, 0.5 cada 2 s |
+| Rata | `enemigos/rata.tscn` | sala izquierda, x 1380 | 1.25 | 5 | mordisco, 0.5 cada 1.6 s |
+| Slime | `enemigos/slime.tscn` | sala izquierda, x 1480 | 0.75 | 3 | escupitajo, 0.5 cada 2 s |
+| Rata | `enemigos/rata.tscn` | zona honda, x 1072, 1248 y 1400 | 1.25 | 5 | mordisco, 0.5 cada 1.6 s |
+| Murciélago grande | `enemigos/murcielago_grande.tscn` | zona honda, x 1000 y 1336 | 1 | 4 | embestida (`lunge_enemy.gd`), 0.5 cada 1.8 s |
 
 - El puñetazo no llega al ras del suelo: le faltan unos 12 px. Por eso rata y slime tienen 18 px de colisión, aunque se vean bajitos. Si se reduce, dejan de recibir golpes.
 - **Sin bloqueo por machacar:** cada golpe cancelaba el ataque y aturdía, y el puñetazo se repite cada 0.5 s, así que nunca llegaban a pegar. `enemy_base.gd` tiene dos opciones nuevas, apagadas por defecto y activas en estos enemigos y el carcelero:
   - `attack_ignores_hits`: los golpes quitan vida durante su ataque, sin interrumpirlo;
   - `stun_immunity_time` (1 s aquí): tras aturdirse, los golpes no lo aturden ni lo empujan durante ese tiempo, contado desde que termina el aturdimiento.
 - La rata subió a 5 puños a pedido, tras jugarlo: con menos moría muy pronto. Machacando sin esquivar muerde dos veces.
-- Todos quitan 0.75, también el carcelero, que se distingue por su vida y su lanza.
+- Todos quitaban 0.75, también el carcelero, que se distingue por su vida y su lanza. Desde P77 (2026-12-01) rata, slime y murciélago grande quitan 0.5 (0.75 sin espada) y ya no tienen `attack_ignores_hits`: un golpe les corta el ataque. Siguen con `stun_immunity_time` (1 s), que es lo que evita que machacar los deje sin atacar. El carcelero no cambia.
 - Escala 1 en todos. El arte está en `assets_prueba/esqueleto_lanza/` y `assets_prueba/monster_creatures_2/`, cada uno con su `ORIGEN.txt`.
 - Las hojas del Skeleton tienen cuadros de ancho distinto. `esqueleto_lanza.png` las une en celdas de 80x40 con el cuerpo al centro.
 

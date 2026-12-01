@@ -111,6 +111,10 @@ const SIGHT_BLOCK_MASK: int = 1
 ## P77: tras el "!" se queda mirando este tiempo antes de moverse o atacar,
 ## para que aparecer a su lado no sea un golpe seguro.
 @export_range(0.0, 2.0, 0.05) var reaction_time: float = 0.4
+## P77: persiguiendo, lo que tarda en darse la vuelta si el Player pasa a su
+## espalda (rodando o saltando por encima). Mientras, se queda quieto y no
+## ataca. 0 = se gira al instante. Los jefes no lo usan.
+@export_range(0.0, 1.0, 0.05) var turn_delay: float = 0.25
 ## Varias ventanas de golpe dentro de una misma animación de ataque
 ## (por ejemplo dos hachazos). Vacío = una sola ventana (attack_active_*).
 @export var attack_hit_windows: Array[Vector2i] = []
@@ -205,6 +209,7 @@ var _attack_window_index: int = -1
 var _attack_hold_left: float = 0.0
 var _attack_hold_total: float = 0.0
 var _reaction_left: float = 0.0
+var _turn_wait_left: float = 0.0
 var _sprite_base_x: float = 0.0
 var _audio_attack_window := -1
 
@@ -495,6 +500,7 @@ func _set_aggro(active: bool) -> void:
         return
     _has_aggro = active
     _reaction_left = reaction_time if active and _uses_vision() else 0.0
+    _turn_wait_left = turn_delay
     aggro_changed.emit(active)
 
 
@@ -644,7 +650,14 @@ func _chase_target(delta: float) -> void:
     var offset_x := _target.global_position.x - _body_global_x()
     var horizontal_distance := absf(offset_x)
     var direction := _normalized_direction(offset_x)
-    _face_direction(direction)
+    # Justo encima o debajo no cambia de lado, para no girar sin parar.
+    if absf(offset_x) < 4.0:
+        direction = _facing_direction()
+    if not _turn_toward(direction, delta):
+        ai_state = AIState.HOLD
+        velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * 2.2 * delta)
+        _play_if_exists(&"idle")
+        return
 
     # Recién te ha visto ("!"): te mira un momento antes de moverse o atacar.
     if _reaction_left > 0.0:
@@ -692,6 +705,22 @@ func _chase_target(delta: float) -> void:
     else:
         velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * delta)
         _play_if_exists(&"idle")
+
+
+## Devuelve true si ya mira hacia direction. Si no, cuenta turn_delay y se
+## gira al acabar; los jefes se giran al instante, como antes.
+func _turn_toward(direction: float, delta: float) -> bool:
+    var delay := 0.0 if is_in_group("boss") else turn_delay
+    if is_equal_approx(_facing_direction(), direction) or delay <= 0.0:
+        _face_direction(direction)
+        _turn_wait_left = delay
+        return true
+    _turn_wait_left -= delta
+    if _turn_wait_left > 0.0:
+        return false
+    _face_direction(direction)
+    _turn_wait_left = delay
+    return true
 
 
 func _start_enemy_attack(animation_name: StringName) -> void:
