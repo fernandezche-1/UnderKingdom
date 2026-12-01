@@ -10,6 +10,9 @@
 ## 1. Estados
 
 1. **Patrulla** (como antes): va y viene `patrol_distance` alrededor de su origen.
+   - **Temblor arreglado (2026-12-01).** Ningún enemigo patrullaba de verdad: `return_to_origin` (5 px de tolerancia) lo devolvía al origen en cuanto se alejaba, la patrulla (40-70 px) lo volvía a sacar, y se giraba en cada cuadro, quieto en el sitio (301 giros en 5 s). Al ver al Player la persecución tenía prioridad y el temblor paraba. Ahora la vuelta al origen solo vale tras perseguir o buscar (`_returning_home`); al llegar, o si un muro o un borde no lo dejan, pasa a patrullar. Viene del código anterior a P77.
+   - Un enemigo encerrado (muro o borde a los dos lados), o fuera de su tramo sin poder volver, se queda quieto en vez de girarse en cada cuadro.
+   - Con esto los enemigos patrullan por primera vez su tramo entero: si alguno se va donde no debe, se le baja `patrol_distance` en su escena o en su instancia.
 2. **Ataque** (la persecución de siempre, `_chase_target`). Solo empieza si te ve:
    - estás dentro de `detection_range` y `detection_vertical_range`;
    - estás delante de él, hacia donde mira. A la espalda solo te oye a `hearing_range` (48 px, en horizontal);
@@ -91,6 +94,7 @@ Revisión de lo que podía sentirse injusto (2026-12-01). Se aplican tres cambio
   - El cuervo falla a veces la primera embestida si el Player está muy cerca (a 40 px), con o sin estos cambios: es de cómo apunta la embestida, no de P77.
 - Prueba del giro y el calabozo (4 comprobaciones, todas bien): el esqueleto tarda 0.27 s en girarse si el Player pasa a su espalda y el Rey Caído 0.02 s; en `tiles_calabozo_combate` los 10 enemigos tienen 0.5 de daño y sin armadura; un golpe le corta el ataque a la rata.
 - Prueba del carcelero (7 comprobaciones, todas bien): no ve al Player por la espalda a 150 px ni tras un muro; de frente lo ve y suena la música de pelea; al perderlo busca y la música sigue; al volver a verlo no se corta; al rendirse se apaga.
+- Prueba de la patrulla (2026-12-01): esqueleto, rata y vanguardia solos en un suelo pasan de 301 giros en 5 s a 1-2 y recorren su tramo entero (±45, ±40 y hasta 70 px); un esqueleto llevado a 150 px con la vuelta activa vuelve en 6 s (24 px/s) y luego patrulla ±45 px; uno en una plataforma de 24 px no se gira ninguna vez en 10 s.
 - Arrancan el juego, la zona de pruebas y las ocho `_combate` sin errores.
 
 ## 6. Pendiente

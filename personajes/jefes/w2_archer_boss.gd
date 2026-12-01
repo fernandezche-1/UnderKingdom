@@ -106,9 +106,10 @@ func _update_ai(delta: float) -> void:
 
     if not _has_aggro or not is_instance_valid(_target):
         sprite.speed_scale = 1.0
-        if return_to_origin and absf(global_position.x - _spawn_global_position.x) > return_tolerance:
-            _return_to_origin(delta)
-        elif patrol_enabled and patrol_distance > 0.0 and patrol_speed > 0.0:
+        if _returning_home and absf(global_position.x - _spawn_global_position.x) > return_tolerance and _return_to_origin(delta):
+            return
+        _returning_home = false
+        if patrol_enabled and patrol_distance > 0.0 and patrol_speed > 0.0:
             _patrol(delta)
         else:
             ai_state = AIState.PATROL
@@ -116,6 +117,7 @@ func _update_ai(delta: float) -> void:
             _play_if_exists(&"idle")
         return
 
+    _returning_home = return_to_origin
     var offset_x := _target.global_position.x - _body_global_x()
     var distance := absf(offset_x)
     var direction := _normalized_direction(offset_x)

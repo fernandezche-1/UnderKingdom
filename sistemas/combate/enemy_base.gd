@@ -181,6 +181,10 @@ var _hurt_time_left: float = 0.0
 var _stun_immunity_left: float = 0.0
 var _spawn_global_position: Vector2
 var _patrol_direction: float = 1.0
+## Vuelve a su origen solo tras perseguir o buscar al Player. Si la vuelta
+## valiera también en la patrulla, la vuelta (a 5 px) y la patrulla (a 40-70 px)
+## lo giraban en cada cuadro y temblaba en el sitio.
+var _returning_home: bool = false
 var _has_aggro: bool = false
 var _target: Node2D = null
 var _last_seen_position: Vector2 = Vector2.ZERO
@@ -432,16 +436,19 @@ func _update_ai(delta: float) -> void:
     _update_aggro()
 
     if _has_aggro and is_instance_valid(_target):
+        _returning_home = return_to_origin
         _chase_target(delta)
         return
 
     if _searching:
+        _returning_home = return_to_origin
         _search(delta)
         return
 
-    if return_to_origin and absf(global_position.x - _spawn_global_position.x) > return_tolerance:
-        _return_to_origin(delta)
-        return
+    if _returning_home:
+        if absf(global_position.x - _spawn_global_position.x) > return_tolerance and _return_to_origin(delta):
+            return
+        _returning_home = false
 
     if patrol_enabled and patrol_distance > 0.0 and patrol_speed > 0.0:
         _patrol(delta)
@@ -994,24 +1001,22 @@ func _cancel_special_state_on_hit() -> void:
     pass
 
 
-func _return_to_origin(delta: float) -> void:
+## Devuelve false si ya llegó o un muro o un borde no lo dejan seguir: entonces
+## _update_ai lo pasa a la patrulla.
+func _return_to_origin(_delta: float) -> bool:
     var offset_x := _spawn_global_position.x - global_position.x
     if absf(offset_x) <= return_tolerance:
-        ai_state = AIState.PATROL
-        velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * delta)
-        _play_if_exists(&"idle")
-        return
+        return false
+
+    var direction := _normalized_direction(offset_x)
+    if not _can_move_horizontally(direction):
+        return false
 
     ai_state = AIState.RETURN
-    var direction := _normalized_direction(offset_x)
     _face_direction(direction)
-
-    if _can_move_horizontally(direction):
-        velocity.x = direction * patrol_speed
-        _play_movement_animation()
-    else:
-        velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * delta)
-        _play_if_exists(&"idle")
+    velocity.x = direction * patrol_speed
+    _play_movement_animation()
+    return true
 
 
 func _patrol(delta: float) -> void:
@@ -1020,17 +1025,25 @@ func _patrol(delta: float) -> void:
     var left_limit := _spawn_global_position.x - patrol_distance
     var right_limit := _spawn_global_position.x + patrol_distance
 
+    var outside_range := false
     if global_position.x <= left_limit:
         _patrol_direction = 1.0
+        outside_range = true
     elif global_position.x >= right_limit:
         _patrol_direction = -1.0
+        outside_range = true
 
-    if not _can_move_horizontally(_patrol_direction):
+    # Un muro o un borde lo giran, pero solo si por el otro lado puede andar:
+    # encerrado (o fuera de su tramo y sin poder volver) se queda quieto en vez
+    # de girarse en cada cuadro.
+    var can_move := _can_move_horizontally(_patrol_direction)
+    if not can_move and not outside_range and _can_move_horizontally(-_patrol_direction):
         _patrol_direction *= -1.0
+        can_move = true
 
     _face_direction(_patrol_direction)
 
-    if _can_move_horizontally(_patrol_direction):
+    if can_move:
         velocity.x = _patrol_direction * patrol_speed
         _play_movement_animation()
     else:
