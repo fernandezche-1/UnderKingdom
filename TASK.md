@@ -57,6 +57,24 @@ Por lote: "genera el lote N" (Claude enseña el gasto antes) → escuchar las to
 - [ ] 7. Música (15): decidir antes el estilo.
 - [ ] 8. Voces de diálogo (4), opcional.
 
+Mejor un lote por sesión (o medio, si es grande como el 2), para gastar créditos poco a poco y escuchar cada tanda antes de seguir.
+
+**Plantillas de prompt:**
+
+| Para | Prompt |
+|---|---|
+| Generar un lote (antes enseña el gasto) | `Genera el lote 1 de sonidos (P78).` |
+| Solo una parte | `Genera del lote 1 solo efectos/tajo, efectos/tajo_ascendente y efectos/golpe_final.` |
+| Con tope de gasto | `Genera el lote 2 de sonidos, sin pasar de 3000 créditos.` |
+| Con otro estilo (cambia los prompts en `sonidos.json`) | `Genera el lote 1 de sonidos. Quiero los golpes más secos y pesados, menos "whoosh".` |
+| Integrar lo elegido con M y rehacer lo pedido con R | `Aplica las elecciones de sonido.` |
+| Rehacer uno ya integrado | `Rehaz efectos/paso: suena muy agudo, lo quiero más grave y apagado.` |
+| Lote 3 (pide código antes) | `Conecta los sonidos del lote 3 en sus scripts (P78, sección 6) y después genera el lote 3.` |
+| Lote 7 (decidir antes el estilo) | `Genera el lote 7 de sonidos. Estilo de la música: [estilo y referencias].` |
+| Ver cómo va | `¿Cómo va el sonido? Dime el estado de los lotes.` |
+
+Entre generar y aplicar: ejecutar cualquier escena desde Godot, M, escuchar las tomas (3-9), Enter para elegir y R para rehacer. Después de aplicar, reiniciar el juego para que cargue los sonidos nuevos.
+
 ### Pruebas de escucha del sistema
 
 De su documento; conviene repetirlas al terminar los lotes 1, 4 y 7:
