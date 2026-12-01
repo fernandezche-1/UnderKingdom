@@ -63,7 +63,7 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   - Se abre esa escena y se pulsa F6. Hereda de `zona_pruebas.tscn`, generada desde `mapas/fuentes/tog/pruebas/zona_pruebas.txt`.
   - Un enemigo con letra va en el `.txt`; lo que no tiene letra va en la `_combate`, en `Enemigos` u `Objetos`.
   - **Galería (P71):** se llega bajando por la escalera junto al spawn (las bocas van tapadas con "===" y se bajan con S). Tiene un cuarto por pieza, en el orden de la ruta, con un cartel, y un cuarto por tileset con su muestra (qué va en cada piso: P71, sección 6). Está llena hasta el piso G. Se genera con `herramientas/zona_pruebas/galeria.py`: una pieza nueva se añade en ese script, no a mano.
-  - El Player es `prisn.tscn`, sin espada. Para tenerla: Modo dev (tecla º), "Dar espada"; para quitarla, F6. Teclas: R reaparecer, H daño de ¼, J daño de 1, K morir. N abre las notas de prueba (P74).
+  - El Player es `prisn.tscn`, sin espada. Para tenerla: Modo dev (tecla º), "Dar espada"; para quitarla, F6. Teclas: R reaparecer, H daño de ¼, J daño de 1, K morir. N abre las notas de prueba (P74) y M el probador de sonidos (P78).
   - No tiene salidas ni forma parte de la ruta. La regla de enemigos por profundidad no aplica aquí.
 
 ## Cómo se monta una zona
@@ -81,6 +81,9 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   - `audio/catalogo.gd` asigna la música y el ambiente de cada mapa (`MAPAS`), el perfil de cada enemigo (`ENEMIGOS`) y la voz de cada hablante (`VOCES`). Un mapa o un enemigo nuevo se añade ahí.
   - Seis buses (`audio/buses.tres`) y sus volúmenes en los dos menús, guardados en `user://audio.cfg`.
   - Los WAV son una mezcla provisional sintetizada por `audio/herramientas/generar_audio.py`; las pruebas de escucha pendientes están en `TASK.md`.
+  - **ElevenLabs (P78):** se sustituyen por lotes. Lo elegido va a `audio/elevenlabs/<carpeta>/<id>.wav` (variantes `<id>_2.wav`...), que `GameAudio` prefiere al sintetizado; nunca se sobrescriben los de `audio/<carpeta>/`.
+    - La lista, con prompts y lotes, es `herramientas/sonido/sonidos.json`; las tomas van a `sonidos_tomas/` (fuera de git) y se manejan con `herramientas/sonido/sonidos.py`.
+    - "Genera el lote N" y "aplica las elecciones de sonido" siguen la sección 2 de P78. Antes de generar se enseña el gasto de créditos.
 - **Jefes** (se reutilizan por su `.tscn` en `personajes/jefes/`). Si uno necesita otros valores o su `BossHealthBar`, se le hace una escena heredada ahí, como `caballero_reina.tscn`.
 
   | Zona | Jefe | Escena |
@@ -141,11 +144,12 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
     - La colisión de cada pieza se deduce de la opacidad de sus esquinas, así que un tileset nuevo solo usa piezas macizas en los bloques.
   - `macro_mapa/`: `verificar_mundo.py`, `datos_atlas.py` y `macro_mapa.py`;
   - `fotogramas/`: `tira_ia_a_hoja.py`, `hoja_recortada_a_hoja.py` (hojas ya recortadas, como rodar y cubrirse de `v4-2`) y el generador del Fire Knight;
-  - `zona_pruebas/galeria.py`.
+  - `zona_pruebas/galeria.py`;
+  - `sonido/`: `sonidos.json` y `sonidos.py` (P78).
 - `personajes/`: `jugador/` (`player.tscn`, `prisn.tscn`, `player.gd`), `enemigos/` (con `enemy_base` en `sistemas/combate/`), `jefes/` (escenas y scripts) y `npc/`.
 - `objetos/`: `entorno/` (palancas, sellos, rompibles, cofres, ascensor, el atuendo que se recoge, la espada oxidada…), `recogibles/` y `equipo/` (los SpriteFrames de los atuendos, como `fire_knight.tres`).
 - `sistemas/`:
-  - `nucleo/`: `game_manager.gd` (el autoload `GameManager`), `dev_mode.gd`, `dev_notes.gd`, `input_config.gd` y `display_settings.gd`;
+  - `nucleo/`: `game_manager.gd` (el autoload `GameManager`), `dev_mode.gd`, `dev_notes.gd`, `dev_sound_tester.gd`, `input_config.gd` y `display_settings.gd`;
   - `combate/`: `enemy_base.gd` (base de todo enemigo con IA), `boss_arena.gd`, `wave_arena.gd`;
   - `entorno/` (one-way, kill zone, burn zone, climb zone, barreras…), `transiciones/`, `camara/`, `efectos/combat_fx.gd` y `proyectiles/`.
 - `interfaces/`: `menu/` (menú principal y de pausa), `hud/`, `dialogos/` y el tema.
@@ -159,7 +163,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
 - `rd/` (con `.gdignore`): la reserva, lo que nada referencia (antes `archivo/sin_uso/`).
 - `archivo/`: el soporte de los mapas históricos e `INVENTARIO_P72.tsv` (`archivo/README.md`).
 - `documentacion/`:
-  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P78. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P79. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
   - `historial/`: las etapas de sistemas reemplazados (como P76, el sonido para ElevenLabs), los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)

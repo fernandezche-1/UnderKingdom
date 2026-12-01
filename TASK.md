@@ -3,7 +3,7 @@
 ## Ahora
 
 1. **Jugar las zonas vestidas:** seis zonas están vestidas y comprobadas sin ventana, pero falta jugarlas a mano. Lista "Por jugar", abajo.
-2. **Escuchar el sonido:** el `GameAudio` de Francisco (v4-6ex) está integrado y arranca en todas las escenas, pero nadie lo ha oído jugando. Sección "Sonido", abajo.
+2. **Sonido:** cambiar los sonidos sintetizados por sonidos de ElevenLabs, por lotes (P78), y escuchar el `GameAudio` de Francisco jugando. Sección "Sonido", abajo.
 3. **Arte de los atuendos:** E2 (soldado), E3 (caballero de la cripta) y E4 (abrigo), con IA y la receta de P46, sección 10, y las tiras que faltan de E1.
 
 ## Hecho
@@ -32,14 +32,34 @@ Cada zona se marca al jugarla a mano entera. Los cambios salen de las notas de p
 
 Además, al jugar:
 - **Calabozo:** se empieza sin espada (`prisn.tscn`); con la espada oxidada, rodar y cubrirse usan el arte nuevo de Armando (`roll_1` y `defense`).
-- **Castillo:** la repisa de la palanca (fila 37, x 69-74) queda 4 piezas sobre el suelo de la antecámara. Se sube con E1, pero la cabecera dice que ningún escalón pasa de 3.
+- **Castillo:** la repisa de la palanca (filapli, x 69-74) queda 4 piezas sobre el suelo de la antecámara. Se sube con E1, pero la cabecera dice que ningún escalón pasa de 3.
 - **Jefes:** jugar los nuevos y ajustar su dificultad, sobre todo tras el nerfeo de la espada (P75).
 
 ---
 
 ## Sonido (`SISTEMA_AUDIO.md`)
 
-El sistema es el `GameAudio` de Francisco. Sus 107 WAV son una mezcla provisional sintetizada (`audio/herramientas/generar_audio.py`). Pruebas de escucha pendientes, de su documento:
+El sistema es el `GameAudio` de Francisco. Sus 107 WAV son una mezcla provisional sintetizada (`audio/herramientas/generar_audio.py`).
+
+### Sonidos de ElevenLabs (`documentacion/desarrollo/P78_SONIDO_ELEVENLABS.md`)
+
+Se sustituyen por lotes, sin pisar los sintetizados: lo elegido va a `audio/elevenlabs/` y borrarlo devuelve el original. La lista de cada lote, con prompts y estado, está en P78, sección 5.
+
+Por lote: "genera el lote N" (Claude enseña el gasto antes) → escuchar las tomas en el juego con **M** (Modo dev) y elegir con Enter o pedir rehacer con R → "aplica las elecciones de sonido" → jugar donde dice P78 y anotar con N. Estado: `python3 herramientas/sonido/sonidos.py estado`.
+
+- [x] 0. Preparación: carpeta `audio/elevenlabs/` con variantes, `sonidos.py` y el probador (M).
+- [ ] 1. Jugador (18): pasos, salto, rodar, tajos, guardia, daño, muerte. Se prueba en la zona de pruebas.
+- [ ] 2. Enemigos y proyectiles (25): las 7 familias y flechas y bolas de fuego. Se prueba en la galería.
+- [ ] 3. Sonidos que faltan (19): antes, conectarlos en sus scripts (P78, sección 6).
+- [ ] 4. Ambientes de las zonas (9).
+- [ ] 5. Mundo e interfaz (16).
+- [ ] 6. Habilidades y jefes (19).
+- [ ] 7. Música (15): decidir antes el estilo.
+- [ ] 8. Voces de diálogo (4), opcional.
+
+### Pruebas de escucha del sistema
+
+De su documento; conviene repetirlas al terminar los lotes 1, 4 y 7:
 
 - [ ] 1. Con auriculares y con altavoces: que la narración se entienda sobre la música y que el sonido posicional marque de dónde vienen los ataques.
 - [ ] 2. Prisión, calabozo y castillo: pasos al cambiar de velocidad, escalera, salto, guardia, rodada y el fundido entre zonas.
@@ -47,7 +67,7 @@ El sistema es el `GameAudio` de Francisco. Sus 107 WAV son una mezcla provisiona
 - [ ] 4. Contra el Capitán, la Reina y el Caballero: las tres fases; un encuentro con oleadas y uno del infierno.
 - [ ] 5. Los seis volúmenes en los dos menús: cerrar desde Salir, volver a abrir y ver que se conservan. Pasar rápido varias líneas con la Reina y el Barquero y ver que no queda una vocalización anterior.
 
-Un sonido que no convenza se cambia en `audio/` (el WAV, o su perfil en `audio/catalogo.gd`). Un mapa o un enemigo nuevo se añade a `MAPAS` o a `ENEMIGOS` de ese catálogo.
+Un sonido que no convenza se rehace con ElevenLabs (P78) o se ajusta su perfil en `audio/catalogo.gd` (tono por enemigo, voz por hablante). Un mapa o un enemigo nuevo se añade a `MAPAS` o a `ENEMIGOS` de ese catálogo.
 
 ---
 

@@ -52,6 +52,7 @@ var _panel: PanelContainer
 var _badge: Label
 var _buttons: Array[Button] = []
 var _notes: UnderkingdomDevNotes
+var _sounds: UnderkingdomDevSoundTester
 
 
 func _ready() -> void:
@@ -70,6 +71,9 @@ func _input(event: InputEvent) -> void:
     if _notes.is_open():
         _notes.handle_input(event)
         return
+    if _sounds.is_open():
+        _sounds.handle_input(event)
+        return
 
     var key_event := event as InputEventKey
     if key_event == null or not key_event.pressed or key_event.echo:
@@ -78,6 +82,12 @@ func _input(event: InputEvent) -> void:
     # Sin el árbol en pausa: no se abren sobre el menú de pausa ni la tienda.
     if key_event.physical_keycode == KEY_N and not get_tree().paused:
         _notes.open_notes()
+        get_viewport().set_input_as_handled()
+        return
+
+    # Probador de sonidos (P78), con la misma condición.
+    if key_event.physical_keycode == KEY_M and not get_tree().paused:
+        _sounds.open_tester()
         get_viewport().set_input_as_handled()
         return
 
@@ -191,7 +201,7 @@ func _build_ui() -> void:
     list.add_theme_constant_override("separation", 0)
     _panel.add_child(list)
 
-    var title := _make_label("MODO DEV   [º] cerrar")
+    var title := _make_label("MODO DEV   [º] cerrar  [M] sonidos")
     title.add_theme_color_override("font_color", COLOR_ON)
     list.add_child(title)
 
@@ -221,6 +231,10 @@ func _build_ui() -> void:
     _notes = UnderkingdomDevNotes.new()
     _notes.name = "NotasPrueba"
     add_child(_notes)
+
+    _sounds = UnderkingdomDevSoundTester.new()
+    _sounds.name = "ProbadorSonidos"
+    add_child(_sounds)
 
 
 func _make_label(text: String) -> Label:
