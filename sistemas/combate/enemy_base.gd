@@ -11,6 +11,8 @@ signal damaged(amount: float)
 signal died
 signal death_finished
 signal aggro_changed(active: bool)
+## P77: empieza (true) o acaba (false) la búsqueda tras perder al Player.
+signal search_changed(active: bool)
 signal attack_started(animation_name: StringName, damage: float)
 signal blocked
 signal guard_broken
@@ -82,6 +84,8 @@ const SIGHT_BLOCK_MASK: int = 1
 @export_range(0.0, 10.0, 0.05) var lose_sight_time: float = 2.5
 ## Segundos que se queda mirando allí (se gira una vez) antes de volver.
 @export_range(0.0, 10.0, 0.05) var search_time: float = 1.2
+## "!" sobre la cabeza al verte y "?" mientras te busca.
+@export var show_alert_marks: bool = true
 
 @export_category("Ataque")
 @export var attacks_enabled: bool = true
@@ -205,6 +209,7 @@ func _ready() -> void:
     _face_direction(_patrol_direction)
     _play_if_exists(&"idle")
     _ensure_health_bar()
+    _ensure_alert_mark()
 
 
 func _on_audio_damaged(_amount: float) -> void:
@@ -285,6 +290,18 @@ func _ensure_health_bar() -> void:
     var center_x := body_collision.position.x if body_collision != null else 0.0
     bar.position = Vector2(roundf(center_x), roundf(_sprite_top_y() - 7.0 + health_bar_offset_y))
     add_child(bar)
+
+
+## El "!" y el "?" van justo encima de la barra de vida. La marca decide al
+## avisar si se ve (los jefes entran en el grupo boss después de este _ready).
+func _ensure_alert_mark() -> void:
+    if not use_vision or has_node("MarcaAlerta"):
+        return
+    var mark := UnderkingdomEnemyAlertMark.new()
+    mark.name = "MarcaAlerta"
+    var center_x := body_collision.position.x if body_collision != null else 0.0
+    mark.position = Vector2(roundf(center_x), roundf(_sprite_top_y() - 10.0 + health_bar_offset_y))
+    add_child(mark)
 
 
 ## Borde superior del dibujo (cuadro 0 de idle), relativo al enemigo.
@@ -392,7 +409,7 @@ func _find_target() -> void:
 func _update_aggro() -> void:
     if not is_instance_valid(_target):
         _set_aggro(false)
-        _searching = false
+        _set_searching(false)
         return
 
     var offset := _target.global_position - Vector2(_body_global_x(), global_position.y)
@@ -421,7 +438,7 @@ func _update_aggro() -> void:
     if sees:
         _last_seen_position = _target.global_position
         _sight_lost_time = 0.0
-        _searching = false
+        _set_searching(false)
         _set_aggro(true)
         return
 
@@ -439,6 +456,13 @@ func _set_aggro(active: bool) -> void:
         return
     _has_aggro = active
     aggro_changed.emit(active)
+
+
+func _set_searching(active: bool) -> void:
+    if _searching == active:
+        return
+    _searching = active
+    search_changed.emit(active)
 
 
 func _uses_vision() -> bool:
@@ -492,9 +516,9 @@ func _has_line_of_sight() -> bool:
 
 func _start_search() -> void:
     if lose_sight_time <= 0.0 and search_time <= 0.0:
-        _searching = false
+        _set_searching(false)
         return
-    _searching = true
+    _set_searching(true)
     _sight_lost_time = 0.0
     _search_walk_left = lose_sight_time
     _search_look_left = search_time
@@ -530,7 +554,7 @@ func _search(delta: float) -> void:
         if _search_look_left > 0.0:
             return
 
-    _searching = false
+    _set_searching(false)
 
 
 ## Un golpe lo pone en alerta aunque no viera al Player (por la espalda o desde
@@ -540,7 +564,7 @@ func _alert_from_hit(source_global_position: Vector2) -> void:
         return
     _last_seen_position = _target.global_position
     _sight_lost_time = 0.0
-    _searching = false
+    _set_searching(false)
     if not _has_aggro:
         var toward := _target.global_position.x - _body_global_x()
         if source_global_position != Vector2.ZERO:

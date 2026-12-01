@@ -168,7 +168,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
   - Salen de una misma tira de 6 cuadros, y `ATTACK_PROFILES` en `player.gd` define sus ventanas de golpe.
   - Solo se guarda una pulsación: el siguiente tajo sale al acabar el anterior.
 - Los golpes intermedios de una ráfaga usan `take_continuous_damage_from`, sin empuje ni invulnerabilidad. El último usa `take_damage_from`, que empuja.
-- Los enemigos (no los jefes ni el carcelero) solo atacan si ven al Player: delante, sin muro en medio, o a 48 px a la espalda; un golpe también los alerta. Si lo pierden, lo buscan donde lo vieron y vuelven a patrullar (P77, categoría "IA - Visión" de `enemy_base.gd`).
+- Los enemigos (no los jefes ni el carcelero) solo atacan si ven al Player: delante, sin muro en medio, o a 48 px a la espalda; un golpe también los alerta. Si lo pierden, lo buscan donde lo vieron y vuelven a patrullar. Lo avisan con un "!" al verlo y un "?" al buscarlo (`enemy_alert_mark.gd`) (P77, categoría "IA - Visión" de `enemy_base.gd`).
 - Tocar a un enemigo también hace daño: `contact_damage` en `enemy_base.gd` (0.25; jefes, 0.5), que el Player recibe con `take_contact_damage_from` (P44).
   - No cuenta si el enemigo ataca o está aturdido.
   - Tampoco si el Player se cubre, rueda o ataca.
