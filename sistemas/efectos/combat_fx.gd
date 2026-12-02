@@ -22,6 +22,9 @@ const SPRITE_FX := {
     &"polvo_aterrizaje": ["res://graficos/efectos/polvo_aterrizaje.png", 48, 14, 16.0],
     &"polvo_salto": ["res://graficos/efectos/polvo_salto.png", 32, 14, 16.0],
     &"polvo_giro": ["res://graficos/efectos/polvo_giro.png", 24, 12, 16.0],
+    # Muerte de los jefes (P80, sección 10), de herramientas/efectos/generar_explosion.py.
+    &"explosion_jefe": ["res://graficos/efectos/explosion_jefe.png", 32, 32, 16.0],
+    &"explosion_jefe_grande": ["res://graficos/efectos/explosion_jefe_grande.png", 64, 64, 14.0],
 }
 
 ## Estela del Player al rodar y en el dash en el aire (P80): copias del cuadro
@@ -92,18 +95,19 @@ static func pickup_sparkle(item: Node2D) -> void:
 ## Reproduce una vez un efecto de SPRITE_FX centrado en global_pos. Se cuelga
 ## de la escena, no de quien lo pide: así sobrevive si este desaparece.
 ## flip_h voltea el efecto (el polvo de giro sale hacia el otro lado).
+## Devuelve el sprite creado (o null), por si hay que ajustarlo.
 static func play_sprite(
     source: Node2D,
     fx_name: StringName,
     global_pos: Vector2,
     flip_h: bool = false,
     z: int = 20
-) -> void:
+) -> AnimatedSprite2D:
     if not is_instance_valid(source) or not source.is_inside_tree():
-        return
+        return null
     var frames := _sprite_frames(fx_name)
     if frames == null:
-        return
+        return null
     var fx := AnimatedSprite2D.new()
     fx.sprite_frames = frames
     fx.flip_h = flip_h
@@ -115,6 +119,7 @@ static func play_sprite(
     fx.global_position = global_pos.round()
     fx.animation_finished.connect(fx.queue_free)
     fx.play(&"fx")
+    return fx
 
 
 ## Polvo con la base en feet_pos (los pies): la última fila de la hoja es el suelo.

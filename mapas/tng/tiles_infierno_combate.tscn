@@ -293,6 +293,8 @@ script = ExtResource("2_sala")
 encounter_id = "infierno_cthulhu"
 boss_scene = ExtResource("7_cthulhu")
 boss_message = "CTHULHU"
+boss_title = "Cthulhu"
+boss_subtitle = "El que sueña en el fondo"
 victory_message = "HAS VENCIDO A CTHULHU"
 
 [node name="Activador" type="Area2D" parent="SistemasMapa/SalaCthulhu"]

@@ -4,7 +4,7 @@ Lo que ya existe para montar una zona. Las escenas base no se tocan: estas pieza
 
 Los jefes están en la tabla de `CLAUDE.md`. El sonido está en `SISTEMA_AUDIO.md`.
 
-- `sistemas/combate/boss_arena.gd`: sala de jefe con `Puertas`, `Atajos`, `PuntosJefe`, `PuntoLlave` y `ability_reward`.
+- `sistemas/combate/boss_arena.gd`: sala de jefe con `Puertas`, `Atajos`, `PuntosJefe`, `PuntoLlave` y `ability_reward`. Con `boss_title` y `boss_subtitle` saca el nombre del jefe en grande con su epíteto al cerrarse; con `death_ceremony` (por defecto), la muerte con ceremonia va antes del botín (P80, sección 10).
 - `sistemas/combate/wave_arena.gd`: arena con oleadas (`Oleadas/<n>/*`); al vencer la última marca `encounter_id`, y al morir el jugador se reinicia (P67).
 - `sistemas/entorno/arena_barrier.gd`: puertas, rejas y trampillas, que se abren con `open_on_encounter` (P49) o con `open_on_seal_group` (P55).
 - `sistemas/entorno/roll_gate.gd`: reja baja que solo se pasa rodando (P52).
@@ -29,7 +29,8 @@ Los jefes están en la tabla de `CLAUDE.md`. El sonido está en `SISTEMA_AUDIO.m
 - `sistemas/entorno/fuego_infernal.tscn`: fuego que solo se cruza con E5 (P61).
 - Efectos para cualquier pieza (P80): `UnderkingdomCombatFX.play_dust(nodo, &"polvo_aterrizaje" | &"polvo_salto" | &"polvo_giro", pies, voltear)` (polvo apoyado en el suelo), `afterimage(sprite)` (estela), `sparkle_burst` (chispas, P79) y `play_sprite` (efectos de `SPRITE_FX`), en `sistemas/efectos/combat_fx.gd`.
 - `sistemas/transiciones/screen_fade.gd` (`UnderkingdomScreenFade.change_scene(nodo, ruta)`): cambio de escena con fundido a negro; lo usa `map_transition.gd` (P80).
-- `interfaces/hud/zone_title.gd` (`UnderkingdomZoneTitle`): nombre de la zona al entrar; las zonas están en `GameManager.ZONES` (P80).
+- `interfaces/hud/zone_title.gd` (`UnderkingdomZoneTitle`): nombre de la zona al entrar; las zonas están en `GameManager.ZONES` (P80). `show_boss(escena, nombre, epíteto)` saca el de un jefe.
+- `sistemas/efectos/boss_ceremony.gd` (`UnderkingdomBossCeremony.play(jefe, al_terminar)`): cámara lenta, destello blanco, explosiones escalonadas (`explosion_jefe` y `explosion_jefe_grande` de `SPRITE_FX`, de `herramientas/efectos/generar_explosion.py`) y un silencio (`GameAudio.hush_music`); la usa `boss_arena.gd` (P80, sección 10).
 - Dash en el aire (`air_dash`, P66): es una habilidad del Player, no una escena. Se da con `ability_reward` o con una reliquia.
 - En `GameManager`:
   - llaves (`grant_key` / `has_key`);

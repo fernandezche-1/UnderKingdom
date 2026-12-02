@@ -63,6 +63,8 @@ encounter_id = "mazmorra_reina"
 boss_scene = ExtResource("3_reina")
 ability_reward = "ultimate"
 boss_message = "LA REINA"
+boss_title = "La Reina"
+boss_subtitle = "Señora de la mazmorra"
 
 [node name="Activador" type="Area2D" parent="SistemasMapa/SalaReina"]
 position = Vector2(248, 1152)

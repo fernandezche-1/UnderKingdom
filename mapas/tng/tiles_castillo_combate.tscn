@@ -182,6 +182,8 @@ encounter_id = "castillo_rey"
 boss_scene = ExtResource("2_rey")
 ability_reward = "roll"
 boss_message = "EL REY CAÍDO"
+boss_title = "El Rey Caído"
+boss_subtitle = "Señor del trono vacío"
 
 [node name="Activador" type="Area2D" parent="SistemasMapa/SalaRey"]
 position = Vector2(1600, 896)

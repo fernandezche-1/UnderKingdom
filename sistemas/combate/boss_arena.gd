@@ -8,6 +8,11 @@ class_name UnderkingdomBossArena
 ## la sala sigue abierta y el jefe no reaparece; si la llave o la reliquia no
 ## se recogieron, vuelven a estar en su sitio.
 ##
+## Estética (P80, sección 10): al cerrarse la sala sale el nombre del jefe en
+## grande con su epíteto (boss_title y boss_subtitle; vacío = el aviso
+## boss_message de siempre). Al morir, la ceremonia (UnderkingdomBossCeremony:
+## cámara lenta, destello, explosiones y silencio) va antes del botín.
+##
 ## Hijos esperados:
 ##   Activador (Area2D)        zona que inicia el combate
 ##   Puertas/*                 UnderkingdomArenaBarrier: abiertas, se cierran durante el combate
@@ -39,6 +44,14 @@ enum State { IDLE, BOSS_INTRO, BOSS, COMPLETED }
 ## Propiedades que se aplican al jefe antes de añadirlo al árbol.
 @export var boss_overrides: Dictionary[String, Variant] = {}
 @export_range(0.0, 5.0, 0.1) var boss_intro_delay: float = 1.2
+## Nombre del jefe en grande al cerrarse la sala (Jacquard 42). Vacío = sale
+## boss_message en el aviso, como antes.
+@export var boss_title: String = ""
+## Epíteto bajo el nombre (Pixel Operator 8). Vacío = sin epíteto.
+@export var boss_subtitle: String = ""
+## Muerte con ceremonia antes del botín. Sin ella, la sala se abre al terminar
+## la animación de muerte.
+@export var death_ceremony: bool = true
 
 @export_category("Recompensa")
 ## Escena de la llave (UnderkingdomBossKeyPickup); se le asigna key_id.
@@ -106,7 +119,10 @@ func _start_combat() -> void:
     trigger.set_deferred("monitoring", false)
     _set_closed(doors_root, true)
     combat_started.emit()
-    _show_notice(boss_message)
+    if boss_title.is_empty():
+        _show_notice(boss_message)
+    else:
+        UnderkingdomZoneTitle.show_boss(get_tree().current_scene, boss_title, boss_subtitle)
     _after(boss_intro_delay, _spawn_boss)
 
 
@@ -124,18 +140,23 @@ func _spawn_boss() -> void:
 
     state = State.BOSS
     GameAudio.for_actor(&"jefe_fase_1", boss, 1.0, -7.0)
+    var with_ceremony := death_ceremony and boss.has_signal(&"died")
     if boss.has_signal(&"died"):
         boss.connect(&"died", _on_boss_died, CONNECT_ONE_SHOT)
-    # La sala se abre al terminar la animación de muerte.
-    if boss.has_signal(&"death_finished"):
-        boss.connect(&"death_finished", _complete, CONNECT_ONE_SHOT)
-    else:
-        boss.tree_exiting.connect(_complete, CONNECT_ONE_SHOT)
+    # Con ceremonia, la sala se abre cuando esta termina (_on_boss_died). Sin
+    # ella, al terminar la animación de muerte.
+    if not with_ceremony:
+        if boss.has_signal(&"death_finished"):
+            boss.connect(&"death_finished", _complete, CONNECT_ONE_SHOT)
+        else:
+            boss.tree_exiting.connect(_complete, CONNECT_ONE_SHOT)
     boss_spawned.emit(boss)
 
 
 func _on_boss_died() -> void:
     boss_defeated.emit()
+    if death_ceremony:
+        UnderkingdomBossCeremony.play(boss, _complete)
 
 
 func _complete() -> void:

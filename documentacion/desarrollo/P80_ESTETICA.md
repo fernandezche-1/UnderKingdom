@@ -136,7 +136,7 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
 
    Cabe en `map_ambience.gd` como un ajuste más, o como una pieza aparte del estilo de `clima_nieve.tscn`. Va con píxeles enteros, sin escalas.
 2. **Hecho (sección 9).** **Fondos con parallax en el calabozo y el infierno.** Son las dos zonas sin parallax; las otras seis lo tienen. Pide elegir arte (P73: ficha, galería, cabecera).
-3. **Muerte de los jefes con ceremonia:**
+3. **Hecho (sección 10).** **Muerte de los jefes con ceremonia:**
    - cámara lenta;
    - destello blanco;
    - explosiones escalonadas;
@@ -289,3 +289,87 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
 - Arrancan sin errores nuevos el juego, la zona de pruebas y las dos `_combate`.
 - La galería no lleva cuarto de parallax: un `Parallax2D` dentro de una muestra taparía la galería (P73, cementerio).
 - Falta verlo en movimiento: que los cortes no se noten al pasar y que la calavera no distraiga en las peleas del trono.
+
+## 10. Entrada y muerte de los jefes (punto 3 de la sección 7)
+
+- Va en las diez salas con `BossArena` (`sistemas/combate/boss_arena.gd`). El carcelero, que no tiene sala, se queda como estaba (decidido el 2026-12-02).
+- Sin guardado nuevo y sin tocar colisiones, bases generadas, cámara ni el código del Player.
+
+### El nombre al cerrarse la sala
+
+- `boss_title` y `boss_subtitle` (exports nuevos de la sala). Si `boss_title` está vacío, sale `boss_message` en el `UI/Aviso`, como antes: las salas históricas no cambian.
+- Lo saca `UnderkingdomZoneTitle.show_boss(escena, nombre, epíteto)` (`interfaces/hud/zone_title.gd`), el mismo cartel que el título de zona:
+  - el nombre en `Titulo` (Jacquard 42) a 64 px de arriba, con la línea que se abre y el rombo;
+  - el epíteto debajo, a 128 px, en el `Label` del tema (Pixel Operator 8, crema con sombra);
+  - sale a los 0.3 s de cerrarse la sala, entra en 0.7 s, se queda 2.2 s y se va en 0.9 s. El jefe aparece con su nube a los 1.2 s (`boss_intro_delay`), con el nombre aún en pantalla.
+- Si el título de la zona sigue en pantalla (una sala junto a la entrada), se retira en 0.2 s (`dismiss()`): los dos títulos grandes se montaban.
+- Los tweens del cartel ignoran `Engine.time_scale`; el título de zona tampoco se frena ya con el hitstop.
+- `setup(nombre, grande, epíteto, tiempos)` admite tiempos propios; el título de zona sigue con los de la sección 5.
+- Medidos en Jacquard 42, el más largo ("Bestia Infernal Mayor") ocupa 358 px de los 480.
+
+| `_combate` | Sala | Nombre | Epíteto |
+|---|---|---|---|
+| castillo | `SalaRey` | El Rey Caído | Señor del trono vacío |
+| cementerio | `SalaCapitan` | El Capitán | Guardián de la última tumba |
+| minería | `SalaCaballero` | Caballero de la Reina | Espada de las galerías |
+| minería | `SalaMauler` | Crystal Mauler | Bestia de la gruta de cristal |
+| mazmorra | `SalaReina` | La Reina | Señora de la mazmorra |
+| ruina | `SalaGuardian` | Guardián de Hielo | Centinela de la ruina helada |
+| profundidades | `SalaLago` | Diablillo Mayor | Custodio del altar del lago |
+| profundidades | `SalaSantuario` | Bestia Infernal Mayor | Custodio del altar del santuario |
+| profundidades | `SalaDemonSlime` | Demon Slime | Lo que hierve bajo el abismo |
+| infierno | `SalaCthulhu` | Cthulhu | El que sueña en el fondo |
+
+Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
+
+### La muerte (`sistemas/efectos/boss_ceremony.gd`)
+
+- `UnderkingdomBossCeremony.play(jefe, al_terminar)`. La arranca la sala al recibir `died` del jefe (`death_ceremony`, activo por defecto), y la sala ya no se abre con `death_finished`: se abre cuando la ceremonia llama a `_complete`, que no cambia (`jefe_victoria`, música de la zona, puertas, `victory_message`, llave y reliquia).
+- Cuelga de la escena: si el mapa se recarga a medias, desaparece. Sus tiempos son reales (temporizadores y tweens que ignoran `Engine.time_scale`) y se paran con el menú de pausa.
+- Mientras dura, el Player tiene `cinematic_invulnerable`, para que un proyectil que quede en el aire no lo mate antes del botín; al terminar vuelve a su valor.
+
+| Momento (s reales desde `died`) | Qué |
+|---|---|
+| 0 | Cámara lenta con `UnderkingdomCombatFX.hit_stop(1.1, 0.25)`. `died` llega antes que el hitstop del golpe final del Player, que es más corto y se ignora. |
+| 0 | Destello blanco: `CanvasLayer` 85 (bajo el fundido, 90) con un `ColorRect` blanco al 80 % que se apaga en 0.3 s. |
+| 0 | Temblor de 5 px durante 0.6 s (`shake` de la cámara). |
+| 0 | La música se funde a silencio: `GameAudio.hush_music(true)`. El ambiente sigue. |
+| 0.15 a 1.23 | 7 explosiones pequeñas, una cada 0.18 s, en puntos al azar del cuerpo del jefe (su `CollisionShape2D`, 4 px hacia dentro), cada una con un temblor de 2 px y `ultimate_explosion` a −14 dB con el tono al azar. |
+| Mientras siga muriendo | Si la animación de muerte no ha acabado (la cámara lenta la alarga), salen más cada 0.32 s, hasta 12. |
+| Al acabar las explosiones y `death_finished` | Explosión grande en el centro, destello al 45 % y temblor de 6 px. |
+| + 1.2 s | Silencio. Después, `_complete` de la sala y la música de la zona. |
+
+- La espera total hasta el botín fue de 3.5 s (Cthulhu), 3.6 s (Mauler), 4.0 s (Caballero) y 4.8 s (Capitán, cuya animación de muerte es la más lenta).
+- Los valores están en categorías del nodo ("Cámara lenta", "Destello", "Explosiones", "Temblor", "Silencio").
+
+### Las explosiones (`herramientas/efectos/generar_explosion.py`)
+
+- Mismo estilo que el polvo, del que toma el tramado Bayer 4x4: una bola de lóbulos que se abre deprisa y frena, con el calor de blanco a amarillo, naranja y rojo del centro al borde y con el tiempo, luz arriba a la izquierda y humo granate que sube y se deshace por el centro, sin semitransparencias.
+- `graficos/efectos/explosion_jefe.png` (8 cuadros de 32x32, 16 fps) y `explosion_jefe_grande.png` (9 de 64x64, 14 fps), en `SPRITE_FX` como `explosion_jefe` y `explosion_jefe_grande`.
+- Van sin sombreado: la oscuridad de la zona no las apaga. Con la cámara lenta, las primeras se ven a cámara lenta también.
+- `play_sprite` devuelve ahora el sprite que crea (antes nada), para poder ponerle el material.
+
+### Sonido
+
+- `GameAudio.hush_music(activo)` (`audio/administrador.gd`): mientras está activo, `_refresh_music` pide la pista vacía y el fundido de siempre (1.15 s, ignora la escala de tiempo) la lleva a silencio. Cambiar de mapa lo quita. Anotado en `SISTEMA_AUDIO.md`.
+
+### Galería
+
+- La `SalaMauler` del piso B lleva su nombre y su epíteto y su cartel lo explica (`galeria.py`; se regeneró `zona_pruebas_galeria.tscn`). Con F6 el encuentro vuelve a empezar.
+
+### Pruebas
+
+- Prueba sin ventana, con una escena temporal que pone al Player en el `Activador` y mata al jefe con `die()`: 23 comprobaciones bien en la sala de la galería y en el Mauler y el Caballero de las minas, el Capitán del cementerio y Cthulhu del infierno:
+  - sale el nombre con su epíteto, el aviso viejo no, y el título de zona se retira;
+  - el jefe aparece;
+  - al morir: `time_scale` a 0.25, la capa del destello, la música en silencio y el Player protegido;
+  - a 1 s, cinco explosiones o más y ni botín ni sala completada;
+  - al terminar: siete o más pequeñas y una grande, sala completada, reliquia (y llave en el Caballero), `time_scale` a 1, la música de la zona, el Player sin protección y la ceremonia borrada.
+- Capturas con el Movie Maker en el Mauler de las minas: el nombre y el epíteto, el destello, las explosiones y "HAS VENCIDO".
+  - En la primera, el título de "Las Minas", aún en pantalla, se montaba con el del jefe: de ahí `dismiss()`.
+- Arrancan sin errores el juego, la zona de pruebas y las ocho `_combate`. Los avisos "ObjectDB instances leaked" y "resources still in use" ya salían antes del cambio (el sonido de `GameAudio` al forzar el cierre).
+- Falta jugarla a mano:
+  - si el nombre se lee sobre cada fondo y si tapa la pelea al empezar;
+  - si la espera hasta el botín se hace larga;
+  - el volumen de las explosiones;
+  - los epítetos.

@@ -206,6 +206,8 @@ script = ExtResource("2_sala")
 encounter_id = "profundidades_altar_lago"
 boss_scene = ExtResource("8_diablillo_mayor")
 boss_message = "DIABLILLO MAYOR"
+boss_title = "Diablillo Mayor"
+boss_subtitle = "Custodio del altar del lago"
 victory_message = "EL ALTAR DESPIERTA"
 
 [node name="Activador" type="Area2D" parent="SistemasMapa/SalaLago"]
@@ -244,6 +246,8 @@ script = ExtResource("2_sala")
 encounter_id = "profundidades_altar_santuario"
 boss_scene = ExtResource("9_bestia_mayor")
 boss_message = "BESTIA INFERNAL MAYOR"
+boss_title = "Bestia Infernal Mayor"
+boss_subtitle = "Custodio del altar del santuario"
 victory_message = "EL ALTAR DESPIERTA"
 
 [node name="Activador" type="Area2D" parent="SistemasMapa/SalaSantuario"]
@@ -284,6 +288,8 @@ boss_scene = ExtResource("6_demon_slime")
 key_scene = ExtResource("14_llave")
 key_id = "profundidades_ascua"
 boss_message = "DEMON SLIME"
+boss_title = "Demon Slime"
+boss_subtitle = "Lo que hierve bajo el abismo"
 
 [node name="Activador" type="Area2D" parent="SistemasMapa/SalaDemonSlime"]
 position = Vector2(1648, 1224)

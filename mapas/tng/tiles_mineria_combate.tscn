@@ -71,6 +71,8 @@ key_scene = ExtResource("4_llave")
 key_id = "minas_caballero"
 ability_reward = "combo_3"
 boss_message = "CABALLERO DE LA REINA"
+boss_title = "Caballero de la Reina"
+boss_subtitle = "Espada de las galerías"
 
 [node name="Activador" type="Area2D" parent="SistemasMapa/SalaCaballero"]
 position = Vector2(312, 1304)
@@ -163,6 +165,8 @@ encounter_id = "minas_mauler"
 boss_scene = ExtResource("9_mauler")
 ability_reward = "adrenaline"
 boss_message = "CRYSTAL MAULER"
+boss_title = "Crystal Mauler"
+boss_subtitle = "Bestia de la gruta de cristal"
 
 [node name="Activador" type="Area2D" parent="SistemasMapa/SalaMauler"]
 position = Vector2(2328, 1216)

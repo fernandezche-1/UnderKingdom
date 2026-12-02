@@ -463,7 +463,9 @@ script = ExtResource("23_sala")
 encounter_id = "pruebas_sala_mauler"
 boss_scene = ExtResource("22_mauler")
 ability_reward = "adrenaline"
-boss_message = "CRYSTAL MAULER"''')
+boss_message = "CRYSTAL MAULER"
+boss_title = "Crystal Mauler"
+boss_subtitle = "Bestia de la gruta de cristal"''')
     node(f'''
 [node name="Activador" type="Area2D" parent="{base}"]
 position = Vector2({c.cx(3)}, {c.fy() - 48})
@@ -507,7 +509,8 @@ vertical_alignment = 1'''
 
 room("B", "Minas", "CRYSTAL MAULER",
      "CRYSTAL MAULER Y SU SALA (P62, P63)\nVa en: minas, gruta de cristal (jefe opcional).\n"
-     "Al entrar se cierra la reja. Al vencerlo da la Adrenalina y se abre la salida.", 22, b_mauler)
+     "Al entrar se cierra la reja y sale su nombre (P80). Al vencerlo, la ceremonia,\n"
+     "y tras ella la Adrenalina y la salida.", 22, b_mauler)
 
 
 # ---- 5. Mazmorra

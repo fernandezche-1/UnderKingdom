@@ -64,6 +64,8 @@ encounter_id = "ruina_guardian"
 boss_scene = ExtResource("3_guardian")
 ability_reward = "air_dash"
 boss_message = "GUARDIÁN DE HIELO"
+boss_title = "Guardián de Hielo"
+boss_subtitle = "Centinela de la ruina helada"
 
 [node name="Activador" type="Area2D" parent="SistemasMapa/SalaGuardian"]
 position = Vector2(1896, 1112)

@@ -37,6 +37,8 @@ var _mix_tweens: Dictionary = {}
 var _requested_tracks: Dictionary = {}
 var _zone := ""
 var _encounters: Dictionary = {}
+## Música apagada a propósito (el silencio tras la muerte de un jefe, P80).
+var _hushed := false
 var _preview: AudioStreamPlayer
 
 
@@ -346,6 +348,16 @@ func encounter_started(owner: Node, track: String) -> void:
 	_refresh_music()
 
 
+## Funde la música a silencio (true) o la devuelve (false). El ambiente sigue.
+## Lo usa la muerte de un jefe (UnderkingdomBossCeremony) para el silencio
+## antes del botín. Cambiar de mapa lo quita.
+func hush_music(active: bool) -> void:
+	if _hushed == active:
+		return
+	_hushed = active
+	_refresh_music()
+
+
 func encounter_finished(owner: Node) -> void:
 	_finish_encounter(owner.get_instance_id())
 
@@ -364,6 +376,7 @@ func _scene_audio_changed() -> void:
 		return
 	_last.clear()
 	_encounters.clear()
+	_hushed = false
 	for player: AudioStreamPlayer2D in _positional:
 		player.stop()
 	_zone = Catalogo.zone(scene.scene_file_path)
@@ -376,7 +389,9 @@ func _refresh_music() -> void:
 	if _closing:
 		return
 	var track := _zone
-	if "jefe_abismo" in _encounters.values():
+	if _hushed:
+		track = ""
+	elif "jefe_abismo" in _encounters.values():
 		track = "jefe_abismo"
 	elif "jefe" in _encounters.values():
 		track = "jefe"
