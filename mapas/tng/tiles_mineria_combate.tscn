@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://sistemas/transiciones/spawn_point.tscn" id="12_spawn"]
 [ext_resource type="PackedScene" path="res://objetos/entorno/palanca.tscn" id="13_palanca"]
 [ext_resource type="PackedScene" path="res://objetos/entorno/ascensor.tscn" id="14_ascensor"]
+[ext_resource type="PackedScene" path="res://sistemas/entorno/particulas_ambiente.tscn" id="40_particulas"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_columna_tope"]
 atlas = ExtResource("7_tileset")
@@ -263,3 +264,12 @@ script = ExtResource("8_ambiente")
 ambient_color = Color(0.3, 0.28, 0.36, 1)
 player_light_radius = 112
 vignette_strength = 0.6
+
+[node name="Clima" type="Node2D" parent="."]
+
+[node name="Gotas" parent="Clima" instance=ExtResource("40_particulas")]
+kind = 3
+amount = 16
+color = Color(0.7, 0.82, 0.95, 0.9)
+color_alt = Color(0.85, 0.93, 1, 0.9)
+unshaded = true

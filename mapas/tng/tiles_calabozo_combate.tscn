@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://objetos/entorno/pared_agrietada.tscn" id="12_pared"]
 [ext_resource type="PackedScene" path="res://objetos/entorno/objeto_lore.tscn" id="13_lore"]
 [ext_resource type="PackedScene" path="res://objetos/recogibles/mejora_encontrada.tscn" id="14_mejora"]
+[ext_resource type="PackedScene" path="res://sistemas/entorno/particulas_ambiente.tscn" id="40_particulas"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_reja_tope"]
 atlas = ExtResource("4_tileset")
@@ -198,3 +199,8 @@ script = ExtResource("5_ambiente")
 ambient_color = Color(0.44, 0.38, 0.56, 1)
 player_light_color = Color(0.9, 0.85, 1, 1)
 vignette_strength = 0.6
+
+[node name="Clima" type="Node2D" parent="."]
+
+[node name="Polvo" parent="Clima" instance=ExtResource("40_particulas")]
+amount = 45

@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://sistemas/entorno/encounter_visibility.gd" id="22_visibilidad"]
 [ext_resource type="Texture2D" path="res://graficos/terceros/rey_medieval_2/sprites/Idle.png" id="23_rey_idle"]
 [ext_resource type="Script" path="res://sistemas/entorno/map_ambience.gd" id="24_ambiente"]
+[ext_resource type="PackedScene" path="res://sistemas/entorno/particulas_ambiente.tscn" id="40_particulas"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_columna_tope"]
 atlas = ExtResource("5_tileset")
@@ -560,3 +561,16 @@ script = ExtResource("24_ambiente")
 ambient_color = Color(0.62, 0.5, 0.5, 1)
 player_light_color = Color(1, 0.9, 0.85, 1)
 vignette_strength = 0.55
+
+[node name="Clima" type="Node2D" parent="."]
+
+[node name="Brasas" parent="Clima" instance=ExtResource("40_particulas")]
+kind = 4
+amount = 50
+color = Color(1, 1, 1, 1)
+big_ratio = 0.25
+unshaded = true
+additive = true
+life_range = Vector2(2, 4)
+speed_range = Vector2(15, 30)
+sway = 8.0

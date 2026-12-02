@@ -128,7 +128,7 @@
 
 Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Cada una tiene su casilla en `TASK.md` ("Estética").
 
-1. **Partículas de ambiente por zona.** Que cada profundidad tenga su aire:
+1. **Hecho (sección 8).** **Partículas de ambiente por zona.** Que cada profundidad tenga su aire:
    - polvo flotando en el calabozo;
    - niebla baja y hojas en el cementerio;
    - gotas que caen del techo en las minas;
@@ -152,3 +152,88 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
    - puertas y rejas que tiemblan y sueltan polvo al abrirse (se puede usar `polvo_aterrizaje`);
    - un tinte por zona, frío arriba y cálido y rojizo al llegar al infierno: el `ambient_color` de cada `_combate`;
    - menús con el cursor animado y transiciones suaves entre pantallas.
+
+## 8. Partículas de ambiente (punto 1 de la sección 7)
+
+- Cada zona tiene su aire:
+  - polvo que flota en el calabozo;
+  - niebla baja y hojas en el exterior del cementerio, y polvo más tenue en la cripta;
+  - gotas que caen del techo en las minas;
+  - brasas que suben en las profundidades y el infierno.
+- Castillo y mazmorra se quedan sin partículas, y la ruina sigue con su nieve (P73).
+- Sin guardado nuevo y sin tocar colisiones, bases generadas, cámara ni Player.
+
+### La pieza (`sistemas/entorno/particulas_ambiente.tscn`)
+
+- Script `sistemas/entorno/ambient_particles.gd` (`UnderkingdomAmbientParticles`), en un `Node2D` con `z_index` 4, como la nieve.
+- Sigue las reglas de la nieve de la ruina (`snow_area.gd`):
+  - sin arte de ningún pack y sin `CPUParticles2D`: cada partícula es un cuadrado de 1 o 2 px del juego dibujado con `draw_rect` en una posición entera;
+  - no se pinta sobre la roca de `Terreno` ni dentro de un líquido.
+- **No se coloca en rectángulos.** Cubre el mapa entero y solo simula la ventana de la cámara (lo visible más 32 px):
+  - nace dentro de la ventana y renace al salir de ella;
+  - si la cámara salta (al cargar o al reaparecer), lo reparte todo de nuevo, ya avanzado.
+- `area_tiles` (celdas del mapa) la limita a un rectángulo. Lo usa la galería; en las zonas va vacío.
+- **Deduce de las capas del constructor dónde nace cada tipo.** Las lee una vez al cargar y las guarda como meta de `Terreno`, para que las piezas del mismo mapa las compartan:
+  - `Terreno`: la roca, y de ahí los techos (celda abierta con roca encima) y los suelos (celda abierta con roca debajo);
+  - `Plataformas`: donde se posan las hojas y salpican las gotas;
+  - `Fondo`: una celda abierta sin pared de fondo es exterior (se ve el parallax). `only_sky` deja la pieza solo en el exterior y `avoid_sky`, solo fuera de él;
+  - `Liquidos`: la superficie de la lava (12, 8), que es la de `UnderkingdomMapAmbience.LAVA_SURFACE`, y la del agua (0, 11).
+- Tipos (`kind`):
+
+  | Tipo | Nace | Se mueve | Se acaba |
+  |---|---|---|---|
+  | `DUST`, polvo | en cualquier celda abierta de la ventana | deriva lenta con vaivén; se enciende y se apaga; las motas de 2 px brillan | a los 6-10 s, o al tocar roca |
+  | `FOG`, niebla | en un tramo de suelo visible | jirones de 48-96 x 12-20 px que se deslizan a 3-6 px/s apoyados en el suelo | a los 10-16 s (aparece y se va en 2 s), o al salir de su tramo |
+  | `LEAVES`, hojas | arriba de la ventana | caen a 10-18 px/s con vaivén y giran (cuatro formas de 2-3 px, dos tonos) | se posan en el suelo o en una plataforma 1-2 s y se apagan |
+  | `DRIPS`, gotas | en un techo visible, cada 0.1-1.6 s por gota | cuelgan 0.5-0.9 s (de 1 a 2 px) y caen con gravedad, estirándose a 1x2 y 1x3 | al tocar suelo, plataforma o agua: salpicadura de 3-4 píxeles (uno más en el agua) que saltan y caen |
+  | `EMBERS`, brasas | sobre la lava visible y, una parte (`free_ratio`), en el aire de la mitad de abajo de la ventana | suben a 15-34 px/s con vaivén; pasan de amarillo a naranja, rojo y oscuro, y parpadean | a los 2-4 s, o al tocar roca |
+
+- **La niebla** se dibuja con una textura propia por jirón:
+  - tres lóbulos que salen del suelo, tramados con Bayer 4x4, más llenos abajo y en dos tonos (núcleo y borde a media opacidad);
+  - cuatro variantes por tamaño, guardadas en caché;
+  - se recorta al tramo de suelo, así nunca se pinta sobre una pared. Sin escalas.
+- **Luz:**
+  - el polvo va con sombreado: la oscuridad del mapa lo apaga y solo se ve bien junto a las antorchas y la luz del Player, como polvo en un haz de luz. Se eligió con capturas;
+  - niebla, hojas y gotas van sin sombreado (`unshaded`);
+  - las brasas, sin sombreado y con mezcla aditiva (`additive`).
+
+### En las zonas (nodo `Clima` de cada `_combate`)
+
+| `_combate` | Nodo | Tipo | A la vez | Notas |
+|---|---|---|---|---|
+| `tiles_calabozo_combate.tscn` | `Polvo` | polvo | 45 | |
+| `tiles_cementerio_combate.tscn` | `Niebla` | niebla | 12 jirones | `only_sky`, gris azulado al 32 % |
+| | `Hojas` | hojas | 25 | `only_sky`, marrón y oliva, viento de 6 px/s al este |
+| | `PolvoCripta` | polvo | 25 | `avoid_sky`, más tenue |
+| `tiles_mineria_combate.tscn` | `Gotas` | gotas | 16 | azul pálido |
+| `tiles_profundidades_combate.tscn` | `Brasas` | brasas | 50 | |
+| `tiles_infierno_combate.tscn` | `Brasas` | brasas | 70 | más rápidas y la mitad en el aire (`free_ratio` 0.5) |
+
+- Para ajustar la densidad se cambia `amount` del nodo en la `_combate`. Si una pieza estorba en las peleas, se pasa detrás (`z_index` -2), como se dijo para la nieve.
+
+### Galería
+
+- Piso H nuevo (filas 157-176), al que se baja por la derecha del G (columna 141), con su checkpoint.
+- Lleva el cuarto "PARTÍCULAS DE AMBIENTE": de derecha a izquierda, polvo, niebla y hojas, gotas sobre un charco de agua y brasas sobre un foso de lava con un puente de una vía.
+- Cada tramo está limitado con `area_tiles` y separado por pilares de 3 de alto.
+- `galeria.py` lo genera, y se regeneró `zona_pruebas.tscn` con el constructor.
+
+### Pruebas
+
+- Prueba sin ventana con 785 comprobaciones bien:
+  - el cuarto de la galería y las cinco `_combate`, con una cámara propia en tres sitios de cada pieza (techos, lava, exterior, cripta), durante 300 frames;
+  - ninguna partícula en roca, en líquido ni fuera de la ventana o de su `area_tiles`;
+  - hojas y niebla solo en el exterior y el polvo de la cripta solo fuera de él;
+  - la base de cada jirón apoya en el suelo y no sale de su tramo;
+  - las brasas suben, las gotas caen y salpican y las hojas se posan;
+  - lejos de la cámara, las piezas de la galería no tienen nada vivo.
+- Capturas con el Movie Maker en el calabozo junto a las antorchas, el exterior y la cripta del cementerio, las minas, las profundidades, el infierno y el cuarto de la galería.
+  - La niebla de la primera versión (jirones de 6-10 px de alto, una elipse) se leía como grava: se pasó a lóbulos más altos.
+  - Las hojas eran naranjas y se confundían con brasas: se oscurecieron.
+- Arrancan sin errores el juego, la zona de pruebas y las ocho `_combate`.
+  - El aviso "4 ObjectDB instances leaked" con "2 resources still in use" del cementerio, las minas y las profundidades ya salía antes (es el sonido de `GameAudio` al forzar el cierre).
+- Falta jugarlas a mano. Mirar:
+  - la densidad;
+  - si estorban en las peleas;
+  - si el polvo se ve bien solo junto a las luces;
+  - las gotas, que en las capturas apenas se ven.

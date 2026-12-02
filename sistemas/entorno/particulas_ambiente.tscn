@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://sistemas/entorno/ambient_particles.gd" id="1_particulas"]
+
+[node name="ParticulasAmbiente" type="Node2D"]
+z_index = 4
+script = ExtResource("1_particulas")

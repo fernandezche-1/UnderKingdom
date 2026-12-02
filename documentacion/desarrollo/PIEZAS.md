@@ -12,7 +12,7 @@ Los jefes están en la tabla de `CLAUDE.md`. El sonido está en `SISTEMA_AUDIO.m
 - `sistemas/entorno/encounter_visibility.gd`: muestra u oculta su nodo padre según un encuentro (P53).
 - `sistemas/entorno/collapse_sequence.gd`: suelo que se hunde y huida con escombros, para `[!5]` (P64).
 - `sistemas/entorno/dark_zone.gd`: zona oscura que se ilumina con la llama eterna (P65).
-- `sistemas/entorno/clima_nieve.tscn` (`snow_area.gd`): escarcha, nieve que cae o ventisca en un rectángulo, sin arte y sin pintarse sobre la roca (P73, ruina). `sistemas/entorno/map_ambience.gd`: luz ambiente y luces de los decorados.
+- `sistemas/entorno/clima_nieve.tscn` (`snow_area.gd`): escarcha, nieve que cae o ventisca en un rectángulo, sin arte y sin pintarse sobre la roca (P73, ruina). `sistemas/entorno/particulas_ambiente.tscn` (`ambient_particles.gd`): polvo, niebla baja, hojas, gotas del techo o brasas en todo el mapa, alrededor de la cámara, sin colocarlas a mano (P80, sección 8). `sistemas/entorno/map_ambience.gd`: luz ambiente y luces de los decorados.
 - `objetos/entorno/palanca.tscn`: palanca que marca un `encounter_id` (P49).
 - `objetos/entorno/sello.tscn`: sello de un contador (`seal_group`, `seal_id`, `seal_total`) (P55).
 - `objetos/entorno/objeto_lore.tscn`: lore que se lee con E, con un diálogo en JSON (P50).

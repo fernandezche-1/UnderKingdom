@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://objetos/entorno/espada_oxidada.tscn" id="33_espada_oxidada"]
 [ext_resource type="PackedScene" path="res://sistemas/entorno/clima_nieve.tscn" id="50_clima_nieve"]
 [ext_resource type="PackedScene" path="res://objetos/entorno/pared_agrietada_profundidades.tscn" id="51_pared_profundidades"]
+[ext_resource type="PackedScene" path="res://sistemas/entorno/particulas_ambiente.tscn" id="52_particulas"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_calabozo.tscn" id="34_muestra_calabozo"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_castillo.tscn" id="35_muestra_castillo"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_castillo_salas.tscn" id="36_muestra_castillo_salas"]
@@ -507,6 +508,52 @@ position = Vector2(960, 2448)
 
 [node name="MuestraInfierno" parent="Objetos" instance=ExtResource("42_muestra_infierno")]
 position = Vector2(32, 2304)
+
+[node name="ParticulasPolvo" parent="Objetos" instance=ExtResource("52_particulas")]
+area_tiles = Rect2i(122, 163, 12, 12)
+amount = 20
+
+[node name="ParticulasNiebla" parent="Objetos" instance=ExtResource("52_particulas")]
+area_tiles = Rect2i(103, 163, 18, 12)
+kind = 1
+amount = 5
+color = Color(0.72, 0.78, 0.92, 0.32)
+unshaded = true
+life_range = Vector2(10, 16)
+speed_range = Vector2(3, 6)
+
+[node name="ParticulasHojas" parent="Objetos" instance=ExtResource("52_particulas")]
+area_tiles = Rect2i(103, 163, 18, 12)
+kind = 2
+amount = 10
+color = Color(0.46, 0.3, 0.17, 1)
+color_alt = Color(0.5, 0.44, 0.22, 1)
+big_ratio = 0.4
+wind = Vector2(6, 0)
+unshaded = true
+life_range = Vector2(8, 12)
+speed_range = Vector2(10, 18)
+sway = 14.0
+
+[node name="ParticulasGotas" parent="Objetos" instance=ExtResource("52_particulas")]
+area_tiles = Rect2i(90, 163, 12, 12)
+kind = 3
+amount = 6
+color = Color(0.7, 0.82, 0.95, 0.9)
+color_alt = Color(0.85, 0.93, 1, 0.9)
+unshaded = true
+
+[node name="ParticulasBrasas" parent="Objetos" instance=ExtResource("52_particulas")]
+area_tiles = Rect2i(75, 163, 14, 12)
+kind = 4
+amount = 24
+color = Color(1, 1, 1, 1)
+big_ratio = 0.25
+unshaded = true
+additive = true
+life_range = Vector2(2, 4)
+speed_range = Vector2(15, 30)
+sway = 8.0
 
 [node name="Carteles" type="Node2D" parent="."]
 
@@ -1533,6 +1580,37 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 text = "TILESET INFIERNO (P73)
 Carne de Living Tissue, repisa (=); pared carne y ladrillo rojo; colmillos (y), herida (U), ojo (r), pústula (n)."
+autowrap_mode = 3
+
+[node name="Zona39" type="Label" parent="Carteles"]
+offset_left = 1202.0
+offset_top = 2513.0
+offset_right = 2194.0
+offset_bottom = 2537.0
+theme_type_variation = &"Encabezado"
+text = "Estética"
+
+[node name="Nombre39" type="Label" parent="Carteles"]
+offset_left = 1202.0
+offset_top = 2542.0
+offset_right = 2190.0
+offset_bottom = 2562.0
+theme_type_variation = &"TextoAcento"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+text = "PARTÍCULAS DE AMBIENTE"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Texto39" type="Label" parent="Carteles"]
+offset_left = 1204.0
+offset_top = 2610.0
+offset_right = 2188.0
+offset_bottom = 2686.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+text = "PARTÍCULAS DE AMBIENTE (P80)
+Van en: calabozo (polvo), cementerio (niebla, hojas y polvo en la cripta), minas (gotas), profundidades e infierno (brasas). De derecha a izquierda."
 autowrap_mode = 3
 
 [node name="Inicio" type="Label" parent="Carteles"]

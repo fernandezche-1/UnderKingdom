@@ -34,7 +34,7 @@ Además, al jugar:
 - **Calabozo:** se empieza sin espada (`prisn.tscn`); con la espada oxidada, rodar y cubrirse usan el arte nuevo de Armando (`roll_1` y `defense`).
 - **Castillo:** la repisa de la palanca (filapli, x 69-74) queda 4 piezas sobre el suelo de la antecámara. Se sube con E1, pero la cabecera dice que ningún escalón pasa de 3.
 - **Jefes:** jugar los nuevos y ajustar su dificultad, sobre todo tras el nerfeo de la espada (P75).
-- **Estética (P80):** cruzar varias transiciones (el fundido) y ver el título de cada zona la primera vez y al volver; el polvo al saltar, aterrizar, girar y rodar, y la estela al rodar y en el dash, con los harapos y con otro atuendo; recibir daño hasta 1 corazón (franja, temblor y latido) y curarse.
+- **Estética (P80):** cruzar varias transiciones (el fundido) y ver el título de cada zona la primera vez y al volver; el polvo al saltar, aterrizar, girar y rodar, y la estela al rodar y en el dash, con los harapos y con otro atuendo; recibir daño hasta 1 corazón (franja, temblor y latido) y curarse. Las partículas de ambiente (sección 8) en el calabozo, el exterior y la cripta del cementerio, las minas, las profundidades y el infierno: la densidad, si estorban en las peleas y si el polvo se ve bien solo junto a las luces.
 - **Cofres (P79):** el del calabozo y uno del castillo, con teclado y con mando: el aviso "[E] Abrir" (o el botón), la tapa, la luz y las chispas. En las minas, que el Mimic enseña el mismo aviso y despierta al pulsar E.
 
 ---
@@ -87,7 +87,7 @@ Un sonido de Francisco que no convenza se ajusta con su perfil en `audio/catalog
 Hechos en P80: fundido entre mapas, polvo bajo los pies, estela al rodar y en el dash, vida con daño visible y nombre de la zona al entrar. Lo que queda, en el orden de P80, sección 7 (lo que más se nota por lo que cuesta). Cada pieza nueva se prueba antes en la zona de pruebas (P43) y, si es una pieza que se coloca, con su cuarto en la galería (P71).
 
 - [x] Fundido entre mapas, polvo, estela, vida con daño visible y título de zona (P80, secciones 1 a 5).
-- [ ] 1. Partículas de ambiente por zona: polvo en el calabozo, niebla y hojas en el cementerio, gotas en las minas, brasas en profundidades e infierno.
+- [x] 1. Partículas de ambiente por zona: polvo en el calabozo, niebla y hojas en el cementerio, gotas en las minas, brasas en profundidades e infierno (P80, sección 8). Falta jugarlas a mano.
 - [ ] 2. Fondos con parallax en el calabozo y el infierno (los únicos sin él). Pide elegir arte: ficha de P73 antes.
 - [ ] 3. Jefes: entrada con su nombre en grande al cerrarse la sala y muerte con cámara lenta, destello, explosiones escalonadas y un silencio antes del botín.
 - [ ] 4. Monedas que saltan y van al Player, y contador de monedas que sube número a número.

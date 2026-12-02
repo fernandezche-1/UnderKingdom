@@ -18,6 +18,8 @@ mazmorra solo quedan 8 columnas libres en el piso E: la ruina abre el piso F,
 debajo, al que se baja por la izquierda del E. Con la ruina solo quedan 36
 columnas libres en el F: las profundidades abren el piso G, debajo, al que se
 baja por la derecha del F. El infierno ocupa lo que quedaba del G (48 columnas).
+Las partículas de ambiente (P80) abren el piso H, debajo, al que se baja por la
+derecha del G (los cuartos del G llegan hasta la columna 2).
 
 Uso, desde la raíz del proyecto:
   python3 herramientas/zona_pruebas/galeria.py [cabecera.txt]
@@ -40,7 +42,7 @@ TXT = ROOT / "mapas/fuentes/tog/pruebas/zona_pruebas.txt"
 TSCN = ROOT / "mapas/tog/pruebas/zona_pruebas_galeria.tscn"
 T = 16
 COLS = 146
-ROWS = 158
+ROWS = 177
 
 # ---------------------------------------------------------------- mapa viejo
 raw = TXT.read_text(encoding="utf-8")
@@ -64,6 +66,7 @@ PISOS = {
     "E": dict(corr=100, techo=105, suelo=118, dir=-1),
     "F": dict(corr=119, techo=124, suelo=137, dir=1),
     "G": dict(corr=138, techo=143, suelo=156, dir=-1),
+    "H": dict(corr=157, techo=162, suelo=175, dir=-1),
 }
 for p in PISOS.values():
     for r in range(p["corr"], p["corr"] + 5):
@@ -96,6 +99,8 @@ ladder(143, 86, 104)
 ladder(4, 105, 123)
 # Del piso F al G, a la derecha (los cuartos del F llegan hasta la columna 104).
 ladder(143, 124, 142)
+# Del piso G al H, a la derecha (los cuartos del G llegan hasta la columna 136).
+ladder(141, 143, 161)
 # Checkpoints de la galería.
 put(28, 6, "S")
 put(47, 141, "S")
@@ -104,10 +109,11 @@ put(85, 141, "S")
 put(104, 141, "S")
 put(123, 6, "S")
 put(142, 141, "S")
+put(161, 139, "S")
 
 # ---------------------------------------------------------------- cuartos
 # Cada cuarto: zona, nombre corto (cartel del pasillo), texto, ancho y piezas.
-ROOMS = {"A": [], "B": [], "C": [], "D": [], "E": [], "F": [], "G": []}
+ROOMS = {"A": [], "B": [], "C": [], "D": [], "E": [], "F": [], "G": [], "H": []}
 
 
 def room(piso, zona, nombre, texto, ancho, build, **extra):
@@ -1174,6 +1180,54 @@ room("G", "Infierno", "TILESET INFIERNO",
      33, b_tileset_infierno)
 
 
+# ---- 14. Partículas de ambiente (piso H, P80)
+# particulas_ambiente.tscn (ambient_particles.gd) en sus cinco tipos, cada uno
+# limitado a su tramo del cuarto con area_tiles (en las zonas cubre el mapa
+# entero). Pilares de 3 de alto separan los tramos: la niebla no pasa de ellos.
+# De derecha a izquierda: polvo; niebla y hojas (sin only_sky: la galería no
+# tiene exterior); gotas, con un charco de agua; brasas, sobre un foso de lava
+# con un puente de una vía encima.
+def b_particulas(c):
+    F = c.F
+    top = c.techo + 1
+    for u in (12, 31, 44):
+        c.solid(u, F - 3, F - 1)
+    for u in range(37, 41):
+        c.cell(u, F - 1, "%")
+    for u in range(48, 56):
+        c.cell(u, F - 1, "~")
+    for u in range(46, 58):
+        c.cell(u, F - 4, "=")
+
+    def area(u0, u1):
+        cols = [c.col(u0), c.col(u1)]
+        return f"Rect2i({min(cols)}, {top}, {abs(cols[0] - cols[1]) + 1}, {F - top})"
+
+    tramos = [
+        ("ParticulasPolvo", (0, 11), "amount = 20"),
+        ("ParticulasNiebla", (13, 30), "kind = 1\namount = 5\ncolor = Color(0.72, 0.78, 0.92, 0.32)\nunshaded = true\n"
+         "life_range = Vector2(10, 16)\nspeed_range = Vector2(3, 6)"),
+        ("ParticulasHojas", (13, 30), "kind = 2\namount = 10\ncolor = Color(0.46, 0.3, 0.17, 1)\n"
+         "color_alt = Color(0.5, 0.44, 0.22, 1)\nbig_ratio = 0.4\nwind = Vector2(6, 0)\nunshaded = true\n"
+         "life_range = Vector2(8, 12)\nspeed_range = Vector2(10, 18)\nsway = 14.0"),
+        ("ParticulasGotas", (32, 43), "kind = 3\namount = 6\ncolor = Color(0.7, 0.82, 0.95, 0.9)\n"
+         "color_alt = Color(0.85, 0.93, 1, 0.9)\nunshaded = true"),
+        ("ParticulasBrasas", (45, 58), "kind = 4\namount = 24\ncolor = Color(1, 1, 1, 1)\nbig_ratio = 0.25\n"
+         "unshaded = true\nadditive = true\nlife_range = Vector2(2, 4)\nspeed_range = Vector2(15, 30)\nsway = 8.0"),
+    ]
+    for name, (u0, u1), props in tramos:
+        node(f'''
+[node name="{name}" parent="Objetos" instance=ExtResource("52_particulas")]
+area_tiles = {area(u0, u1)}
+{props}''')
+
+
+room("H", "Estética", "PARTÍCULAS DE AMBIENTE",
+     "PARTÍCULAS DE AMBIENTE (P80)\nVan en: calabozo (polvo), cementerio (niebla, hojas y polvo en la cripta), "
+     "minas (gotas), profundidades e infierno (brasas). De derecha a izquierda.",
+     62, b_particulas)
+
+
 # ---------------------------------------------------------------- colocar
 def add_label(name, x, y, w, h, text, variation=None, align=0, header=False):
     carteles.append((name, x, y, w, h, text, variation, align, header))
@@ -1269,6 +1323,7 @@ ext = '''[ext_resource type="PackedScene" path="res://personajes/enemigos/rata.t
 [ext_resource type="PackedScene" path="res://objetos/entorno/espada_oxidada.tscn" id="33_espada_oxidada"]
 [ext_resource type="PackedScene" path="res://sistemas/entorno/clima_nieve.tscn" id="50_clima_nieve"]
 [ext_resource type="PackedScene" path="res://objetos/entorno/pared_agrietada_profundidades.tscn" id="51_pared_profundidades"]
+[ext_resource type="PackedScene" path="res://sistemas/entorno/particulas_ambiente.tscn" id="52_particulas"]
 ''' + "".join(
     f'[ext_resource type="PackedScene" path="res://mapas/tog/pruebas/{nombre}.tscn" id="{ext_id}"]\n'
     for _, nombre, _, ext_id, _, _, _ in MUESTRAS)

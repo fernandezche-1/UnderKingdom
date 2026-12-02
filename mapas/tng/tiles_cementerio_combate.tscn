@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://objetos/recogibles/mejora_encontrada.tscn" id="19_mejora"]
 [ext_resource type="PackedScene" path="res://objetos/recogibles/fragmento_vida.tscn" id="20_fragmento"]
 [ext_resource type="Script" path="res://sistemas/entorno/map_ambience.gd" id="21_ambiente"]
+[ext_resource type="PackedScene" path="res://sistemas/entorno/particulas_ambiente.tscn" id="40_particulas"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_reja_tope"]
 atlas = ExtResource("6_tileset_castillo")
@@ -323,3 +324,33 @@ script = ExtResource("21_ambiente")
 ambient_color = Color(0.42, 0.46, 0.6, 1)
 player_light_color = Color(0.88, 0.92, 1, 1)
 vignette_strength = 0.55
+
+[node name="Clima" type="Node2D" parent="."]
+
+[node name="Niebla" parent="Clima" instance=ExtResource("40_particulas")]
+kind = 1
+amount = 12
+color = Color(0.72, 0.78, 0.92, 0.32)
+unshaded = true
+only_sky = true
+life_range = Vector2(10, 16)
+speed_range = Vector2(3, 6)
+
+[node name="Hojas" parent="Clima" instance=ExtResource("40_particulas")]
+kind = 2
+amount = 25
+color = Color(0.46, 0.3, 0.17, 1)
+color_alt = Color(0.5, 0.44, 0.22, 1)
+big_ratio = 0.4
+wind = Vector2(6, 0)
+unshaded = true
+only_sky = true
+life_range = Vector2(8, 12)
+speed_range = Vector2(10, 18)
+sway = 14.0
+
+[node name="PolvoCripta" parent="Clima" instance=ExtResource("40_particulas")]
+amount = 25
+color = Color(0.8, 0.78, 0.7, 0.6)
+color_alt = Color(0.95, 0.92, 0.85, 0.8)
+avoid_sky = true
