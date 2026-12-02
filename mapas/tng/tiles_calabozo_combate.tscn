@@ -47,6 +47,9 @@ size = Vector2(48, 32)
 
 [node name="TilesCalabozoCombate" instance=ExtResource("1_base")]
 
+[node name="Escalera2" parent="SistemasMapa/Escaleras" index="1"]
+ignore_normal_terrain_while_climbing = true
+
 [node name="Rejas" type="Node2D" parent="SistemasMapa"]
 
 [node name="RejaCelda" type="StaticBody2D" parent="SistemasMapa/Rejas"]

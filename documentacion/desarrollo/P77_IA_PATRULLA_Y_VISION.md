@@ -76,7 +76,7 @@ Revisión de lo que podía sentirse injusto (2026-12-01). Se aplican tres cambio
 4. **Giro lento** (`turn_delay`, 0.25 s). Persiguiendo se giraban hacia el Player en cada fotograma, así que nunca se le podía coger la espalda. Ahora, si el Player pasa detrás (rodando o saltando por encima), el enemigo se queda quieto ese tiempo antes de darse la vuelta, sin atacar. Justo encima o debajo (menos de 4 px) no cambia de lado. Al empezar cada persecución el contador se reinicia.
 5. **Calabozo más suave.** Sus tres enemigos normales (rata, slime y murciélago grande, que solo salen allí) tenían armadura (`attack_ignores_hits`) y quitaban 0.75, un corazón entero sin espada, cuando el Player solo pega 0.25 y aún no puede rodar para cruzarlos.
    - Ahora quitan 0.5 y un golpe les corta el ataque. Mantienen `stun_immunity_time` (1 s) para que machacar no los deje sin atacar (P42).
-   - Cambian sus escenas y, línea a línea, sus 10 instancias en la base `tiles_calabozo.tscn`, que guarda una copia de sus propiedades. No se regeneró la base: se perdería el ajuste a mano de la Escalera2 (TASK.md). Si se regenera, el constructor copia los valores nuevos de las escenas.
+   - Cambian sus escenas y, línea a línea, sus 10 instancias en la base `tiles_calabozo.tscn`, que guarda una copia de sus propiedades. No se regeneró la base: se perdía el ajuste a mano de la Escalera2. Desde P80 (2026-12-02) ese ajuste vive en la `_combate`, así que la base ya se puede regenerar: el constructor copia los valores nuevos de las escenas.
 
 ## 5. Prueba
 

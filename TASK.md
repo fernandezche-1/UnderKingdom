@@ -109,7 +109,6 @@ Hechos en P80: fundido entre mapas, polvo bajo los pies, estela al rodar y en el
 
 ## Otros pendientes del proyecto
 
-- **Calabozo:** la Escalera2 lleva `ignore_normal_terrain_while_climbing = true`, puesto a mano en la base (`mapas/tng/tiles_calabozo.tscn`, v4-2). Se pierde al regenerar: antes hay que llevarlo al constructor o a la `_combate`.
 - **Licencias:**
   - Pixel Fantasy Caves: el ZIP no trae licencia; confirmar de dónde se bajó (`graficos/terceros/pixelfantasy_cavernas/ORIGEN.txt`);
   - `Final.zip` (Anokolisa): su nota pide no dar crédito si se cambia el arte; anotarlo en un `ORIGEN.txt` cuando se use.
