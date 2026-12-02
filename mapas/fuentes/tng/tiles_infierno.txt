@@ -48,7 +48,8 @@
 ; VESTIDO (P73): tileset infierno (Living Tissue de la Legacy), bloques
 ; carne, pared carne en toda la zona y ladrillo (el rojo de las profundidades)
 ; en el coliseo (x 44-100, filas 40-60) y el salón (x 2-32, filas 108-116).
-; Sin parallax: el de lava ya sale en las profundidades. Decorados nuevos
+; Sin el parallax de lava, que ya sale en las profundidades: desde P80 lleva
+; el de la tierra baldía (cabecera). Decorados nuevos
 ; (abajo a la izquierda): colmillos y (3x3, cuelgan: la letra, tres piezas
 ; bajo el techo) en el techo del trono, la sima y la caverna; ojos r (2x2,
 ; luz verde) en la sima, la caverna y el trono; pústulas n (2x2) en el suelo
@@ -190,6 +191,17 @@ bloques: carne
 fondo: carne
 fondo_sala: ladrillo 44 40 100 60
 fondo_sala: ladrillo 2 108 32 116
+; Parallax (P80, sección 9): la calavera de la tierra baldía, en rojo, se ve
+; en la sima, la caverna del vuelo y el trono (detrás de Cthulhu). Quedan con
+; carne el pie de la escalera 22 y el pozo de la escalera 4. Los ojos r de
+; esas salas flotan en el vacío: con un trozo de carne alrededor se veían
+; como un cuadrado en el cielo.
+fondo_sala: ninguno 1 4 33 60
+fondo_sala: ninguno 2 77 45 106
+fondo_sala: ninguno 45 96 102 116
+fondo_sala: carne 21 77 23 81
+fondo_sala: carne 3 104 5 106
+parallax: graficos/terceros/gothicvania/tierra_baldia/cielo.png 0.02; graficos/terceros/gothicvania/tierra_baldia/picos.png 0.08; graficos/terceros/gothicvania/tierra_baldia/calavera.png 0.15
 ---
 ######################################################.H.######################################################
 ######################################################.H.######################################################

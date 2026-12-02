@@ -178,6 +178,12 @@ El estado de partida sale de la cabecera de cada ASCII (`mapas/fuentes/macro/zon
 - **Luz ambiente:** se queda la de la `_combate`, (0.44, 0.38, 0.56). Con la pared nueva, más clara que la del castillo, se lee bien en las capturas.
 - Arranca sin errores, `verificar_mundo.py` da 0 errores y el Atlas se publicó de nuevo (con los nombres de las letras del tileset `calabozo`). Jugada a mano y vestida el 2026-11-11.
 
+**Parallax (P80, 2026-12-02):**
+- Ficha aprobada con maquetas: la sala del castillo gótico de la Legacy (Gothic Castle, CC0), teñida al gris azulado de la pared y más oscura que ella. Se ve en la galería de los presos y en la sala larga, con pilares de pared donde cuelgan antorchas o rejas y en la escalera del conducto.
+- Descartado: ventanas con reja al cielo del castillo (`pueblo_noche`) en el piso de arriba. Contaban algo, pero el parallax apenas se notaba.
+- Lo arma `herramientas/constructor_mapas/fondos_parallax.py`. Detalle en P80, sección 9.
+- Se regeneró la base: las capas, salvo `Fondo`, son las mismas celda a celda. El ajuste de la Escalera2 pasó a la `_combate`.
+
 ### Castillo
 - Parte de: tileset `castillo` (muro de Raou), `bloques: castillo`, `fondo: castillo` (pared lisa de 1x3). Enemigos de P33, profundidad 0: 7 Guardias `G`, 5 Vanguardias `v` y 11 murciélagos `m`; el Rey Caído. Luz ambiente de la `_combate`: (0.5, 0.46, 0.6).
 - **Ficha aprobada el 2026-11-11.**
@@ -1507,3 +1513,10 @@ El estado de partida sale de la cabecera de cada ASCII (`mapas/fuentes/macro/zon
   - las pesadillas y las bestias de la última oleada del coliseo, juntas en el suelo;
   - los ogros y el lobo del pasillo del filo, de 4 de alto: se pasan rodando;
   - las rejas bajas, el fuego infernal y las rejas de las arenas siguen con su arte provisional (P52, P61).
+
+**Parallax (P80, 2026-12-02):**
+- Vuelve el parallax, con otro arte: la calavera con cuernos de la tierra baldía de la Legacy (Junk Wastelands, CC0), teñida a los rojos y granates de la carne, con los ojos y la boca en brasa. Ficha aprobada con maquetas, frente a la versión verde del pack.
+- Se ve en la sima, la caverna del vuelo y el trono de Cthulhu. El resto sigue con carne o ladrillo.
+- Los ojos `r` de esas salas flotan en el vacío: con un trozo de carne alrededor se veían como un cuadrado.
+- Lo arma `herramientas/constructor_mapas/fondos_parallax.py`. Detalle en P80, sección 9.
+- Se regeneró la base: las capas, salvo `Fondo`, son las mismas celda a celda.

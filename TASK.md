@@ -88,7 +88,7 @@ Hechos en P80: fundido entre mapas, polvo bajo los pies, estela al rodar y en el
 
 - [x] Fundido entre mapas, polvo, estela, vida con daño visible y título de zona (P80, secciones 1 a 5).
 - [x] 1. Partículas de ambiente por zona: polvo en el calabozo, niebla y hojas en el cementerio, gotas en las minas, brasas en profundidades e infierno (P80, sección 8). Falta jugarlas a mano.
-- [ ] 2. Fondos con parallax en el calabozo y el infierno (los únicos sin él). Pide elegir arte: ficha de P73 antes.
+- [x] 2. Fondos con parallax en el calabozo y el infierno: sala gótica en el calabozo y calavera roja en el infierno (P80, sección 9). Falta verlos en movimiento.
 - [ ] 3. Jefes: entrada con su nombre en grande al cerrarse la sala y muerte con cámara lenta, destello, explosiones escalonadas y un silencio antes del botín.
 - [ ] 4. Monedas que saltan y van al Player, y contador de monedas que sube número a número.
 - [ ] 5. Checkpoints que se encienden: luz, chispas y sonido.

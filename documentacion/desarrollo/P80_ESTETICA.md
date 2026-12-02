@@ -135,7 +135,7 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
    - brasas que suben en profundidades e infierno.
 
    Cabe en `map_ambience.gd` como un ajuste más, o como una pieza aparte del estilo de `clima_nieve.tscn`. Va con píxeles enteros, sin escalas.
-2. **Fondos con parallax en el calabozo y el infierno.** Son las dos zonas sin parallax; las otras seis lo tienen. Pide elegir arte (P73: ficha, galería, cabecera).
+2. **Hecho (sección 9).** **Fondos con parallax en el calabozo y el infierno.** Son las dos zonas sin parallax; las otras seis lo tienen. Pide elegir arte (P73: ficha, galería, cabecera).
 3. **Muerte de los jefes con ceremonia:**
    - cámara lenta;
    - destello blanco;
@@ -237,3 +237,55 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
   - si estorban en las peleas;
   - si el polvo se ve bien solo junto a las luces;
   - las gotas, que en las capturas apenas se ven.
+
+## 9. Parallax del calabozo y el infierno (punto 2 de la sección 7)
+
+- Las dos zonas tenían pared en todo el mapa. Arte elegido el 2026-12-02 con maquetas (la ficha va en P73, en cada zona):
+  - **calabozo:** la sala del castillo gótico de la Legacy (Gothic Castle, CC0), teñida al gris azulado de la pared;
+  - **infierno:** la calavera con cuernos de la tierra baldía de la Legacy (Junk Wastelands, CC0), teñida a los rojos de la carne. El de lava no se repite: ya sale en las profundidades.
+- Sin cambios en el constructor, en las colisiones ni en las `_combate`. Solo cambian la cabecera de cada `.txt` (`fondo_sala` y `parallax`) y la capa `Fondo` de las bases regeneradas.
+
+### Las imágenes (`herramientas/constructor_mapas/fondos_parallax.py`)
+
+- Arma las cuatro imágenes desde las piezas del pack, copiadas sin cambios. Da lo mismo cada vez que se corre. Origen, en `graficos/terceros/gothicvania/ORIGEN.txt`.
+- Todas miden 270 px de alto, lo de la pantalla: el constructor las deja quietas en vertical, así lo de dentro sale siempre a la misma altura de la pantalla, en cualquier sala.
+- Van a x1, sin escalas.
+- Solo cambian los colores, uno por uno: los dos packs tienen paletas cortas (9 y 8 colores), así que no queda ningún tono intermedio.
+
+| Imagen | Qué es | Velocidad |
+|---|---|---|
+| `castillo_gotico/fondo.png` (480x270) | escalera con araña, ventana, gárgola, ventana y muro con faroles en una tira que se repite cada pantalla. Más oscura que la pared; las luces de ventanas y faroles quedan cálidas, como las antorchas | 0.15 |
+| `tierra_baldia/cielo.png` (144x270) | el cielo con lunas, de granate arriba a un resplandor rojo abajo | 0.02 |
+| `tierra_baldia/picos.png` (336x270) | la banda de picos | 0.08 |
+| `tierra_baldia/calavera.png` (480x270) | la calavera en el centro y la mata de la derecha partida entre los dos bordes. Se repite cada 480 px, así que siempre hay una calavera en pantalla. Ojos y boca, en brasa | 0.15 |
+
+### Dónde se ve
+
+- **Calabozo:**
+  - en la galería de los presos (`ninguno 20 20 62 26`) y en la sala larga (`ninguno 25 36 60 45`);
+  - quedan pilares de pared (`fondo_sala: calabozo`) donde algo cuelga de ella: las antorchas, las dos rejas de celda de la galería y la escalera del conducto;
+  - la sala larga empieza en la columna 25, junto a la escalera de la bajada, para que el corte quede pegado a la pared y no en el aire.
+- **Infierno:**
+  - en la sima de las ánimas (`ninguno 1 4 33 60`), la caverna del vuelo (`ninguno 2 77 45 106`) y el trono de Cthulhu (`ninguno 45 96 102 116`), donde la calavera queda detrás del jefe;
+  - quedan con carne el pie de la escalera 22 y el pozo de la escalera 4;
+  - los ojos `r` flotan en el vacío. Se probó un trozo de carne alrededor de cada uno, pegado a su pared, pero en las capturas se veía como un cuadrado oscuro en el cielo;
+  - el corte en el aire queda solo en las bocas de los pasillos (el paso de las cadenas y la antesala, en la columna 34).
+- Las partículas no cambian: el polvo del calabozo y las brasas del infierno no usan `only_sky` ni `avoid_sky`.
+
+### La Escalera2 del calabozo
+
+- Regenerar la base del calabozo perdía el `ignore_normal_terrain_while_climbing` de la Escalera2, que se había puesto a mano en `v4-2`. Ahora está en `tiles_calabozo_combate.tscn`, como propiedad heredada.
+- Se comparó la base guardada con una regenerada desde el mismo `.txt`, nodo a nodo y celda a celda: la Escalera2 era lo único distinto.
+
+### Pruebas
+
+- Prueba sin ventana con 5359 comprobaciones bien:
+  - las capas de parallax de cada base: textura, velocidad, repetición y 270 de alto;
+  - la capa `Fondo`, vacía en cada celda de las salas abiertas y con pared en los pilares y fuera de ellas;
+  - la Escalera2 de la `_combate` con el valor a `true`.
+- Volcadas antes y después de regenerar, `Terreno`, `Plataformas`, `Liquidos` y `Decorado` son iguales celda a celda en las dos bases, igual que los demás nodos: solo cambian `Fondo` y los `Parallax`.
+- `verificar_mundo.py`, con 0 errores.
+- Capturas con una escena temporal en las dos salas del calabozo y en las tres del infierno.
+- Arrancan sin errores nuevos el juego, la zona de pruebas y las dos `_combate`.
+- La galería no lleva cuarto de parallax: un `Parallax2D` dentro de una muestra taparía la galería (P73, cementerio).
+- Falta verlo en movimiento: que los cortes no se noten al pasar y que la calavera no distraiga en las peleas del trono.

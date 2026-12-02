@@ -202,3 +202,18 @@ Infierno (P73, ficha del infierno, paso de las piezas, 2026-11-17):
   condenada (personajes/enemigos/alma_condenada.tscn): mira a la derecha; idle,
   move y attack son los 6 cuadros. No trae muerte: muere con el efecto
   "muerte".
+
+Parallax del calabozo y del infierno (P80, sección 9). Las piezas se copiaron
+sin cambios; herramientas/constructor_mapas/fondos_parallax.py arma con ellas
+las imágenes que usan los niveles, cambiando solo los colores (uno por uno, con
+su paleta) y sin escalar:
+- castillo_gotico/piezas.png  Environments/Gothic-Castle-Files/PNG/layers/
+  gothic-castle-background.png tal cual.
+  castillo_gotico/fondo.png (480x270): sus cuatro piezas de arriba en una
+  tira, teñidas al gris azulado del calabozo. Parallax del calabozo.
+- tierra_baldia/cielo_original.png, picos_original.png y calavera_original.png
+  Environments/Junk Wastelands Files/layers/back.png, middle.png y near.png
+  tal cual.
+  tierra_baldia/cielo.png, picos.png y calavera.png (270 de alto; la calavera,
+  480 de ancho y en el centro): teñidas de verde a los rojos de la carne, con
+  los ojos y la boca de la calavera en brasa. Parallax del infierno.

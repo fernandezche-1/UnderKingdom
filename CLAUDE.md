@@ -186,7 +186,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
 - El tajo que conecta echa al Player hacia atrás, como en Hollow Knight (`hit_recoil_distance`, P75).
 - Ráfaga (`combo_2`) acelera los dos tajos y Golpe final (`combo_3`) hace más fuerte el ascendente.
 - Al conectar un golpe, `UnderkingdomCombatFX.hit_stop` y `shake()` de la cámara (solo mueve el `offset`) le dan peso. Sus ajustes están en la categoría "Impacto" del Player (P36).
-- **Estética (P80):** fundido entre mapas (`screen_fade.gd`), polvo y estela del Player (`sistemas/efectos/player_motion_fx.gd`, que el Player crea solo; hojas de `herramientas/efectos/generar_polvo.py`), franja de daño, temblor y latido de la vida en el HUD y el nombre de la zona al entrar (`interfaces/hud/zone_title.gd`, zonas en `GameManager.ZONES`). Partículas de ambiente por zona en el nodo `Clima` de cada `_combate` (`sistemas/entorno/particulas_ambiente.tscn`, P80, sección 8). Las ideas que faltan están en P80, sección 7, y en `TASK.md`.
+- **Estética (P80):** fundido entre mapas (`screen_fade.gd`), polvo y estela del Player (`sistemas/efectos/player_motion_fx.gd`, que el Player crea solo; hojas de `herramientas/efectos/generar_polvo.py`), franja de daño, temblor y latido de la vida en el HUD y el nombre de la zona al entrar (`interfaces/hud/zone_title.gd`, zonas en `GameManager.ZONES`). Partículas de ambiente por zona en el nodo `Clima` de cada `_combate` (`sistemas/entorno/particulas_ambiente.tscn`, P80, sección 8). Las ocho zonas tienen parallax; los del calabozo y el infierno los arma `herramientas/constructor_mapas/fondos_parallax.py` (P80, sección 9). Las ideas que faltan están en P80, sección 7, y en `TASK.md`.
 
 ## Validar cambios
 
