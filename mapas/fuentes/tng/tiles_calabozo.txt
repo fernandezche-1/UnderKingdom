@@ -156,6 +156,11 @@
 ;   izquierda): celda cerrada (2, 6), celda de inicio (9, 5), depósito
 ;   (12, 22) y secreto (64, 22).
 ; Las celdas sólidas no cambian (comparadas antes y después de regenerar).
+; Parallax (P80, 2026-12-02): la sala del castillo gótico de la Legacy, teñida
+; al gris azulado de la pared (herramientas/constructor_mapas/fondos_parallax.py),
+; detrás de la galería de los presos y de la sala larga (cabecera). Se
+; regeneró la base con las mismas capas; el ajuste de la Escalera2 vive en la
+; _combate.
 ;
 ; Viven en tiles_calabozo_combate.tscn (se rehace al generar este mapa):
 ; - Rejas (locked_door): RejaCelda (columna 8) y RejaInterior (77), con
@@ -180,6 +185,20 @@ escena: res://mapas/tng/tiles_calabozo.tscn
 tileset: calabozo
 bloques: calabozo
 fondo: calabozo
+; Parallax (P80, sección 9): la sala gótica se ve por los muros caídos de la
+; galería de los presos y de la sala larga; quedan pilares de pared con las
+; antorchas, las rejas de celda y las escaleras.
+fondo_sala: ninguno 20 20 62 26
+fondo_sala: ninguno 25 36 60 45
+fondo_sala: calabozo 30 20 30 26
+fondo_sala: calabozo 34 20 37 26
+fondo_sala: calabozo 44 20 49 26
+fondo_sala: calabozo 55 20 59 26
+fondo_sala: calabozo 28 36 28 45
+fondo_sala: calabozo 35 36 35 45
+fondo_sala: calabozo 46 36 46 45
+fondo_sala: calabozo 57 36 57 45
+parallax: graficos/terceros/gothicvania/castillo_gotico/fondo.png 0.15
 ; Llega sin espada: el Player es el del prólogo (camina y da puñetazos).
 jugador: res://personajes/jugador/prisn.tscn
 siguiente: res://mapas/tng/tiles_castillo_combate.tscn#SpawnInicio
