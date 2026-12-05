@@ -25,7 +25,19 @@ const TILE := 16.0
 ## open_on_encounter, que tiene prioridad si también se rellena.
 @export var open_on_seal_group: String = ""
 
+@export_group("Temblor y polvo")
+## Al abrirse, las piezas tiemblan este tiempo antes de desvanecerse y sueltan
+## polvo (P80, sección 15). 0 = se desvanecen enseguida, sin temblor ni polvo.
+@export_range(0.0, 1.0, 0.05) var open_shake_time: float = 0.25
+## Al cerrarse, un golpe: tiemblan un momento y sale polvo de la base.
+@export var close_thud: bool = true
+
 @onready var collision: CollisionShape2D = $CollisionShape2D
+
+## Desplazamiento de las piezas al temblar, en píxeles, cada SHAKE_STEP s.
+const SHAKE_PATTERN: Array[int] = [1, -1, 1, 0, -1, 1, -1, 0]
+const SHAKE_STEP := 0.04
+const CLOSE_SHAKE_TIME := 0.12
 
 var closed: bool = false
 var _pieces: Node2D = null
@@ -58,7 +70,9 @@ func open() -> void:
 
 
 func set_closed(value: bool, animated: bool = true) -> void:
-    if closed != value and animated:
+    # Solo tiembla y suelta polvo si de verdad se abre o se cierra.
+    var changed := closed != value
+    if changed and animated:
         GameAudio.for_actor(&"puerta", self, 0.88 if value else 1.16, -15.0)
     closed = value
     # Diferido: se suele llamar desde la señal de un Area2D (consulta de física).
@@ -66,6 +80,8 @@ func set_closed(value: bool, animated: bool = true) -> void:
 
     if _tween != null:
         _tween.kill()
+    if _pieces != null:
+        _pieces.position = Vector2.ZERO
     var target_alpha := 1.0 if value else 0.0
     if not animated or fade_time <= 0.0:
         _pieces.modulate.a = target_alpha
@@ -74,9 +90,63 @@ func set_closed(value: bool, animated: bool = true) -> void:
 
     _pieces.visible = true
     _tween = create_tween()
+    var rumble := changed and _rumbles()
+    if not value and rumble and open_shake_time > 0.0:
+        # Tiembla entera y suelta polvo antes de desvanecerse.
+        _pieces.modulate.a = 1.0
+        _release_dust(false)
+        _tween.tween_method(_shake_pieces, 0.0, open_shake_time, open_shake_time)
+        _tween.tween_callback(_shake_pieces.bind(-1.0))
     _tween.tween_property(_pieces, "modulate:a", target_alpha, fade_time)
     if not value:
         _tween.tween_callback(_pieces.hide)
+    elif rumble and close_thud:
+        # Al cerrarse del todo, el golpe.
+        _tween.tween_callback(_release_dust.bind(true))
+        _tween.tween_method(_shake_pieces, 0.0, CLOSE_SHAKE_TIME, CLOSE_SHAKE_TIME)
+        _tween.tween_callback(_shake_pieces.bind(-1.0))
+
+
+## Si tiembla y suelta polvo al abrirse y cerrarse. Una puerta con otro efecto
+## (velas, hielo que se derrite) lo quita.
+func _rumbles() -> bool:
+    return true
+
+
+## Mueve las piezas de lado con SHAKE_PATTERN, en píxel entero. Con un tiempo
+## negativo, las devuelve a su sitio.
+func _shake_pieces(time: float) -> void:
+    if _pieces == null:
+        return
+    if time < 0.0:
+        _pieces.position = Vector2.ZERO
+        return
+    var step := int(time / SHAKE_STEP) % SHAKE_PATTERN.size()
+    var offset := float(SHAKE_PATTERN[step])
+    var rect := collision.shape as RectangleShape2D
+    if rect != null and rect.size.x > rect.size.y:
+        # Trampilla: tiembla de arriba abajo.
+        _pieces.position = Vector2(0.0, offset)
+    else:
+        _pieces.position = Vector2(offset, 0.0)
+
+
+## Polvo: granos que se sueltan de arriba y, en una puerta de pie, la nube de
+## aterrizaje en la base. thud, al cerrarse: menos granos.
+func _release_dust(thud: bool) -> void:
+    var rect := collision.shape as RectangleShape2D
+    if rect == null or not is_inside_tree():
+        return
+    var area := Rect2(collision.global_position - rect.size * 0.5, rect.size)
+    var vertical := rect.size.y >= rect.size.x
+    if vertical:
+        UnderkingdomCombatFX.play_dust(self, &"polvo_aterrizaje", Vector2(area.get_center().x, area.end.y))
+        var top := Rect2(area.position + Vector2(-2.0, 0.0), Vector2(area.size.x + 4.0, minf(area.size.y, TILE)))
+        UnderkingdomCombatFX.dust_fall(self, top, 3 if thud else 7)
+    else:
+        var below := Rect2(Vector2(area.position.x, area.end.y), Vector2(area.size.x, 2.0))
+        var count := maxi(int(area.size.x / 8.0), 3)
+        UnderkingdomCombatFX.dust_fall(self, below, int(ceilf(count * 0.5)) if thud else count)
 
 
 func _build_pieces() -> void:

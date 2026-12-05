@@ -37,6 +37,13 @@ const SPRITE_FX := {
     &"chispas_arriba_2": ["res://graficos/efectos/chispas_arriba_2.png", 52, 32, 20.0],
 }
 
+## Colores del polvo (los de generar_polvo.py: luz, medio y sombra).
+const DUST_COLORS: Array[Color] = [
+    Color8(232, 223, 206),
+    Color8(186, 174, 154),
+    Color8(128, 118, 104),
+]
+
 ## Píxel de cada hoja que se pone sobre el punto pedido: el hombro en el arco
 ## del tajo y el punto del golpe en las chispas (los de generar_tajo.py).
 const SLASH_ARC_PIVOT := Vector2i(2, 30)
@@ -147,6 +154,37 @@ static func play_dust(source: Node2D, fx_name: StringName, feet_pos: Vector2, fl
     # par: el centro cae en un píxel entero.
     var height := int(data[2])
     play_sprite(source, fx_name, feet_pos.round() - Vector2(0.0, float(height) * 0.5), flip_h, 5)
+
+
+## Granos de polvo que se sueltan de area (global) y caen, como de una
+## puerta que tiembla (P80, sección 15): cuadrados de 1 o 2 px con los colores
+## del polvo del Player, que caen acelerando y se apagan parpadeando.
+static func dust_fall(source: Node2D, area: Rect2, count: int, fall: Vector2 = Vector2(24.0, 48.0)) -> void:
+    if count <= 0 or not is_instance_valid(source) or not source.is_inside_tree():
+        return
+    var host := source.get_tree().current_scene
+    if host == null:
+        host = source.get_parent()
+    for index in count:
+        var speck := ColorRect.new()
+        var side := 2.0 if randf() < 0.4 else 1.0
+        speck.size = Vector2(side, side)
+        speck.color = DUST_COLORS[randi() % DUST_COLORS.size()]
+        speck.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        speck.z_index = 6
+        host.add_child(speck)
+        var start := Vector2(
+            randf_range(area.position.x, area.end.x - side),
+            randf_range(area.position.y, area.end.y)
+        ).round()
+        speck.global_position = start
+        var time := randf_range(0.45, 0.8)
+        var drop := (start + Vector2(float(randi_range(-2, 2)), randf_range(fall.x, fall.y))).round()
+        var tween := speck.create_tween()
+        tween.tween_interval(randf_range(0.0, 0.2))
+        tween.tween_property(speck, "global_position", drop, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+        tween.parallel().tween_callback(speck.hide).set_delay(time * 0.85)
+        tween.tween_callback(speck.queue_free)
 
 
 ## Arco del tajo (P80, sección 14): la media luna de "tajo" (o "tajo_largo")

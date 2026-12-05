@@ -223,6 +223,11 @@ func set_closed(value: bool, animated: bool = true) -> void:
             _play_melt()
 
 
+## Las velas y el hielo tienen su propio efecto: sin temblor ni polvo.
+func _rumbles() -> bool:
+    return open_effect == OpenEffect.FADE
+
+
 func _play_candles() -> void:
     # Las piezas se encienden (más claras y cálidas) antes de apagarse.
     _effect_tween = create_tween().set_parallel(true)

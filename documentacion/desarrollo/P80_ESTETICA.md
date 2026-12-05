@@ -574,8 +574,23 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
 - `breakable_object.gd`: `break_debris` (categoría "Al romperse"), cuántos trozos; 0 = ninguno. Lo llevan la pared agrietada (y la de las profundidades, que la hereda) y el rompible selectivo, con 10. Las cajas y estatuas de los mapas viejos siguen sin él.
 - Se ve en la galería, en el cuarto de la pared agrietada, y en el calabozo, las profundidades y el cementerio (la estatua de la Reina y la losa de la cripta, cuyos trozos caen por el hueco).
 
+### Puertas y rejas que tiemblan y sueltan polvo (`sistemas/entorno/arena_barrier.gd`)
+
+- Toda barrera (sala de jefe y de oleadas, atajos, puertas con llave, rejas de palanca y de sellos, la reja baja) tiembla y suelta polvo al abrirse, y da un golpe al cerrarse.
+- **Al abrirse:** las piezas tiemblan de lado 1 px (`SHAKE_PATTERN`, un paso cada 0.04 s) durante `open_shake_time` (0.25 s) sin desvanecerse, y luego se desvanecen como antes (`fade_time`). A la vez sale la nube de aterrizaje del Player (`polvo_aterrizaje`) en la base y siete granos que se sueltan de la pieza de arriba y caen.
+- **Al cerrarse:** aparecen como antes y, al acabar, el golpe: tiemblan 0.12 s, nube en la base y tres granos. `close_thud` lo quita.
+- Una trampilla (más ancha que alta) tiembla de arriba abajo y suelta los granos por debajo, sin nube.
+- La colisión cambia en el mismo momento que antes: el temblor es solo dibujo. Solo si de verdad cambia (cerrar lo ya cerrado no hace nada) y solo animado (al cargar el mapa, no).
+- Las puertas con otro efecto (`locked_door.gd`: velas e hielo que se derrite) no tiemblan ni sueltan polvo: tienen el suyo (`_rumbles`).
+- **Los granos** (`UnderkingdomCombatFX.dust_fall`): cuadrados de 1 o 2 px con los tres colores del polvo del Player (`DUST_COLORS`), que caen acelerando de 24 a 48 px y se apagan.
+- Exports, en el grupo "Temblor y polvo": `open_shake_time` (0 = sin temblor ni polvo) y `close_thud`.
+- Se ve en la galería, en el cuarto de la palanca y la barrera (y en el de los sellos), y en cada sala de jefe al entrar y al vencerlo.
+
 ### Pruebas
 
-- Prueba sin ventana con 97 comprobaciones bien: en el calabozo, las profundidades y el cementerio (estatua y losa), salen los 10 trozos dentro del dibujo, van hacia el lado contrario al Player, se posan todos en píxel entero con el borde de abajo justo en el suelo y se borran.
-- Capturas en el calabozo y las profundidades: los trozos salen tras la nube y quedan en el suelo.
-- Falta jugarlo a mano: si los trozos se ven en las zonas oscuras y si son pocos o muchos.
+- **Escombros:** prueba sin ventana con 97 comprobaciones bien: en el calabozo, las profundidades y el cementerio (estatua y losa), salen los 10 trozos dentro del dibujo, van hacia el lado contrario al Player, se posan todos en píxel entero con el borde de abajo justo en el suelo y se borran. Capturas en el calabozo y las profundidades: los trozos salen tras la nube y quedan en el suelo.
+- **Puertas:** prueba sin ventana con 21 comprobaciones bien: la reja de la palanca de la galería suelta la nube y siete granos al abrirse, tiembla de lado en píxel entero sin desvanecerse, vuelve a su sitio, se oculta y queda sin colisión; los granos se borran; al cerrarse, nada al empezar y el golpe al final (temblor, nube y tres granos); cerrar lo cerrado y abrir sin animar no sueltan polvo; la puerta de hielo de la ruina se derrite sin temblor ni polvo. Capturas de la reja de la galería al abrirse y al cerrarse.
+- Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
+- Falta jugarlo a mano:
+  - si los trozos se ven en las zonas oscuras y si son pocos o muchos;
+  - si el temblor de las puertas se nota y si el polvo de las salas de jefe distrae al empezar la pelea.
