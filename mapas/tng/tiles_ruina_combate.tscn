@@ -56,6 +56,9 @@ size = Vector2(48, 32)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_salida_suelo"]
 size = Vector2(48, 16)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_barrera_estanque"]
+size = Vector2(8, 48)
+
 [node name="TilesRuinaCombate" instance=ExtResource("1_base")]
 
 [node name="SalaGuardian" type="Node2D" parent="SistemasMapa"]
@@ -194,6 +197,14 @@ open_on_encounter = "ruina_atajo_e_abierto"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SistemasMapa/TrampillaE"]
 shape = SubResource("RectangleShape2D_trampilla")
+
+[node name="BarreraEstanque" type="StaticBody2D" parent="SistemasMapa"]
+position = Vector2(900, 360)
+collision_layer = 256
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SistemasMapa/BarreraEstanque"]
+shape = SubResource("RectangleShape2D_barrera_estanque")
 
 [node name="Transiciones" type="Node2D" parent="SistemasMapa"]
 
