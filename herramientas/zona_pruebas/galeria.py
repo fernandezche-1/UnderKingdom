@@ -19,7 +19,8 @@ debajo, al que se baja por la izquierda del E. Con la ruina solo quedan 36
 columnas libres en el F: las profundidades abren el piso G, debajo, al que se
 baja por la derecha del F. El infierno ocupa lo que quedaba del G (48 columnas).
 Las partículas de ambiente (P80) abren el piso H, debajo, al que se baja por la
-derecha del G (los cuartos del G llegan hasta la columna 2).
+derecha del G (los cuartos del G llegan hasta la columna 2). La casa segura del
+cementerio (P81) va en el H, a la izquierda de las partículas.
 
 Uso, desde la raíz del proyecto:
   python3 herramientas/zona_pruebas/galeria.py [cabecera.txt]
@@ -32,6 +33,7 @@ Uso, desde la raíz del proyecto:
   ~/.local/bin/godot --headless res://herramientas/constructor_mapas/construir_mapa.tscn -- mapas/fuentes/tog/pruebas/zona_pruebas_muestra_ruina.txt
   ~/.local/bin/godot --headless res://herramientas/constructor_mapas/construir_mapa.tscn -- mapas/fuentes/tog/pruebas/zona_pruebas_muestra_profundidades.txt
   ~/.local/bin/godot --headless res://herramientas/constructor_mapas/construir_mapa.tscn -- mapas/fuentes/tog/pruebas/zona_pruebas_muestra_infierno.txt
+  ~/.local/bin/godot --headless res://herramientas/constructor_mapas/construir_mapa.tscn -- mapas/fuentes/tog/pruebas/zona_pruebas_muestra_cementerio_casa.txt
   ~/.local/bin/godot --headless res://herramientas/constructor_mapas/construir_mapa.tscn -- mapas/fuentes/tog/pruebas/zona_pruebas.txt
 """
 import sys
@@ -1230,6 +1232,57 @@ room("H", "Estética", "PARTÍCULAS DE AMBIENTE",
      62, b_particulas)
 
 
+# Casa segura del cementerio (P81): la casa del sepulturero a escala real, con
+# los bloques "casa" (tejado de tablas y pilares), la pared de ladrillo dentro,
+# las dos puertas de madera (solo paran a los enemigos) y la zona segura. Fuera,
+# a la izquierda, un Vanguardia y un murciélago para ver que no entran.
+MUESTRA_CEMENTERIO_CASA = [
+    ".........................",
+    ".........................",
+    ".........................",
+    ".........#######.........",
+    ".....A.###########A......",
+    ".....###############.....",
+    ".....#.............#.....",
+    ".....#.............#.....",
+    ".......t.........t.......",
+    ".........................",
+    ".........................",
+    ".........................",
+    "#########################",
+]
+CABECERA_CEMENTERIO_CASA = (
+    "fondo_sala: ladrillo 6 6 18 11\n"
+    "bloques_sala: casa 5 3 19 7\n"
+)
+
+
+def b_casa_segura(c):
+    x0 = c.x0
+    info = muestra_tileset(c, "cementerio", MUESTRA_CEMENTERIO_CASA, "53_muestra_cementerio_casa", 20,
+                           sufijo="_casa", cabecera=CABECERA_CEMENTERIO_CASA, fondo="ninguno")
+    # Las puertas en las columnas 5 y 19 de la muestra, filas de la puerta
+    # (las 4 de encima del suelo); la zona segura de la 5 a la 19, filas 6-11.
+    for nombre, k, extra in (("PuertaCasaOeste", 5, ""), ("PuertaCasaEste", 19, "\nhinge_right = false")):
+        node(f'''
+[node name="{nombre}" parent="Objetos" instance=ExtResource("54_puerta_casa")]
+position = Vector2({(x0 + k) * T + 8}, {c.fy() - 32}){extra}''')
+    node(f'''
+[node name="ZonaSeguraCasa" parent="Objetos" instance=ExtResource("55_zona_segura")]
+position = Vector2({(x0 + 5) * T + 120}, {c.fy() - 48})
+area_size = Vector2(240, 96)''')
+    # Fuera, a la izquierda (columnas 1 y 2 de la muestra).
+    c.cell(c.W - 4 - 1, c.F - 1, "v")
+    c.cell(c.W - 4 - 2, c.F - 6, "m")
+    return info
+
+
+room("H", "Cementerio", "CASA SEGURA",
+     "CASA SEGURA (P81)\nVa en: cementerio, casa del sepulturero.\n"
+     "Las puertas se abren al acercarte y no dejan pasar enemigos. Dentro no te persiguen ni te hacen daño.",
+     28, b_casa_segura)
+
+
 # ---------------------------------------------------------------- colocar
 def add_label(name, x, y, w, h, text, variation=None, align=0, header=False):
     carteles.append((name, x, y, w, h, text, variation, align, header))
@@ -1326,6 +1379,8 @@ ext = '''[ext_resource type="PackedScene" path="res://personajes/enemigos/rata.t
 [ext_resource type="PackedScene" path="res://sistemas/entorno/clima_nieve.tscn" id="50_clima_nieve"]
 [ext_resource type="PackedScene" path="res://objetos/entorno/pared_agrietada_profundidades.tscn" id="51_pared_profundidades"]
 [ext_resource type="PackedScene" path="res://sistemas/entorno/particulas_ambiente.tscn" id="52_particulas"]
+[ext_resource type="PackedScene" path="res://objetos/entorno/puerta_casa.tscn" id="54_puerta_casa"]
+[ext_resource type="PackedScene" path="res://sistemas/entorno/zona_segura.tscn" id="55_zona_segura"]
 ''' + "".join(
     f'[ext_resource type="PackedScene" path="res://mapas/tog/pruebas/{nombre}.tscn" id="{ext_id}"]\n'
     for _, nombre, _, ext_id, _, _, _ in MUESTRAS)

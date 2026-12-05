@@ -41,6 +41,7 @@ LAYOUT = {
     "nicho": ((30, 20), (2, 4)),       # V
     "arbol": ((0, 24), (11, 8)),       # D
     "arbusto": ((11, 24), (5, 5)),     # O
+    "casa": ((16, 24), (4, 4)),        # juego de bloques de la casa del sepulturero (P81)
 }
 # Tierra con calaveras del pack, sin pasto (tileset.png, fila 5).
 EARTH = [(4, 5), (5, 5), (6, 5), (7, 5)]
@@ -52,6 +53,16 @@ EARTH_WALL_BRIGHTNESS = 0.35
 # Fachada con musgo de Gothic Horror: 7 x 3 piezas que se repiten sin costura
 # (de lado cada 7 columnas; en vertical, cada 16 px, la altura de dos hiladas).
 BRICK = (34, 8)
+# Casa de Gothic Horror (P81): una pieza del tejado de tablas (filas 0-8, la
+# moldura en 9-15; se repite cada 16 px de lado) y una del pilar de madera con
+# su contorno (x 528-543), en píxeles del tiles.png.
+ROOF = (520, 0)
+PILLAR = (528, 32)
+# Paleta de la madera de esa casa: luz, medio, rojizo y sombra.
+WOOD_LIGHT = (126, 94, 63, 255)
+WOOD = (102, 75, 51, 255)
+WOOD_RED = (82, 46, 50, 255)
+WOOD_DARK = (50, 32, 44, 255)
 
 
 def tile(img, tx, ty, w=1, h=1):
@@ -77,6 +88,55 @@ def fit(atlas, img, region, name, align):
     dx = (w * T - crop.width) // 2
     dy = {"arriba": 0, "abajo": h * T - crop.height, "centro": (h * T - crop.height) // 2}[align]
     place(atlas, crop, dest, dx, dy)
+
+
+def px(img, x, y, w=T, h=T):
+    return img.crop((x, y, x + w, y + h))
+
+
+def edged(piece, left=False, right=False):
+    """La pieza con el canto oscuro a la izquierda o a la derecha."""
+    out = piece.copy()
+    for y in range(T):
+        if left:
+            out.putpixel((0, y), WOOD_DARK)
+        if right:
+            out.putpixel((T - 1, y), WOOD_DARK)
+    return out
+
+
+def casa_set(atlas, horror):
+    """Juego de bloques "casa" (4x4, el orden del de "cementerio"): el tejado
+    de tablas en hiladas de una pieza, con el canto oscuro en los extremos, y
+    el pilar de madera en la columna de la derecha (las paredes de una pieza
+    de ancho sobre las puertas). Todas macizas, para que la colisión de las
+    celdas no cambie."""
+    roof = px(horror, *ROOF)
+    pillar = px(horror, *PILLAR)
+    hx, hy = LAYOUT["casa"][0]
+    for row in range(4):
+        place(atlas, edged(roof, left=True), (hx, hy + row))
+        place(atlas, roof, (hx + 1, hy + row))
+        place(atlas, edged(roof, right=True), (hx + 2, hy + row))
+    # Columna: arriba con un remate, en medio el pilar y abajo el dintel
+    # sobre la puerta; la pieza suelta, una tabla con los dos cantos.
+    top = pillar.copy()
+    for x in range(T):
+        top.putpixel((x, 0), WOOD_DARK)
+        top.putpixel((x, 1), WOOD_LIGHT)
+        top.putpixel((x, 2), WOOD)
+        top.putpixel((x, 3), WOOD_DARK)
+    bottom = pillar.copy()
+    for x in range(T):
+        bottom.putpixel((x, T - 5), WOOD_DARK)
+        bottom.putpixel((x, T - 4), WOOD_LIGHT)
+        bottom.putpixel((x, T - 3), WOOD)
+        bottom.putpixel((x, T - 2), WOOD_RED)
+        bottom.putpixel((x, T - 1), WOOD_DARK)
+    place(atlas, top, (hx + 3, hy))
+    place(atlas, pillar, (hx + 3, hy + 1))
+    place(atlas, bottom, (hx + 3, hy + 2))
+    place(atlas, edged(roof, left=True, right=True), (hx + 3, hy + 3))
 
 
 def main():
@@ -119,6 +179,8 @@ def main():
     # Pared "ladrillo": la fachada con musgo de Gothic Horror, oscurecida.
     dest, (w, h) = LAYOUT["ladrillo"]
     place(atlas, dark(tile(horror, *BRICK, w, h)), dest)
+
+    casa_set(atlas, horror)
 
     # Decorados, recortados por su borde, sin repintar.
     fit(atlas, Image.open(OBJ / "stone-2.png").convert("RGBA"), (0, 0, 27, 40), "cruz", "abajo")

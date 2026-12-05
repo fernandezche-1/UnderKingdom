@@ -219,6 +219,13 @@ var _audio_attack_window := -1
 var _audio_encounter_on: bool = false
 
 
+## Las puertas y barreras de las zonas seguras (P81) van en una capa que solo
+## chocan los enemigos: se añade aquí, antes de que nadie guarde la máscara
+## (encounter_visibility.gd la guarda en su _ready).
+func _enter_tree() -> void:
+    set_collision_mask_value(UnderkingdomSafeZone.ENEMY_BARRIER_LAYER, true)
+
+
 func _ready() -> void:
     _sprite_base_x = sprite.position.x
     damaged.connect(_on_audio_damaged)
@@ -475,6 +482,13 @@ func _update_aggro() -> void:
         _set_searching(false)
         return
 
+    # En una zona segura (P81) no se le persigue ni se le busca: vuelve a su
+    # patrulla.
+    if UnderkingdomSafeZone.shelters(_target):
+        _set_aggro(false)
+        _set_searching(false)
+        return
+
     var offset := _target.global_position - Vector2(_body_global_x(), global_position.y)
     var horizontal_distance := absf(offset.x)
     var vertical_distance := absf(offset.y)
@@ -659,7 +673,7 @@ func _search(delta: float) -> void:
 func _alert_from_hit(source_global_position: Vector2) -> void:
     if dead or not _uses_vision() or not is_instance_valid(_target):
         return
-    if _target_on_other_level:
+    if _target_on_other_level or UnderkingdomSafeZone.shelters(_target):
         return
     _last_seen_position = _target.global_position
     _sight_lost_time = 0.0
@@ -834,6 +848,9 @@ func _update_attack_damage_window() -> void:
             continue
         if not body.is_in_group(target_group):
             continue
+        # En una zona segura (P81) tampoco le alcanza un ataque ya empezado.
+        if UnderkingdomSafeZone.shelters(body):
+            continue
 
         var body_id := body.get_instance_id()
         if _attack_hit_targets.has(body_id):
@@ -933,6 +950,8 @@ func _update_contact_damage() -> void:
     if not is_instance_valid(_target) or not _target.has_method("take_contact_damage_from"):
         return
     if not _contact_area.overlaps_body(_target):
+        return
+    if UnderkingdomSafeZone.shelters(_target):
         return
 
     var accepted: Variant = _target.call(

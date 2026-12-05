@@ -8,7 +8,8 @@ extends RefCounted
 ## graficos/terceros/gothicvania_cementerio/ORIGEN.txt. Mismas letras que
 ## mazmorra; cambian los bloques "cementerio" y los decorados T (lápida), g
 ## (pasto), r (zarzas) y E (calaveras). Además: el estilo de bloques "cripta"
-## (sin pasto, con la repisa de piedra en "="), las paredes "tierra" y
+## (sin pasto, con la repisa de piedra en "="), el de la casa ("casa", P81),
+## las paredes "tierra" y
 ## "ladrillo", y los decorados K, Q, D, O, A, n, U y V, con las letras del
 ## castillo. Coordenadas en piezas, no en píxeles.
 
@@ -34,6 +35,10 @@ const DATA := {
         # verde y, como tercer elemento, sus plataformas: la repisa de piedra
         # de Gothic Horror (izquierda, medio, derecha), con colisión de una vía.
         "cripta": [Vector2i(0, 20), Vector2i(4, 2), Vector2i(4, 20)],
+        # Casa del sepulturero (P81): el tejado de tablas de la casa de Gothic
+        # Horror en hiladas y su pilar de madera en las columnas (las paredes
+        # sobre las puertas). Todas macizas. Rampas de verde.
+        "casa": [Vector2i(16, 24), Vector2i(4, 2)],
     },
     "bloques_por_defecto": "cementerio",
 

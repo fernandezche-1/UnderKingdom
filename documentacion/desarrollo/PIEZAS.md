@@ -8,6 +8,7 @@ Los jefes están en la tabla de `CLAUDE.md`. El sonido está en `SISTEMA_AUDIO.m
 - `sistemas/combate/wave_arena.gd`: arena con oleadas (`Oleadas/<n>/*`); al vencer la última marca `encounter_id`, y al morir el jugador se reinicia (P67).
 - `sistemas/entorno/arena_barrier.gd`: puertas, rejas y trampillas, que se abren con `open_on_encounter` (P49) o con `open_on_seal_group` (P55).
 - `sistemas/entorno/roll_gate.gd`: reja baja que solo se pasa rodando, con su dibujo de rastrillo (`graficos/objetos/reja_baja.png`) y un aviso al chocar (P52, sección 6).
+- `objetos/entorno/puerta_casa.tscn` (`house_door.gd`): puerta de madera que se abre sola al acercarse el Player y no deja pasar a ningún enemigo (capa 9). Con `sistemas/entorno/zona_segura.tscn` (`safe_zone.gd`): dentro los enemigos no persiguen, no buscan ni hacen daño. Una barrera solo para enemigos es un StaticBody2D en la capa 9 (`collision_layer = 256`) (P81).
 - `sistemas/entorno/locked_door.gd`: puerta con llave; con `require_interact`, `open_effect` (`CANDLES`, `MELT`) y `piece_tint` sirve de velas o de hielo (P57).
 - `sistemas/entorno/encounter_visibility.gd`: muestra u oculta su nodo padre según un encuentro (P53).
 - `sistemas/entorno/collapse_sequence.gd`: suelo que se hunde y huida con escombros, para `[!5]` (P64).

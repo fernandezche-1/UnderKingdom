@@ -37,6 +37,10 @@ Solo se copió lo que usa el juego, sin cambiar el arte:
                   calaveras en la pared y nicho con llama. Las piezas de
                   Gothic Horror salen de
                   graficos/terceros/gothicvania/gothic_horror/tiles.png.
+                  P81: en (16,24), el juego de bloques "casa" de la casa del
+                  sepulturero, con el tejado de tablas y el pilar de madera
+                  de la casa de Gothic Horror, con un canto oscuro en los
+                  extremos y un remate y un dintel en el pilar.
 - tileset_original.png
                   Assets/Environment/tileset.png tal cual: de su fila 5 salen
                   la tierra con calaveras sin pasto del estilo "cripta" y de

@@ -164,7 +164,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
 - `rd/` (con `.gdignore`): la reserva, lo que nada referencia (antes `archivo/sin_uso/`).
 - `archivo/`: el soporte de los mapas históricos e `INVENTARIO_P72.tsv` (`archivo/README.md`).
 - `documentacion/`:
-  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P81. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P82. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
   - `historial/`: las etapas de sistemas reemplazados (como P76, el sonido para ElevenLabs), los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)
@@ -178,6 +178,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
   - No cuenta si el enemigo ataca o está aturdido.
   - Tampoco si el Player se cubre, rueda o ataca.
 - Los enemigos van en la capa de colisión 3 (valor 4, `collision_layer = 5`): la AttackHitbox del Player solo detecta esa capa.
+- La capa 9 (valor 256) es la de las barreras que solo paran a los enemigos: `enemy_base.gd` la pone en su máscara y el Player no la tiene. La usan las puertas de la casa del sepulturero, que es zona segura: dentro los enemigos no persiguen ni hacen daño (P81, `puerta_casa.tscn` y `zona_segura.tscn`).
 - Las habilidades del Player se desbloquean con `GameManager.unlock_ability` y se consultan con `has_ability` (P35). Son rodar, las etapas del combo, el ataque aéreo, el parry, la Ultimate, el robo de vida, la adrenalina y el dash en el aire.
   - Solo bloquean en una partida empezada con "Nueva partida"; al abrir un mapa directo, el Player las tiene todas.
   - Una habilidad nueva se añade a `ABILITY_DEFINITIONS`.

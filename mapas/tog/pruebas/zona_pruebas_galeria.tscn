@@ -33,6 +33,8 @@
 [ext_resource type="PackedScene" path="res://sistemas/entorno/clima_nieve.tscn" id="50_clima_nieve"]
 [ext_resource type="PackedScene" path="res://objetos/entorno/pared_agrietada_profundidades.tscn" id="51_pared_profundidades"]
 [ext_resource type="PackedScene" path="res://sistemas/entorno/particulas_ambiente.tscn" id="52_particulas"]
+[ext_resource type="PackedScene" path="res://objetos/entorno/puerta_casa.tscn" id="54_puerta_casa"]
+[ext_resource type="PackedScene" path="res://sistemas/entorno/zona_segura.tscn" id="55_zona_segura"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_calabozo.tscn" id="34_muestra_calabozo"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_castillo.tscn" id="35_muestra_castillo"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_castillo_salas.tscn" id="36_muestra_castillo_salas"]
@@ -42,6 +44,7 @@
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_ruina.tscn" id="40_muestra_ruina"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_profundidades.tscn" id="41_muestra_profundidades"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_infierno.tscn" id="42_muestra_infierno"]
+[ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_cementerio_casa.tscn" id="53_muestra_cementerio_casa"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_losa_medio"]
 atlas = ExtResource("8_tileset")
@@ -556,6 +559,20 @@ additive = true
 life_range = Vector2(2, 4)
 speed_range = Vector2(15, 30)
 sway = 8.0
+
+[node name="MuestraCementerioCasa" parent="Objetos" instance=ExtResource("53_muestra_cementerio_casa")]
+position = Vector2(704, 2608)
+
+[node name="PuertaCasaOeste" parent="Objetos" instance=ExtResource("54_puerta_casa")]
+position = Vector2(792, 2768)
+
+[node name="PuertaCasaEste" parent="Objetos" instance=ExtResource("54_puerta_casa")]
+position = Vector2(1016, 2768)
+hinge_right = false
+
+[node name="ZonaSeguraCasa" parent="Objetos" instance=ExtResource("55_zona_segura")]
+position = Vector2(904, 2752)
+area_size = Vector2(240, 96)
 
 [node name="Carteles" type="Node2D" parent="."]
 
@@ -1614,6 +1631,38 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 text = "PARTÍCULAS DE AMBIENTE (P80)
 Van en: calabozo (polvo), cementerio (niebla, hojas y polvo en la cripta), minas (gotas), profundidades e infierno (brasas). De derecha a izquierda."
+autowrap_mode = 3
+
+[node name="Zona40" type="Label" parent="Carteles"]
+offset_left = 706.0
+offset_top = 2513.0
+offset_right = 1154.0
+offset_bottom = 2537.0
+theme_type_variation = &"Encabezado"
+text = "Cementerio"
+
+[node name="Nombre40" type="Label" parent="Carteles"]
+offset_left = 706.0
+offset_top = 2542.0
+offset_right = 1150.0
+offset_bottom = 2562.0
+theme_type_variation = &"TextoAcento"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+text = "CASA SEGURA"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Texto40" type="Label" parent="Carteles"]
+offset_left = 1028.0
+offset_top = 2610.0
+offset_right = 1148.0
+offset_bottom = 2686.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+text = "CASA SEGURA (P81)
+Va en: cementerio, casa del sepulturero.
+Las puertas se abren al acercarte y no dejan pasar enemigos. Dentro no te persiguen ni te hacen daño."
 autowrap_mode = 3
 
 [node name="Inicio" type="Label" parent="Carteles"]

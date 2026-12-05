@@ -42,6 +42,10 @@
 ;   de 4 de alto a los dos lados (filas 23-26). Tienda o NPC en (61, 26).
 ;   Checkpoint antes de la cripta en (53, 26). Escalera a la antecripta en la
 ;   columna 57 (filas 27-50), por el hueco de x 56-58 del suelo de la casa.
+;   Zona segura (P81): tejado y paredes con los bloques "casa" (bloques_sala),
+;   puertas de madera en las columnas 50 y 64 (filas 23-26) que solo paran a
+;   los enemigos, una barrera igual sobre el hueco de la escalera y la zona
+;   segura de x 50-64, filas 21-26: todo en la _combate.
 ; - Mausoleo: x 68-74, filas 22-26, con escalón en x 67 (filas 25-26). Las
 ;   columnas 65-66 quedan libres: el Player (20 px) no cabe en una sola pieza
 ;   entre el dintel de la casa y el escalón.
@@ -209,6 +213,7 @@ bloques_sala: cementerio 86 28 104 30
 bloques_sala: cripta 0 23 9 27
 bloques_sala: cripta 112 10 119 18
 bloques_sala: cripta 51 27 63 27
+bloques_sala: casa 50 18 64 22
 fondo: tierra
 fondo_sala: ninguno 0 0 119 26
 fondo_sala: ninguno 87 27 103 29
