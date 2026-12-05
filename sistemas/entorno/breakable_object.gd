@@ -129,9 +129,15 @@ func _set_frame(frame_index: int) -> void:
 
 
 func _spawn_configured_drops() -> void:
-    for index in range(coin_drop_count):
-        var offset := _drop_offset(coin_drop_offsets, index, coin_drop_count, Vector2(0, -10))
-        _spawn_drop(COIN_SCENE, offset)
+    # Las monedas saltan del centro y van solas al Player (P80, sección 11).
+    # Con coin_drop_offsets, salen quietas donde digan, como antes.
+    if coin_drop_offsets.is_empty():
+        var origin := collision_shape.global_position if collision_shape != null else global_position
+        UnderkingdomCollectiblePickup.spawn_coin_burst(get_parent(), origin, coin_drop_count)
+    else:
+        for index in range(coin_drop_count):
+            var offset := _drop_offset(coin_drop_offsets, index, coin_drop_count, Vector2(0, -10))
+            _spawn_drop(COIN_SCENE, offset)
 
     for index in range(potion_drop_count):
         var offset := _drop_offset(potion_drop_offsets, index, potion_drop_count, Vector2(0, -18))

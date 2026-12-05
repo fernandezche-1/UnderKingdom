@@ -143,7 +143,7 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
    - un silencio antes del botín.
 
    Y una entrada con el nombre del jefe en grande al cerrarse la sala. `boss_arena.gd` ya espera `boss_intro_delay` (1.2 s) antes de soltar al jefe y el título de zona sirve de modelo.
-4. **Monedas que saltan y van al Player** al morir un enemigo o romper algo, con un contador de monedas que sube número a número en el HUD.
+4. **Hecho (sección 11).** **Monedas que saltan y van al Player** al morir un enemigo o romper algo, con un contador de monedas que sube número a número en el HUD.
 5. **Checkpoints que se encienden:** una luz que crece, chispas (`sparkle_burst`) y quizá un sonido de la lista de P78. Hoy solo flota el texto "PUNTO DE CONTROL".
 6. **Lava y agua animadas con un shader:** ondas en la superficie, un brillo que late y reflejos sencillos en el agua.
 7. **Arco del tajo:** si la tira de ataque no lo trae dibujado, una media luna de 2 o 3 cuadros y chispas en la dirección del golpe cuando conecta.
@@ -373,3 +373,54 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - si la espera hasta el botín se hace larga;
   - el volumen de las explosiones;
   - los epítetos.
+
+## 11. Monedas que saltan y van al Player (punto 4 de la sección 7)
+
+- Al morir un enemigo o romperse un rompible, sus monedas saltan de su cuerpo, rebotan en el suelo y van solas al Player cuando está cerca. Las de un cofre salen como antes y también van a él.
+- Las monedas colocadas en el mapa (`$` del constructor) se quedan quietas: algunas son un reto (las dos sobre el foso de pinchos de cada secreto del dash).
+- Sin guardado nuevo y sin tocar colisiones, bases generadas, cámara ni el código del Player.
+
+### La moneda (`objetos/recogibles/collectible_pickup.gd`)
+
+- `UnderkingdomCollectiblePickup.spawn_coin_burst(padre, origen, cantidad)` crea las monedas en el centro de quien las suelta y les da su salto (`configure_burst`). Con varias, las reparte a los dos lados.
+- **Salto** (grupo "Salto (P80)"): sale a 120-175 px/s hacia arriba y hasta 70 px/s de lado, con gravedad de 560 px/s². Rebota en el suelo conservando el 40 % y se posa por debajo de 45 px/s.
+  - No usa física de Godot: cada paso lanza rayos desde el centro de la moneda contra la capa 1 (lo macizo) y, al caer, desde su borde de abajo contra la capa 2 (las plataformas de una vía), que solo la paran desde arriba.
+  - Los rayos se saltan los `CharacterBody2D`: enemigos y Player también están en la capa 1, y una moneda se quedaba en la cabeza del enemigo que moría y flotaba al borrarse este.
+  - La posición se redondea a píxeles enteros.
+  - Puede caer por una cornisa o a un pozo, como el resto del botín. Si sigue en el aire a los 4 s (un foso sin fondo), se borra.
+- **Imán** (grupo "Imán (P80)", `magnet`): a los 0.5 s de aparecer, si el Player está a 112 px o menos y la moneda ve su centro o su cabeza sin roca en medio, va hacia él acelerando (1100 px/s², hasta 300 px/s) y se recoge al llegar. No atraviesa paredes: una moneda caída al otro lado de un muro espera a que el Player se acerque.
+- **Sonido:** cada moneda recogida en menos de 0.6 s tras la anterior suena un 4 % más aguda, hasta ocho seguidas.
+
+### Quién las suelta
+
+| Quién | Cuántas | Dónde se cambia |
+|---|---|---|
+| Enemigo (`enemy_base.gd`) | 1 | `coin_drop_count`, categoría "Botín" del enemigo. Salen al emitir `died`, diferidas (puede morir desde la señal de un área) |
+| Jefe (grupo `boss`) | ninguna | tienen su botín (llave, reliquia) y la ceremonia de la sección 10 |
+| Rompible (`breakable_object.gd`) | `coin_drop_count`, como antes | con `coin_drop_offsets` salen quietas donde digan, como antes |
+| Cofre (`chest_interactable.gd`) | `coin_count`, como antes | mismo salto que antes; al posarse, imán |
+
+- **Economía (propuesta):** en la ruta hay unos 190 enemigos, así que una vuelta entera da unas 190 monedas más, además de las de cofres y suelo. La tienda cuesta 103 en total (vida máxima 10; robo de vida 8, 16 y 24; Ultimate 10, 15 y 20) y nada de ella hace falta para avanzar (P35). Los enemigos reaparecen al volver al mapa, así que se pueden juntar monedas. Si sobran, se baja `coin_drop_count` a 0 en los enemigos débiles o se suben los precios.
+
+### El contador (`interfaces/hud/player_hud.gd`)
+
+- Al ganar monedas, el número sube de una en una: una cada 0.06 s, o más deprisa si son muchas, para no tardar más de 0.8 s (los 100 del Modo dev suben en 0.8 s). Cada número nuevo destella en amarillo y el icono salta un píxel.
+- Al cargar la partida y al gastar en la tienda, cambia de golpe.
+- Va con el tiempo real: la cámara lenta de los jefes no lo frena.
+- Ajustes en el grupo "Monedas (P80)" del HUD.
+
+### Pruebas
+
+- Prueba sin ventana con una escena temporal que mata enemigos de suelo con 3 monedas cada uno (6 por mapa) en el cementerio, las minas, la mazmorra, el infierno y la zona de pruebas, con el Player lejos y luego encima:
+  - salen 3 monedas por enemigo, se posan apoyadas en el suelo (a 5 px de su centro) y en píxel entero;
+  - con el Player cerca van a él y se recogen, y el contador pasa por cada número;
+  - una moneda colocada en el mapa no se mueve con el Player a 40 px;
+  - gastar baja el número de golpe y 40 monedas suben en menos de 1 s.
+  - Las que no se recogieron habían caído por una cornisa o a un pozo (en las minas, el pozo de 3 piezas junto al Kolbo8) o quedaban tras una pared: lo esperado.
+- Rompible y cofre de la zona de pruebas, 10 comprobaciones bien: la `LosaGolpeFinal` de la galería suelta sus 2 monedas con salto y van al Player; las del cofre caen donde antes, esperan sin el Player cerca y van a él cuando se acerca.
+- Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
+- Falta jugarlo a mano:
+  - si el salto y el rebote se ven bien y si las monedas se pierden mucho por cornisas;
+  - si el imán (112 px) atrae de demasiado lejos o de demasiado cerca;
+  - el tono que sube al recoger seguidas;
+  - si sobran monedas con una por enemigo (ver "Economía").

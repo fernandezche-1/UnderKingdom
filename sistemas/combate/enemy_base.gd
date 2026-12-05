@@ -166,6 +166,11 @@ const SIGHT_BLOCK_MASK: int = 1
 ## Ajuste fino de la altura de la barra (negativo = más arriba).
 @export var health_bar_offset_y: float = 0.0
 
+@export_category("Botín")
+## Monedas que suelta al morir: saltan de su cuerpo y van solas al Player
+## (P80, sección 11). Los jefes (grupo "boss") no sueltan: tienen su botín.
+@export_range(0, 20, 1) var coin_drop_count: int = 1
+
 @export_category("Prueba")
 @export var remove_on_death: bool = true
 
@@ -1361,6 +1366,9 @@ func die() -> void:
     if is_in_group("sword_recovery_target"):
         print("[SWORD_DROP] signal_emitted=died enemy=%s source_scene=%s map=%s health=%.2f death_animation_available=%s" % [get_path(), scene_file_path, get_tree().current_scene.scene_file_path, current_health, sprite.sprite_frames.has_animation(&"death")])
     died.emit()
+    # Diferido: die() puede llegar desde la señal de un área, y ahí no se
+    # pueden crear cuerpos.
+    call_deferred("_drop_coins")
 
     if sprite.sprite_frames.has_animation(&"death"):
         sprite.play(&"death")
@@ -1390,6 +1398,16 @@ func die() -> void:
 
 func _on_enemy_death_finished() -> void:
     pass
+
+
+func _drop_coins() -> void:
+    if coin_drop_count <= 0 or is_in_group("boss") or not is_inside_tree():
+        return
+    var parent := get_parent()
+    if parent == null:
+        return
+    var origin := body_collision.global_position if body_collision != null else global_position
+    UnderkingdomCollectiblePickup.spawn_coin_burst(parent, origin, coin_drop_count)
 
 
 func _hurt_animation_name() -> StringName:

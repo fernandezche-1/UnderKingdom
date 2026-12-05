@@ -20,11 +20,20 @@ class_name UnderkingdomPlayerHUD
 @export var low_health_color: Color = Color(1.0, 0.45, 0.45)
 @export var heal_flash_color: Color = Color(0.55, 1.0, 0.6)
 
+@export_group("Monedas (P80)")
+## Al ganar monedas, el contador sube de una en una: una cada tanto...
+@export_range(0.01, 0.3, 0.01) var coin_tick_time: float = 0.06
+## ...pero sin tardar más que esto en llegar, aunque sean muchas.
+@export_range(0.1, 3.0, 0.05) var coin_count_max_time: float = 0.8
+## Cada número nuevo destella en este color y el icono salta un píxel.
+@export var coin_tick_color: Color = Color(1.0, 0.92, 0.45)
+
 @onready var health_bar: TextureProgressBar = $Raiz/BarraVida
 @onready var ultimate_bar: TextureProgressBar = $Raiz/BarraUltimate
 @onready var key_icon: TextureRect = $Raiz/IconoLlave
 @onready var coins_label: Label = $Inventario/MonedasTexto
 @onready var potions_label: Label = $Inventario/PocionesTexto
+@onready var coins_icon: TextureRect = $Inventario/MonedasIcono
 
 var _player: Node = null
 var _ability_notice: Label = null
@@ -40,6 +49,13 @@ var _low_health_tween: Tween = null
 var _health_known: bool = false
 var _last_health: float = 0.0
 var _raiz_base_position: Vector2 = Vector2.ZERO
+## Lo que enseña el contador de monedas mientras sube hacia GameManager.coins.
+var _shown_coins: int = -1
+var _target_coins: int = 0
+var _coin_tick_left: float = 0.0
+var _coin_tick_interval: float = 0.06
+var _coin_icon_base_y: float = 0.0
+var _coin_tick_tween: Tween = null
 
 
 func _ready() -> void:
@@ -65,7 +81,8 @@ func _ready() -> void:
     _on_sword_mission_changed(GameManager.sword_mission_started, GameManager.sword_mission_completed)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+    _update_coin_counter(delta)
     if not is_instance_valid(_player) or not _player.has_method("get_ultimate_ready_ratio"):
         return
 
@@ -214,7 +231,51 @@ func _on_named_key_changed(_key_id: String, _has_key: bool) -> void:
 
 
 func _on_coins_changed(value: int) -> void:
+    _target_coins = value
+    # Al cargar, y al gastar en la tienda, el número cambia de golpe.
+    if _shown_coins < 0:
+        _coin_icon_base_y = coins_icon.position.y
+    if _shown_coins < 0 or value < _shown_coins:
+        _set_shown_coins(value)
+        return
+    # Reparte la subida: una moneda cada coin_tick_time, o más deprisa si son
+    # muchas, para no pasar de coin_count_max_time.
+    var gap := value - _shown_coins
+    if gap > 0:
+        _coin_tick_interval = minf(coin_tick_time, coin_count_max_time / float(gap))
+        if _coin_tick_left <= 0.0:
+            _coin_tick_left = minf(_coin_tick_interval, 0.03)
+
+
+## Avanza el contador con el tiempo real: la cámara lenta de los jefes no lo
+## frena.
+func _update_coin_counter(delta: float) -> void:
+    if _shown_coins < 0 or _shown_coins >= _target_coins:
+        return
+    var real_delta := delta / maxf(Engine.time_scale, 0.01)
+    _coin_tick_left -= real_delta
+    var ticks := 0
+    while _coin_tick_left <= 0.0 and _shown_coins + ticks < _target_coins:
+        ticks += 1
+        _coin_tick_left += _coin_tick_interval
+    if ticks > 0:
+        _set_shown_coins(_shown_coins + ticks)
+        _pop_coin_counter()
+
+
+func _set_shown_coins(value: int) -> void:
+    _shown_coins = value
     coins_label.text = str(value)
+
+
+func _pop_coin_counter() -> void:
+    if _coin_tick_tween != null:
+        _coin_tick_tween.kill()
+    coins_icon.position.y = _coin_icon_base_y - 1.0
+    coins_label.modulate = coin_tick_color
+    _coin_tick_tween = create_tween().set_ignore_time_scale(true).set_parallel(true)
+    _coin_tick_tween.tween_property(coins_icon, "position:y", _coin_icon_base_y, 0.08).set_delay(0.05)
+    _coin_tick_tween.tween_property(coins_label, "modulate", Color.WHITE, 0.18)
 
 
 func _on_potions_changed(value: int) -> void:
