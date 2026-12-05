@@ -193,8 +193,21 @@ const ABILITY_DEFINITIONS := {
 ## empieza con él y todavía no tiene dónde conseguirse.
 const STARTING_ABILITIES: Array[String] = ["air_attack", "parry"]
 
-## Solo una partida empezada desde "Nueva partida" exige desbloquear. Al abrir
-## un mapa directo desde el editor (o el Mundo 1 viejo) el Player tiene todo.
+## Habilidades que da cada zona en el camino obligatorio (P46, sección 10,
+## "Desbloqueos por zona"), en el orden de ZONES. Las opcionales no cuentan: la
+## Agilidad (atuendo E3) ni la Adrenalina (Crystal Mauler). Con ellas se arma lo
+## que trae el Player al abrir una zona directo (P82).
+const ZONE_REQUIRED_ABILITIES := {
+	"castillo": ["roll"],
+	"cementerio": ["combo_2"],
+	"minas": ["combo_3"],
+	"mazmorra": ["ultimate"],
+	"ruina": ["air_dash"],
+}
+
+## Solo exigen desbloquear una partida empezada desde "Nueva partida" y una zona
+## de la ruta abierta directo (P82). La zona de pruebas, la prisión y los mapas
+## viejos, abiertos directo, tienen todo.
 var abilities_locked: bool = false
 var unlocked_abilities: Dictionary = {}
 
@@ -223,6 +236,44 @@ var _autosave_pending: bool = false
 var _autosave_location: Dictionary = {}
 var _autosave_elapsed: float = 0.0
 var _backup_serial: int = 0
+
+
+func _ready() -> void:
+	# Antes de que se cargue la escena: el Player y el HUD ya leen has_ability.
+	lock_abilities_for_direct_zone(_direct_scene_from_cmdline())
+
+
+## La escena con la que se lanzó el juego (F6 en el editor, o su ruta en la
+## línea de órdenes); "" si arranca por el menú principal.
+func _direct_scene_from_cmdline() -> String:
+	for arg: String in OS.get_cmdline_args():
+		if arg.ends_with(".tscn") or arg.ends_with(".scn"):
+			return arg if arg.begins_with("res://") else "res://" + arg.trim_prefix("./")
+	return ""
+
+
+## Una zona de la ruta abierta directo se juega como al llegar a ella (P82): las
+## habilidades de inicio y las que dan las zonas de arriba; las de la propia zona
+## se consiguen jugándola. Modo dev, "Desbloquear habilidades", las da todas.
+func lock_abilities_for_direct_zone(scene_path: String) -> void:
+	var zone_id := zone_id_for_scene(scene_path)
+	if zone_id.is_empty():
+		return
+	abilities_locked = true
+	unlocked_abilities.clear()
+	for ability_id: String in get_zone_arrival_abilities(zone_id):
+		unlocked_abilities[ability_id] = true
+
+
+## Las habilidades con las que se llega a una zona por el camino obligatorio.
+func get_zone_arrival_abilities(zone_id: String) -> Array[String]:
+	var result: Array[String] = STARTING_ABILITIES.duplicate()
+	for earlier_zone_id: String in ZONES:
+		if earlier_zone_id == zone_id:
+			break
+		for ability_id: String in ZONE_REQUIRED_ABILITIES.get(earlier_zone_id, []):
+			result.append(ability_id)
+	return result
 
 
 func _process(delta: float) -> void:

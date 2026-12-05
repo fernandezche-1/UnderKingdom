@@ -23,6 +23,8 @@ Las reglas del mundo siguen en `documentacion/desarrollo/P46_MACRO_MAPA.md`: con
 
 Cada zona se marca al jugarla a mano entera. Los cambios salen de las notas de prueba: tecla N jugando, y después "aplica las notas de prueba".
 
+Al abrirla con F6, el Player llega con las habilidades del camino obligatorio, sin robo de vida (P82); para tenerlas todas, Modo dev, "Desbloquear habilidades".
+
 - [ ] **Cementerio:** ver la fosa agrandada y sus oleadas, y la casa del sepulturero (P81): que las puertas se abren a tiempo corriendo y rodando, y que se entiende que dentro no hay peligro.
 - [ ] **Minas:** sin nada que decidir.
 - [ ] **Mazmorra:** decidir la pieza del suelo que se hunde, que sigue morada.

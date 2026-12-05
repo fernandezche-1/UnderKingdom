@@ -33,7 +33,7 @@ Se simularon los saltos sobre los PNG con la física del Player. La simulación 
 ## 3. Pendiente
 
 - **Dónde se consigue.** Todavía no tiene fuente. En una "Nueva partida" no se tiene, así que en las minas, la ruina y `tiles_jefe` los objetos de arriba no se alcanzan. Debería darse antes de las minas: una reliquia o el `ability_reward` de un jefe.
-- **Probar con F6:** al abrir un mapa directo el Player tiene todas las habilidades, también la Agilidad, y se mueve como antes. Para notar el cambio hay que entrar desde "Nueva partida".
+- **Probar con F6:** al abrir un mapa directo el Player tiene todas las habilidades, también la Agilidad, y se mueve como antes (desde P82, solo en la zona de pruebas: en las ocho zonas llega sin la Agilidad). Para notar el cambio hay que entrar desde "Nueva partida".
 
 ## 4. Segundo ajuste (2026-11-10): el salto al mínimo que permiten los ASCII
 

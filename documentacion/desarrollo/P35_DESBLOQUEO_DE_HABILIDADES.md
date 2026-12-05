@@ -5,7 +5,7 @@
   - **jefes y minijefes**, que sueltan una reliquia al caer;
   - **la tienda del Barquero** (pendiente, ver abajo).
 - **Regla de reparto:** nada que haga falta para avanzar se compra. Las monedas solo salen de cofres y rompibles, y una habilidad necesaria en la tienda podría dejar al jugador atascado. Por eso la tienda queda para refinamientos y pasivas.
-- **Solo bloquea en una partida.** El bloqueo se activa con "Nueva partida" (`GameManager.reset_for_new_game`). Si un mapa se abre directo desde el editor (F6), o se juega el Mundo 1 viejo, el Player tiene todo, como antes.
+- **Solo bloquea en una partida.** El bloqueo se activa con "Nueva partida" (`GameManager.reset_for_new_game`). Si un mapa se abre directo desde el editor (F6), o se juega el Mundo 1 viejo, el Player tiene todo, como antes. Desde P82, una de las ocho zonas de la ruta abierta directo también bloquea: el Player llega con lo del camino obligatorio.
 
 ## 1. Datos en `GameManager`
 
