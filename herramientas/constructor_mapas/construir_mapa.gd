@@ -98,6 +98,8 @@ const FIRE_TRAP_SCENE := "res://sistemas/entorno/trampa_fuego.tscn"
 const TRANSITION_SCENE := "res://sistemas/transiciones/map_transition.tscn"
 const SPAWN_SCENE := "res://sistemas/transiciones/spawn_point.tscn"
 const CHEST_SCENE := "res://objetos/entorno/cofre.tscn"
+## Lava y agua animadas con un shader (P80, sección 13).
+const LIQUIDS_MATERIAL := "res://sistemas/entorno/liquidos.tres"
 const SPIKES_TEXTURE := "res://graficos/trampas/pinchos.png"
 const PICKUPS := {
     "$": "res://objetos/entorno/coin_pickup.tscn",
@@ -665,6 +667,7 @@ func _build(text_path: String) -> String:
 
     var fondo := _layer(root, "Fondo", _tileset(tex, img, "decorado"), -10)
     var liquidos := _layer(root, "Liquidos", _tileset(tex, img, "decorado"), 2)
+    liquidos.material = load(LIQUIDS_MATERIAL)
     var terreno := _layer(root, "Terreno", _tileset(tex, img, "solido"), 0)
     var plataformas := _layer(root, "Plataformas", _tileset(tex, img, "plataforma"), 0)
     # Decorados, escaleras y checkpoints, detrás del Player, los enemigos y los

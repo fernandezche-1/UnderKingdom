@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sistemas/entorno/liquidos.gdshader" id="1_liq"]
+
+[resource]
+shader = ExtResource("1_liq")

@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://objetos/entorno/potion_pickup.tscn" id="25_tqspg"]
 [ext_resource type="PackedScene" path="res://personajes/jugador/player.tscn" id="26_1fjn1"]
 [ext_resource type="Script" path="res://personajes/jugador/player.gd" id="27_fmsb3"]
+[ext_resource type="Material" path="res://sistemas/entorno/liquidos.tres" id="liquidos_p80"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hf2op"]
 texture = ExtResource("3_5rghk")
@@ -3934,6 +3935,7 @@ tile_set = SubResource("TileSet_l2ai8")
 
 [node name="Liquidos" type="TileMapLayer" parent="." unique_id=1173161049]
 z_index = 2
+material = ExtResource("liquidos_p80")
 tile_map_data = PackedByteArray("AAAzABgAAAAAAAwAAAAzABcAAAAAAAsAAAA0ABgAAAAAAAwAAAA0ABcAAAAAAAsAAAA1ABgAAAAAAAwAAAA1ABcAAAAAAAsAAAA2ABgAAAAAAAwAAAA2ABcAAAAAAAsAAAA3ABgAAAAAAAwAAAA3ABcAAAAAAAsAAAA=")
 tile_set = SubResource("TileSet_61l1q")
 

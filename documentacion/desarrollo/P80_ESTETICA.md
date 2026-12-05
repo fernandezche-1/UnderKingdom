@@ -145,7 +145,7 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
    Y una entrada con el nombre del jefe en grande al cerrarse la sala. `boss_arena.gd` ya espera `boss_intro_delay` (1.2 s) antes de soltar al jefe y el título de zona sirve de modelo.
 4. **Hecho (sección 11).** **Monedas que saltan y van al Player** al morir un enemigo o romper algo, con un contador de monedas que sube número a número en el HUD.
 5. **Hecho (sección 12).** **Checkpoints que se encienden:** una luz que crece, chispas (`sparkle_burst`) y quizá un sonido de la lista de P78. Hoy solo flota el texto "PUNTO DE CONTROL".
-6. **Lava y agua animadas con un shader:** ondas en la superficie, un brillo que late y reflejos sencillos en el agua.
+6. **Hecho (sección 13).** **Lava y agua animadas con un shader:** ondas en la superficie, un brillo que late y reflejos sencillos en el agua.
 7. **Arco del tajo:** si la tira de ataque no lo trae dibujado, una media luna de 2 o 3 cuadros y chispas en la dirección del golpe cuando conecta.
 8. **Detalles finales:**
    - escombros que caen y rebotan al romper paredes agrietadas y rompibles;
@@ -472,3 +472,41 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - si el pico de luz es mucho o poco;
   - el avivón al volver a una ya encendida.
 - Se ve en la zona de pruebas: la primera fogata está a 48 px del spawn.
+
+## 13. Lava y agua animadas (punto 6 de la sección 7)
+
+- La lava y el agua ya tenían sus piezas animadas (4 cuadros: el chapoteo o las llamas de la superficie y el cuerpo). Ahora, además, la superficie hace ondas, la lava late y el agua refleja lo que tiene encima.
+- Sin tocar colisiones, kill zones, cámara ni el código del Player. Las celdas de la capa `Liquidos` no cambian.
+
+### El shader (`sistemas/entorno/liquidos.gdshader`)
+
+- Va en la capa `Liquidos` de cada mapa con el material `sistemas/entorno/liquidos.tres`. Reconoce cada pieza por su sitio en el atlas (lava en 12,8 y 12,9; agua en 0,11 y 0,12, con sus 4 cuadros a la derecha), que es el mismo en todos los tilesets (filas 0-15 de mazmorra). Otra pieza en la capa se dibuja tal cual.
+  - Godot dibuja las piezas desde un atlas propio con un borde de 1 px alrededor de cada una (`use_texture_padding`): el shader cuenta 18 px por pieza (`tile_padding`).
+- Todo se calcula por píxel del juego y se mueve a píxeles enteros, también con la ventana escalada (`canvas_items`, escala entera).
+- **Ondas:** crestas de 1 y 2 px que recorren la superficie (dos senos sumados, 40 px entre crestas). Lo que sube por debajo de la pieza de superficie se pinta del color del borde (naranja claro en la lava, verde azulado en el agua), así que la línea del líquido sube y baja aunque el chapoteo esté en su cuadro casi vacío. En la lava van a 0.45 de la velocidad: es espesa.
+- **Lava, el brillo que late:** un pulso que recorre el lago (96 px de largo) más uno lento que respira. En tres escalones: el color de la pieza, uno más caliente y el más claro (amarillo pálido en lo claro, naranja en lo oscuro). Las llamas de la superficie laten con él.
+- **Agua:**
+  - el cuerpo ondula de lado un píxel, por franjas de unas filas (la lava no, para que no se vea rayada);
+  - destellos: rayas de 3 px en las filas 1 y 4 que se deslizan despacio y se encienden a ratos (`glint_amount`, 0.12);
+  - el reflejo: en las 9 filas de arriba del cuerpo, el píxel del mundo a la misma distancia por encima de la línea del agua, con la misma ondulación, en pocos colores y en tres escalones que se apagan con la hondura (`reflection_strength`, 0.45). Solo aclara: una pared oscura no cambia el agua, y el Player, una antorcha o un enemigo sí se ven. Lee la pantalla (`hint_screen_texture`), así que se ve lo que se dibujó antes que la capa (z menor que 2).
+  - El cuerpo del agua tiene una pieza de hondo en todos los mapas (mazmorra, ruina y zona de pruebas). En una más honda el reflejo se repetiría en cada fila de piezas.
+- Los ajustes son `uniform` del shader, agrupados ("Ondas", "Lava", "Agua"); se cambian en el material.
+
+### Dónde va
+
+- El constructor pone el material en la capa `Liquidos` (`LIQUIDS_MATERIAL` en `construir_mapa.gd`).
+- Las bases ya generadas (las ocho zonas y `zona_pruebas.tscn`) no se regeneraron: traerían ids nuevos y cambios del constructor ajenos a esto. Se les añadieron a mano las dos líneas que escribe el constructor (el `ext_resource` del material y `material =` en `Liquidos`); en la zona de pruebas se comprobó regenerándola que escribe lo mismo.
+- Hay lava en minas, profundidades, infierno y la zona de pruebas, y agua en la mazmorra, la ruina y la zona de pruebas. Las demás zonas llevan el material con la capa vacía.
+
+### Pruebas
+
+- Capturas con el Movie Maker:
+  - zona de pruebas (sin oscuridad): las crestas, el pulso de la lava y los destellos y la ondulación del agua;
+  - mazmorra, con el Player sobre el estanque de las filas 56-57: su reflejo sale al derecho, ondulando y sin pasarse de fuerte;
+  - infierno, el lago de tres piezas de hondo de las filas 61-63: el pulso se ve en todo el lago. Que las filas de abajo se vean lavadas ya pasaba sin el shader.
+- Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
+- Falta jugarlo a mano:
+  - si las crestas y el pulso de la lava distraen o se quedan cortos;
+  - el reflejo con el Player y los enemigos junto al agua de la mazmorra y la ruina;
+  - si sobran destellos en el agua.
+- Se ve en la zona de pruebas: la lava y el agua del fondo, junto a la sala de las partículas de ambiente.

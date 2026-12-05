@@ -162,6 +162,8 @@ El mapa original no se toca. El PNG es un punto de partida: faltan las salidas, 
 | `y` | #ffe060 | 255, 224, 96 | lámpara colgante (`castillo`, 1x1; cuelga: su letra va justo debajo del techo); estalactita (`minas`, 3x4; cuelga: su letra va cuatro piezas debajo del techo); colmillos (`infierno`, 3x3; cuelgan: su letra va tres piezas debajo del techo) |
 | `V` | #60a0a0 | 96, 160, 160 | mostrador con frascos (`castillo`, 2x2 piezas); nicho con llama (`cementerio`, 2x4, da luz); hornacina con llama rosa (`ruina`, 2x2, da luz); horno con chimenea (`profundidades`, 2x6, da luz) |
 
+La lava (`~`) y el agua (`%`) van en la capa `Liquidos`, con el shader `sistemas/entorno/liquidos.gdshader` (ondas, brillo de la lava, reflejo del agua; P80, sección 13), que el constructor le pone solo. El cuerpo del agua tiene una pieza de hondo: en una más honda el reflejo se repetiría en cada fila.
+
 ## 6. Si me pasan un boceto en vez del PNG
 Una foto de papel cuadriculado o una captura de un juego de referencia también sirve. Conviene que traiga:
 - **Tamaño y piezas:** el tamaño aproximado en pantallas y qué es cada cosa (suelo, plataformas, pozos, escaleras).

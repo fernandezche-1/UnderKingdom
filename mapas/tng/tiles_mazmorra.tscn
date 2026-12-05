@@ -31,6 +31,7 @@
 [ext_resource type="Texture2D" path="res://graficos/terceros/criaturas_2/mimico/idle_open.png" id="27_a2ikm"]
 [ext_resource type="PackedScene" path="res://personajes/jugador/player.tscn" id="28_atuau"]
 [ext_resource type="Script" path="res://personajes/jugador/player.gd" id="29_hftjp"]
+[ext_resource type="Material" path="res://sistemas/entorno/liquidos.tres" id="liquidos_p80"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wsiys"]
 texture = ExtResource("2_e4ihr")
@@ -4164,6 +4165,7 @@ tile_set = SubResource("TileSet_lmlit")
 
 [node name="Liquidos" type="TileMapLayer" parent="." unique_id=53521100]
 z_index = 2
+material = ExtResource("liquidos_p80")
 tile_map_data = PackedByteArray("AAAnADkAAAAAAAwAAAAnADgAAAAAAAsAAAAoADkAAAAAAAwAAAAoADgAAAAAAAsAAAApADkAAAAAAAwAAAApADgAAAAAAAsAAAAqADkAAAAAAAwAAAAqADgAAAAAAAsAAAArADkAAAAAAAwAAAArADgAAAAAAAsAAAAsADkAAAAAAAwAAAAsADgAAAAAAAsAAAA3AD8AAAAAAAwAAAA3AD4AAAAAAAsAAAA4AD8AAAAAAAwAAAA4AD4AAAAAAAsAAAA5AD8AAAAAAAwAAAA5AD4AAAAAAAsAAAA6AD8AAAAAAAwAAAA6AD4AAAAAAAsAAABEAEIAAAAAAAwAAABEAEEAAAAAAAsAAABFAEIAAAAAAAwAAABFAEEAAAAAAAsAAABGAEIAAAAAAAwAAABGAEEAAAAAAAsAAAA=")
 tile_set = SubResource("TileSet_30b48")
 

@@ -48,6 +48,7 @@
 [ext_resource type="PackedScene" path="res://personajes/enemigos/murcielago.tscn" id="37_ku13c"]
 [ext_resource type="PackedScene" path="res://personajes/enemigos/vanguardia.tscn" id="38_t8dxf"]
 [ext_resource type="Texture2D" path="res://graficos/terceros/criaturas_2/mimico/mimic.png" id="41_6oyvd"]
+[ext_resource type="Material" path="res://sistemas/entorno/liquidos.tres" id="liquidos_p80"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rijcp"]
 texture = ExtResource("1_5t1jk")
@@ -5505,6 +5506,7 @@ tile_set = SubResource("TileSet_cybyt")
 
 [node name="Liquidos" type="TileMapLayer" parent="." unique_id=68249042]
 z_index = 2
+material = ExtResource("liquidos_p80")
 tile_map_data = PackedByteArray("AABOAK4AAAAMAAkAAABOAK0AAAAMAAgAAABPAK4AAAAMAAkAAABPAK0AAAAMAAgAAABQAK4AAAAMAAkAAABQAK0AAAAMAAgAAABRAK4AAAAMAAkAAABRAK0AAAAMAAgAAABSAK4AAAAMAAkAAABSAK0AAAAMAAgAAABTAK4AAAAMAAkAAABTAK0AAAAMAAgAAABUAK4AAAAMAAkAAABUAK0AAAAMAAgAAABVAK4AAAAMAAkAAABVAK0AAAAMAAgAAABdAK4AAAAAAAwAAABdAK0AAAAAAAsAAABeAK4AAAAAAAwAAABeAK0AAAAAAAsAAABfAK4AAAAAAAwAAABfAK0AAAAAAAsAAABgAK4AAAAAAAwAAABgAK0AAAAAAAsAAAA=")
 tile_set = SubResource("TileSet_1rgln")
 

@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://personajes/jugador/player.tscn" id="30_gy73f"]
 [ext_resource type="Texture2D" path="res://graficos/terceros/criaturas_2/mimico/mimic.png" id="30_tgkyu"]
 [ext_resource type="Script" path="res://personajes/jugador/player.gd" id="31_m3d6u"]
+[ext_resource type="Material" path="res://sistemas/entorno/liquidos.tres" id="liquidos_p80"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tgkyu"]
 texture = ExtResource("4_jtrlv")
@@ -4934,6 +4935,7 @@ tile_set = SubResource("TileSet_f0a3m")
 
 [node name="Liquidos" type="TileMapLayer" parent="." unique_id=1881343697]
 z_index = 2
+material = ExtResource("liquidos_p80")
 tile_set = SubResource("TileSet_7plj2")
 
 [node name="Terreno" type="TileMapLayer" parent="." unique_id=1554339886]
