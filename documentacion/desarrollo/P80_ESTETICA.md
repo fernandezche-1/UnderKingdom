@@ -147,7 +147,7 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
 5. **Hecho (sección 12).** **Checkpoints que se encienden:** una luz que crece, chispas (`sparkle_burst`) y quizá un sonido de la lista de P78. Hoy solo flota el texto "PUNTO DE CONTROL".
 6. **Hecho (sección 13).** **Lava y agua animadas con un shader:** ondas en la superficie, un brillo que late y reflejos sencillos en el agua.
 7. **Hecho (sección 14).** **Arco del tajo:** si la tira de ataque no lo trae dibujado, una media luna de 2 o 3 cuadros y chispas en la dirección del golpe cuando conecta.
-8. **En curso (sección 15).** **Detalles finales:**
+8. **Hecho (sección 15).** **Detalles finales:**
    - escombros que caen y rebotan al romper paredes agrietadas y rompibles;
    - puertas y rejas que tiemblan y sueltan polvo al abrirse (se puede usar `polvo_aterrizaje`);
    - un tinte por zona, frío arriba y cálido y rojizo al llegar al infierno: el `ambient_color` de cada `_combate`;
@@ -419,6 +419,7 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - Las que no se recogieron habían caído por una cornisa o a un pozo (en las minas, el pozo de 3 piezas junto al Kolbo8) o quedaban tras una pared: lo esperado.
 - Rompible y cofre de la zona de pruebas, 10 comprobaciones bien: la `LosaGolpeFinal` de la galería suelta sus 2 monedas con salto y van al Player; las del cofre caen donde antes, esperan sin el Player cerca y van a él cuando se acerca.
 - **Tinte:** capturas de las ocho zonas en su entrada, antes y después.
+- **Menús:** prueba sin ventana con 23 comprobaciones bien: la flecha empieza junto a "Nueva partida", se desliza hasta "Opciones" pasando por posiciones intermedias en píxel entero y da el toque al pulsar; Opciones y la vuelta al menú entran transparentes y desde la izquierda y acaban opacas en su sitio, en píxel entero; en el calabozo, la pausa se abre con fundido y acaba opaca, la pestaña de llaves y las opciones de la pausa entran con fundido y la pausa se cierra en el acto. Capturas del menú principal: la flecha deslizándose y Opciones entrando.
 - Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
 - Falta jugarlo a mano:
   - si el salto y el rebote se ven bien y si las monedas se pierden mucho por cornisas;
@@ -506,6 +507,7 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - mazmorra, con el Player sobre el estanque de las filas 56-57: su reflejo sale al derecho, ondulando y sin pasarse de fuerte;
   - infierno, el lago de tres piezas de hondo de las filas 61-63: el pulso se ve en todo el lago. Que las filas de abajo se vean lavadas ya pasaba sin el shader.
 - **Tinte:** capturas de las ocho zonas en su entrada, antes y después.
+- **Menús:** prueba sin ventana con 23 comprobaciones bien: la flecha empieza junto a "Nueva partida", se desliza hasta "Opciones" pasando por posiciones intermedias en píxel entero y da el toque al pulsar; Opciones y la vuelta al menú entran transparentes y desde la izquierda y acaban opacas en su sitio, en píxel entero; en el calabozo, la pausa se abre con fundido y acaba opaca, la pestaña de llaves y las opciones de la pausa entran con fundido y la pausa se cierra en el acto. Capturas del menú principal: la flecha deslizándose y Opciones entrando.
 - Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
 - Falta jugarlo a mano:
   - si las crestas y el pulso de la lava distraen o se quedan cortos;
@@ -555,6 +557,7 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - Las chispas salen en cada golpe, hacia delante, en píxel entero, sobre el cuerpo del esqueleto y en su borde que mira al Player.
 - Capturas con el Movie Maker en la zona de pruebas: los dos tajos con los harapos y el soldado sobre el esqueleto. Las primeras chispas se perdían sobre el esqueleto blanco y el impacto azul: se hicieron más largas, más rápidas y amarillas más tiempo.
 - **Tinte:** capturas de las ocho zonas en su entrada, antes y después.
+- **Menús:** prueba sin ventana con 23 comprobaciones bien: la flecha empieza junto a "Nueva partida", se desliza hasta "Opciones" pasando por posiciones intermedias en píxel entero y da el toque al pulsar; Opciones y la vuelta al menú entran transparentes y desde la izquierda y acaban opacas en su sitio, en píxel entero; en el calabozo, la pausa se abre con fundido y acaba opaca, la pestaña de llaves y las opciones de la pausa entran con fundido y la pausa se cierra en el acto. Capturas del menú principal: la flecha deslizándose y Opciones entrando.
 - Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
 - Falta jugarlo a mano:
   - si el arco tapa demasiado al enemigo o se queda corto con el soldado;
@@ -608,13 +611,23 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
 - Solo cambian esas líneas de las `_combate`; las bases, las luces y el resto de la ambientación siguen igual.
 - Para ajustar una zona se cambia su `ambient_color` en el nodo `Ambientacion` de su `_combate`.
 
+### Menús: cursor que se desliza y pantallas que entran con un fundido
+
+- **El cursor** (`interfaces/menu/menu_selector.gd`), la flecha que ya se balanceaba 1 px: ahora se desliza de un botón a otro en unas 0.15 s (también al cambiar de pantalla, de un botón de la lista que se va al de la que entra) en vez de saltar, y al pulsar un botón da un toque de 3 px hacia él. Al aparecer (sin flecha antes) se pone directamente en su sitio. Siempre en píxel entero.
+- **Las pantallas** (`interfaces/menu/menu_transition.gd`, `UnderkingdomMenuTransition`): la que se muestra entra con un fundido de 0.14 s y, si no la coloca un contenedor, deslizándose 6 px desde la izquierda, en píxel entero. La que se va se quita en el acto, para que el menú responda enseguida. `on_show(control)` lo hace cada vez que el control se muestra; `reveal(control)`, una vez.
+  - Menú principal: el menú, Opciones, las ranuras y la confirmación (fundido y deslizamiento).
+  - Menú de pausa: se abre con un fundido de 0.12 s (también el oscurecido del fondo) y las pestañas y el cambio entre pausa y opciones entran con otro, sin deslizar (los coloca un contenedor). Se cierra en el acto.
+- Los tweens van ligados a cada control: en la pausa corren con el juego pausado.
+
 ### Pruebas
 
 - **Escombros:** prueba sin ventana con 97 comprobaciones bien: en el calabozo, las profundidades y el cementerio (estatua y losa), salen los 10 trozos dentro del dibujo, van hacia el lado contrario al Player, se posan todos en píxel entero con el borde de abajo justo en el suelo y se borran. Capturas en el calabozo y las profundidades: los trozos salen tras la nube y quedan en el suelo.
 - **Puertas:** prueba sin ventana con 21 comprobaciones bien: la reja de la palanca de la galería suelta la nube y siete granos al abrirse, tiembla de lado en píxel entero sin desvanecerse, vuelve a su sitio, se oculta y queda sin colisión; los granos se borran; al cerrarse, nada al empezar y el golpe al final (temblor, nube y tres granos); cerrar lo cerrado y abrir sin animar no sueltan polvo; la puerta de hielo de la ruina se derrite sin temblor ni polvo. Capturas de la reja de la galería al abrirse y al cerrarse.
 - **Tinte:** capturas de las ocho zonas en su entrada, antes y después.
+- **Menús:** prueba sin ventana con 23 comprobaciones bien: la flecha empieza junto a "Nueva partida", se desliza hasta "Opciones" pasando por posiciones intermedias en píxel entero y da el toque al pulsar; Opciones y la vuelta al menú entran transparentes y desde la izquierda y acaban opacas en su sitio, en píxel entero; en el calabozo, la pausa se abre con fundido y acaba opaca, la pestaña de llaves y las opciones de la pausa entran con fundido y la pausa se cierra en el acto. Capturas del menú principal: la flecha deslizándose y Opciones entrando.
 - Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
 - Falta jugarlo a mano:
   - si los trozos se ven en las zonas oscuras y si son pocos o muchos;
   - si el temblor de las puertas se nota y si el polvo de las salas de jefe distrae al empezar la pelea;
-  - el tinte al bajar de zona en zona, y si el rojo del infierno cansa o tapa a los enemigos rojos.
+  - el tinte al bajar de zona en zona, y si el rojo del infierno cansa o tapa a los enemigos rojos;
+  - los menús con teclado, mando y ratón: si la flecha va demasiado lenta al bajar deprisa por una lista y si los fundidos se notan lentos.

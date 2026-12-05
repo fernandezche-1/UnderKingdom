@@ -52,6 +52,10 @@ const UPGRADE_TEXTS := {
 @onready var save_button: Button = $Interfaz/PanelMenu/Margen/BotonesPausa/Guardar
 @onready var player_name_label: Label = $Interfaz/PanelJugador/Contenido/PaginaEstadisticas/Cabecera/Resumen/NombrePersonaje
 
+## Fundido al abrir la pausa y al cambiar de pestaña o de panel (P80, sección 15).
+const OPEN_FADE_TIME: float = 0.12
+const PAGE_FADE_TIME: float = 0.12
+
 var _player: UnderkingdomPlayer
 var _options_open: bool = false
 var _audio_options: UnderkingdomAudioControls
@@ -82,6 +86,10 @@ func _ready() -> void:
 	interface.add_child(selector)
 	selector.watch(pause_buttons)
 	selector.watch(options_controls)
+	# Las pestañas y el cambio entre pausa y opciones entran con un fundido
+	# (P80, sección 15). Sin deslizar: los coloca un contenedor.
+	for page: Control in [stats_page, keys_page, upgrades_page, equipment_page, pause_buttons, options_controls]:
+		UnderkingdomMenuTransition.on_show(page, PAGE_FADE_TIME, 0.0)
 	_refresh_options()
 	GameManager.coins_changed.connect(_on_coins_changed)
 	GameManager.upgrades_changed.connect(_refresh_upgrades)
@@ -123,6 +131,7 @@ func open_pause(player: UnderkingdomPlayer) -> void:
 	_show_tab("stats")
 	interface.visible = true
 	visible = true
+	UnderkingdomMenuTransition.reveal(interface, OPEN_FADE_TIME, 0.0)
 	focus_resume()
 
 

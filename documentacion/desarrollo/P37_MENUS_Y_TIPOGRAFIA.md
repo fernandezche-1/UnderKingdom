@@ -47,7 +47,7 @@
 - Cementerio de fondo, oscurecido por la izquierda y por abajo con degradados para que el texto se lea sin tapar la escena.
 - Ánimas: `CPUParticles2D` de 2 px, celestes, que suben despacio.
 - Título "Underkingdom" en Jacquard y un adorno debajo.
-- Lista de texto con `UnderkingdomMenuSelector` (`interfaces/menu/menu_selector.gd`): una flecha que se mueve con el foco y oscila 1 px. Pasar el ratón por un botón le da el foco, así teclado, mando y ratón marcan lo mismo.
+- Lista de texto con `UnderkingdomMenuSelector` (`interfaces/menu/menu_selector.gd`): una flecha que se mueve con el foco y oscila 1 px; desde P80 (sección 15) se desliza de un botón a otro y da un toque al pulsar, y cada pantalla entra con un fundido (`menu_transition.gd`). Pasar el ratón por un botón le da el foco, así teclado, mando y ratón marcan lo mismo.
 - Opciones en el mismo sitio que la lista: volumen con porcentaje, pantalla completa y Volver. Esc o B vuelven.
 - Fundido de entrada (0.6 s) y de salida antes de "Nueva partida" (0.35 s).
 - "Continuar" sigue apagado y sin foco hasta que haya guardado.

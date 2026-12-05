@@ -64,6 +64,9 @@ func _ready() -> void:
 	_selector.watch(_main_buttons)
 	_selector.watch(_options_panel)
 	_selector.watch(_confirm_buttons)
+	# Cada pantalla entra con un fundido y deslizándose (P80, sección 15).
+	for panel: Control in [_main_buttons, _options_panel, _profile_panel, _confirm_panel]:
+		UnderkingdomMenuTransition.on_show(panel)
 	_build_fade()
 	_show_main_menu()
 
