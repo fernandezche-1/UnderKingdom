@@ -4,7 +4,7 @@
 
 1. **Jugar las zonas vestidas:** seis zonas están vestidas y comprobadas sin ventana, pero falta jugarlas a mano. Lista "Por jugar", abajo.
 2. **Sonido:** poner sonido con ElevenLabs a los eventos que no tienen (P78, tres lotes) y escuchar el `GameAudio` de Francisco jugando. Sección "Sonido", abajo.
-3. **Arte de los atuendos:** E2 (soldado), E3 (caballero de la cripta) y E4 (abrigo), con IA y la receta de P46, sección 10, y las tiras que faltan de E1.
+3. **Arte de los atuendos:** E3 (caballero de la cripta) y E4 (abrigo), con IA y la receta de P46, sección 10, y las tiras que faltan de E1. E2 (soldado) está hecho (P86); le faltan el ataque aéreo y los prompts.
 
 ## Hecho
 
@@ -34,6 +34,7 @@ Al abrirla con F6, el Player llega con las habilidades del camino obligatorio, s
 - [ ] **Infierno:** sin nada que decidir.
 
 Además, al jugar:
+- **El soldado (E2, P86):** recogerlo (en la galería, piso A, o Modo dev, "Siguiente atuendo") y jugar con él: si el arco del tajo encaja con su espada, si la defensa con la espada en vertical se lee, si el ataque aéreo de pie (provisional) desentona, si se nota que las tiras venían a escalas distintas y la Ultimate con su cúpula de fuego.
 - **Calabozo:** se empieza sin espada (`prisn.tscn`); con la espada oxidada, rodar y cubrirse usan el arte nuevo de Armando (`roll_1` y `defense`).
 - **Castillo, la reja de `[H2]` (P52, sección 6):** que la reja nueva se lee como "se pasa por abajo" (desde el sótano, antes del Rey) y que los avisos al chocar, sin Rodar y con él, se leen bien; probarlo también con mando.
 - **Castillo:** la repisa de la palanca (filapli, x 69-74) queda 4 piezas sobre el suelo de la antecámara. Se sube con E1, pero la cabecera dice que ningún escalón pasa de 3.
@@ -123,6 +124,6 @@ Hechos en P80: fundido entre mapas, polvo bajo los pies, estela al rodar y en el
   - escala del diablillo, que a escala 1 se ve más grande que el Player;
   - enemigos y decorados de Gothicvania (`Legacy Collection/Assets/Gothicvania/`);
   - un tileset propio por tema. Pasos en `mapas/fuentes/LEYENDA.md`, sección 8.
-- **Atuendos:** arte con IA de E2, E3 y E4, y terminar las tiras de E1 (P46, sección 10; P68).
+- **Atuendos:** arte con IA de E3 y E4, y terminar las tiras de E1 (P46, sección 10; P68). Del soldado (P86), pedir al compañero el ataque aéreo y los prompts.
 - **Llave del Caballero:** `objetos/recogibles/llave_jefe_m1.tscn` se dibuja a escala 1.5, no entera.
 - **Ramas:** la integración va en `edwin/integrar-v4-6ex`, con PR hacia `v4-6ex` cuando se pida (`AGENTS.md`). Decidir con el equipo qué pasa con `main` y con la rama `v5`.

@@ -41,4 +41,4 @@ Los jefes están en la tabla de `CLAUDE.md`. El sonido está en `SISTEMA_AUDIO.m
   - llaves (`grant_key` / `has_key`);
   - `completed_encounters`;
   - habilidades (`unlock_ability` / `has_ability`, `ABILITY_DEFINITIONS`);
-  - atuendos (`OUTFIT_DEFINITIONS`, `grant_outfit`; P59, P68).
+  - atuendos (`OUTFIT_DEFINITIONS`, `grant_outfit`; P59, P68). Su aspecto es un `SpriteFrames` en `objetos/equipo/`: `soldado.tres` (E2, P86) y `fire_knight.tres` (E5), cada uno con su generador en `herramientas/fotogramas/`.

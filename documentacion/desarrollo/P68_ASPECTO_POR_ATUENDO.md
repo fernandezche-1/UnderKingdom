@@ -15,7 +15,8 @@
 ## 2. La tabla
 
 - `OUTFIT_DEFINITIONS[id].sprite_frames`: ruta a un `SpriteFrames` aparte que solo trae las animaciones propias del atuendo.
-  - Vacío en `harapos` (es el de `player.tscn`), `soldado`, `caballero_cripta` y `abrigo` (sin arte, A3).
+  - Vacío en `harapos` (es el de `player.tscn`), `caballero_cripta` y `abrigo` (sin arte, A3).
+  - `soldado`: `res://objetos/equipo/soldado.tres` (P86).
   - `fire_knight`: `res://objetos/equipo/fire_knight.tres`.
   - El desnudo no usa el campo: su aspecto es el de `prisn.tscn`, sin espada.
 - Escala de dibujo: cada recurso puede llevar el metadato `animation_scales` (animación → escala; 1 si no está). Las hojas IA de los harapos siguen con `ARMED_ANIMATION_SCALES` (1/3). Las dos miden lo mismo en pantalla: 288 x 128 por cuadro a escala 1, o 864 x 384 a 1/3, con los pies en la misma fila (comprobado: fila 127 en los dos).

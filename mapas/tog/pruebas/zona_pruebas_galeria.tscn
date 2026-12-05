@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://sistemas/entorno/zona_segura.tscn" id="55_zona_segura"]
 [ext_resource type="PackedScene" path="res://personajes/jefes/rey_caido.tscn" id="56_rey"]
 [ext_resource type="PackedScene" path="res://personajes/jefes/caballero_reina.tscn" id="57_caballero"]
+[ext_resource type="SpriteFrames" path="res://objetos/equipo/soldado.tres" id="58_soldado"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_calabozo.tscn" id="34_muestra_calabozo"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_castillo.tscn" id="35_muestra_castillo"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_castillo_salas.tscn" id="36_muestra_castillo_salas"]
@@ -155,6 +156,14 @@ fragment_id = "prueba_4"
 
 [node name="AtuendoSoldado" parent="Objetos" instance=ExtResource("32_atuendo")]
 position = Vector2(2120, 662)
+
+[node name="ManiquiSoldado" type="AnimatedSprite2D" parent="Objetos"]
+z_index = -1
+position = Vector2(2168, 609)
+scale = Vector2(0.333333, 0.333333)
+sprite_frames = ExtResource("58_soldado")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="Sello1" parent="Objetos" instance=ExtResource("16_sello")]
 position = Vector2(2136, 944)
@@ -909,9 +918,9 @@ offset_right = 2172.0
 offset_bottom = 558.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
-text = "ATUENDO DEL SOLDADO, E2 (P69)
+text = "ATUENDO DEL SOLDADO, E2 (P69, arte P86)
 Va en: castillo, la armería (opcional).
-Tómalo con E. Su arte está pendiente."
+Tómalo con E y el Player se viste de soldado. Maniquí: su idle."
 autowrap_mode = 3
 
 [node name="Zona10" type="Label" parent="Carteles"]

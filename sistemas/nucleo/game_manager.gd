@@ -149,7 +149,8 @@ const OUTFIT_DEFINITIONS := {
 		"hint": "Espada y tajos",
 	},
 	"soldado": {
-		"name": "Soldado del castillo", "level": 2, "sword": true, "sprite_frames": "",
+		"name": "Soldado del castillo", "level": 2, "sword": true,
+		"sprite_frames": "res://objetos/equipo/soldado.tres",
 		"sword_reach": 1.25, "hint": "Un 25 % más de alcance en el tajo",
 	},
 	"caballero_cripta": {

@@ -314,12 +314,20 @@ room("A", "Castillo", "FRAGMENTOS DE VIDA",
 def b_soldado(c):
     node(f'''
 [node name="AtuendoSoldado" parent="Objetos" instance=ExtResource("32_atuendo")]
-position = Vector2({c.cx(3)}, {c.fy() - 10})''')
+position = Vector2({c.cx(3)}, {c.fy() - 10})
+
+[node name="ManiquiSoldado" type="AnimatedSprite2D" parent="Objetos"]
+z_index = -1
+position = Vector2({c.cx(6)}, {c.fy() - 63})
+scale = Vector2(0.333333, 0.333333)
+sprite_frames = ExtResource("58_soldado")
+animation = &"idle"
+autoplay = "idle"''')
 
 
 room("A", "Castillo", "ATUENDO SOLDADO (E2)",
-     "ATUENDO DEL SOLDADO, E2 (P69)\nVa en: castillo, la armería (opcional).\n"
-     "Tómalo con E. Su arte está pendiente.", 10, b_soldado)
+     "ATUENDO DEL SOLDADO, E2 (P69, arte P86)\nVa en: castillo, la armería (opcional).\n"
+     "Tómalo con E y el Player se viste de soldado. Maniquí: su idle.", 10, b_soldado)
 
 
 # ---- 3. Cementerio
@@ -1483,6 +1491,7 @@ ext = '''[ext_resource type="PackedScene" path="res://personajes/enemigos/rata.t
 [ext_resource type="PackedScene" path="res://sistemas/entorno/zona_segura.tscn" id="55_zona_segura"]
 [ext_resource type="PackedScene" path="res://personajes/jefes/rey_caido.tscn" id="56_rey"]
 [ext_resource type="PackedScene" path="res://personajes/jefes/caballero_reina.tscn" id="57_caballero"]
+[ext_resource type="SpriteFrames" path="res://objetos/equipo/soldado.tres" id="58_soldado"]
 ''' + "".join(
     f'[ext_resource type="PackedScene" path="res://mapas/tog/pruebas/{nombre}.tscn" id="{ext_id}"]\n'
     for _, nombre, _, ext_id, _, _, _ in MUESTRAS)

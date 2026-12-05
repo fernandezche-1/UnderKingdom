@@ -38,7 +38,7 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
     - no se dibuja una zona nueva sin que se pida.
   - **Progreso del personaje** (sección 10 de P46). Empieza desnudo (E0) y encuentra atuendos con su arma al bajar:
     - E1: los harapos con la espada oxidada (calabozo);
-    - E2: el soldado (castillo), opcional;
+    - E2: el soldado (castillo), opcional; su arte es `objetos/equipo/soldado.tres` (P86);
     - E3: el caballero de la cripta, con la Agilidad (cementerio), opcional;
     - E4: el abrigo (ruina), opcional;
     - E5: el Fire Knight (profundidades), la versión final.
@@ -146,7 +146,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
     - La colisión de cada pieza se deduce de la opacidad de sus esquinas, así que un tileset nuevo solo usa piezas macizas en los bloques.
   - `macro_mapa/`: `verificar_mundo.py`, `datos_atlas.py` y `macro_mapa.py`;
   - `efectos/generar_polvo.py`: dibuja las hojas de polvo del Player (`graficos/efectos/`, P80);
-  - `fotogramas/`: `tira_ia_a_hoja.py`, `hoja_recortada_a_hoja.py` (hojas ya recortadas, como rodar y cubrirse de `v4-2`) y el generador del Fire Knight;
+  - `fotogramas/`: `tira_ia_a_hoja.py`, `hoja_recortada_a_hoja.py` (hojas ya recortadas, como rodar y cubrirse de `v4-2`) y los generadores del soldado y del Fire Knight;
   - `zona_pruebas/galeria.py`;
   - `sonido/`: `sonidos.json` y `sonidos.py` (P78).
 - `personajes/`: `jugador/` (`player.tscn`, `prisn.tscn`, `player.gd`), `enemigos/` (con `enemy_base` en `sistemas/combate/`), `jefes/` (escenas y scripts) y `npc/`.
@@ -166,7 +166,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
 - `rd/` (con `.gdignore`): la reserva, lo que nada referencia (antes `archivo/sin_uso/`).
 - `archivo/`: el soporte de los mapas históricos e `INVENTARIO_P72.tsv` (`archivo/README.md`).
 - `documentacion/`:
-  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P86. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P87. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
   - `historial/`: las etapas de sistemas reemplazados (como P76, el sonido para ElevenLabs), los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)

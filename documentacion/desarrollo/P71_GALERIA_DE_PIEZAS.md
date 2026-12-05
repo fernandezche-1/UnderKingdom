@@ -29,7 +29,7 @@
 - Las puertas, rejas y el fuego llevan encima una columna maciza. No se pueden saltar: el hueco que queda por encima está a 8 piezas del suelo.
 - Los cuartos, en orden:
   - **Calabozo:** pared agrietada (P48), palanca y barrera (P49), objeto de lore (P50), empuñadura (P51), espada oxidada y harapos (E1, P69).
-  - **Castillo:** reja baja (P52), mostrar u ocultar (P53), fragmentos de vida (P54), atuendo del soldado (E2, P69).
+  - **Castillo:** reja baja (P52), mostrar u ocultar (P53), fragmentos de vida (P54), atuendo del soldado (E2, P69), con el maniquí de su arte (P86).
   - **Cementerio:** sellos (P55; el tercero lo enciende una palanca, en el juego el Capitán), rompible selectivo (P56), puerta de velas (P57), amuleto (P58).
   - **Minas:** ascensor (P60; la cabina de arriba está en una cornisa del mismo cuarto y la palanca da la corriente), fuego infernal (P61), Crystal Mauler y su sala (P62, P63).
   - **Mazmorra:** derrumbe (P64). El suelo que se hunde está sobre un foso. Se huye a la derecha y se sale por una segunda escalera.
