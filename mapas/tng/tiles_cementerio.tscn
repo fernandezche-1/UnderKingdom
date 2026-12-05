@@ -5320,25 +5320,7 @@ attack_active_end_frame = 5
 attack_hitbox_size = Vector2(58, 44)
 attack_hitbox_offset = Vector2(32, 16)
 
-[node name="Vanguardia8" type="CharacterBody2D" parent="Enemigos" unique_id=633908335 instance=ExtResource("20_yes1p")]
-position = Vector2(1320, 399)
-collision_layer = 5
-script = ExtResource("21_cqqx4")
-max_health = 4.0
-patrol_speed = 32.0
-chase_speed = 68.0
-detection_vertical_range = 95.0
-lose_aggro_range = 285.0
-lose_aggro_vertical_range = 150.0
-attack_range = 36.0
-attack_damage = 0.75
-attack_cooldown = 1.0
-attack_active_start_frame = 2
-attack_active_end_frame = 5
-attack_hitbox_size = Vector2(58, 44)
-attack_hitbox_offset = Vector2(32, 16)
-
-[node name="Esqueleto Tumba9" type="CharacterBody2D" parent="Enemigos" unique_id=758955916 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba8" type="CharacterBody2D" parent="Enemigos" unique_id=758955916 instance=ExtResource("18_lc1j6")]
 position = Vector2(1368, 406)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5359,7 +5341,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Murcielago10" type="CharacterBody2D" parent="Enemigos" unique_id=746249328 instance=ExtResource("22_6ey4l")]
+[node name="Murcielago9" type="CharacterBody2D" parent="Enemigos" unique_id=746249328 instance=ExtResource("22_6ey4l")]
 position = Vector2(1480, 640)
 collision_layer = 5
 script = ExtResource("23_bwyju")
@@ -5386,7 +5368,7 @@ fly_toward_target = true
 fly_target_offset_y = 34.0
 avoid_ledges = false
 
-[node name="Murcielago11" type="CharacterBody2D" parent="Enemigos" unique_id=147134715 instance=ExtResource("22_6ey4l")]
+[node name="Murcielago10" type="CharacterBody2D" parent="Enemigos" unique_id=147134715 instance=ExtResource("22_6ey4l")]
 position = Vector2(1224, 704)
 collision_layer = 5
 script = ExtResource("23_bwyju")
@@ -5413,7 +5395,7 @@ fly_toward_target = true
 fly_target_offset_y = 34.0
 avoid_ledges = false
 
-[node name="Esqueleto Tumba12" type="CharacterBody2D" parent="Enemigos" unique_id=2082453589 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba11" type="CharacterBody2D" parent="Enemigos" unique_id=2082453589 instance=ExtResource("18_lc1j6")]
 position = Vector2(760, 790)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5434,7 +5416,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Esqueleto Tumba13" type="CharacterBody2D" parent="Enemigos" unique_id=1965866350 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba12" type="CharacterBody2D" parent="Enemigos" unique_id=1965866350 instance=ExtResource("18_lc1j6")]
 position = Vector2(1096, 790)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5455,7 +5437,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Esqueleto Tumba14" type="CharacterBody2D" parent="Enemigos" unique_id=629393668 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba13" type="CharacterBody2D" parent="Enemigos" unique_id=629393668 instance=ExtResource("18_lc1j6")]
 position = Vector2(1448, 790)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5476,7 +5458,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Murcielago15" type="CharacterBody2D" parent="Enemigos" unique_id=1253073001 instance=ExtResource("22_6ey4l")]
+[node name="Murcielago14" type="CharacterBody2D" parent="Enemigos" unique_id=1253073001 instance=ExtResource("22_6ey4l")]
 position = Vector2(1752, 864)
 collision_layer = 5
 script = ExtResource("23_bwyju")
@@ -5503,7 +5485,7 @@ fly_toward_target = true
 fly_target_offset_y = 34.0
 avoid_ledges = false
 
-[node name="Murcielago16" type="CharacterBody2D" parent="Enemigos" unique_id=1606370280 instance=ExtResource("22_6ey4l")]
+[node name="Murcielago15" type="CharacterBody2D" parent="Enemigos" unique_id=1606370280 instance=ExtResource("22_6ey4l")]
 position = Vector2(776, 912)
 collision_layer = 5
 script = ExtResource("23_bwyju")
@@ -5530,7 +5512,7 @@ fly_toward_target = true
 fly_target_offset_y = 34.0
 avoid_ledges = false
 
-[node name="Murcielago17" type="CharacterBody2D" parent="Enemigos" unique_id=238698930 instance=ExtResource("22_6ey4l")]
+[node name="Murcielago16" type="CharacterBody2D" parent="Enemigos" unique_id=238698930 instance=ExtResource("22_6ey4l")]
 position = Vector2(1224, 912)
 collision_layer = 5
 script = ExtResource("23_bwyju")
@@ -5557,7 +5539,7 @@ fly_toward_target = true
 fly_target_offset_y = 34.0
 avoid_ledges = false
 
-[node name="Esqueleto Tumba18" type="CharacterBody2D" parent="Enemigos" unique_id=1938257613 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba17" type="CharacterBody2D" parent="Enemigos" unique_id=1938257613 instance=ExtResource("18_lc1j6")]
 position = Vector2(1064, 918)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5578,7 +5560,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Esqueleto Tumba19" type="CharacterBody2D" parent="Enemigos" unique_id=1335571111 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba18" type="CharacterBody2D" parent="Enemigos" unique_id=1335571111 instance=ExtResource("18_lc1j6")]
 position = Vector2(488, 950)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5599,7 +5581,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Esqueleto Tumba20" type="CharacterBody2D" parent="Enemigos" unique_id=251462117 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba19" type="CharacterBody2D" parent="Enemigos" unique_id=251462117 instance=ExtResource("18_lc1j6")]
 position = Vector2(1480, 950)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5620,7 +5602,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Murcielago21" type="CharacterBody2D" parent="Enemigos" unique_id=1028506871 instance=ExtResource("22_6ey4l")]
+[node name="Murcielago20" type="CharacterBody2D" parent="Enemigos" unique_id=1028506871 instance=ExtResource("22_6ey4l")]
 position = Vector2(520, 1104)
 collision_layer = 5
 script = ExtResource("23_bwyju")
@@ -5647,7 +5629,7 @@ fly_toward_target = true
 fly_target_offset_y = 34.0
 avoid_ledges = false
 
-[node name="Anima22" type="CharacterBody2D" parent="Enemigos" unique_id=2123705744 instance=ExtResource("25_jtrlv")]
+[node name="Anima21" type="CharacterBody2D" parent="Enemigos" unique_id=2123705744 instance=ExtResource("25_jtrlv")]
 position = Vector2(968, 1098)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5679,7 +5661,7 @@ fly_target_offset_y = 34.0
 avoid_ledges = false
 sprite_faces_right = false
 
-[node name="Murcielago23" type="CharacterBody2D" parent="Enemigos" unique_id=631504643 instance=ExtResource("22_6ey4l")]
+[node name="Murcielago22" type="CharacterBody2D" parent="Enemigos" unique_id=631504643 instance=ExtResource("22_6ey4l")]
 position = Vector2(1384, 1104)
 collision_layer = 5
 script = ExtResource("23_bwyju")
@@ -5706,7 +5688,7 @@ fly_toward_target = true
 fly_target_offset_y = 34.0
 avoid_ledges = false
 
-[node name="Murcielago24" type="CharacterBody2D" parent="Enemigos" unique_id=1777645185 instance=ExtResource("22_6ey4l")]
+[node name="Murcielago23" type="CharacterBody2D" parent="Enemigos" unique_id=1777645185 instance=ExtResource("22_6ey4l")]
 position = Vector2(1800, 1104)
 collision_layer = 5
 script = ExtResource("23_bwyju")
@@ -5733,7 +5715,7 @@ fly_toward_target = true
 fly_target_offset_y = 34.0
 avoid_ledges = false
 
-[node name="Esqueleto Tumba25" type="CharacterBody2D" parent="Enemigos" unique_id=1631973038 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba24" type="CharacterBody2D" parent="Enemigos" unique_id=1631973038 instance=ExtResource("18_lc1j6")]
 position = Vector2(1512, 1110)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5754,7 +5736,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Esqueleto Tumba26" type="CharacterBody2D" parent="Enemigos" unique_id=1949272410 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba25" type="CharacterBody2D" parent="Enemigos" unique_id=1949272410 instance=ExtResource("18_lc1j6")]
 position = Vector2(392, 1142)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5775,7 +5757,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Esqueleto Tumba27" type="CharacterBody2D" parent="Enemigos" unique_id=619025138 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba26" type="CharacterBody2D" parent="Enemigos" unique_id=619025138 instance=ExtResource("18_lc1j6")]
 position = Vector2(744, 1142)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5796,7 +5778,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Anima28" type="CharacterBody2D" parent="Enemigos" unique_id=562803301 instance=ExtResource("25_jtrlv")]
+[node name="Anima27" type="CharacterBody2D" parent="Enemigos" unique_id=562803301 instance=ExtResource("25_jtrlv")]
 position = Vector2(1544, 1258)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5828,7 +5810,7 @@ fly_target_offset_y = 34.0
 avoid_ledges = false
 sprite_faces_right = false
 
-[node name="Anima29" type="CharacterBody2D" parent="Enemigos" unique_id=1713750920 instance=ExtResource("25_jtrlv")]
+[node name="Anima28" type="CharacterBody2D" parent="Enemigos" unique_id=1713750920 instance=ExtResource("25_jtrlv")]
 position = Vector2(136, 1274)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5860,7 +5842,7 @@ fly_target_offset_y = 34.0
 avoid_ledges = false
 sprite_faces_right = false
 
-[node name="Esqueleto Tumba30" type="CharacterBody2D" parent="Enemigos" unique_id=611415995 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba29" type="CharacterBody2D" parent="Enemigos" unique_id=611415995 instance=ExtResource("18_lc1j6")]
 position = Vector2(1608, 1366)
 collision_layer = 5
 script = ExtResource("19_guhso")
@@ -5881,7 +5863,7 @@ attack_hitbox_size = Vector2(26, 34)
 attack_hitbox_offset = Vector2(6, 8)
 sprite_faces_right = false
 
-[node name="Esqueleto Tumba31" type="CharacterBody2D" parent="Enemigos" unique_id=1320476952 instance=ExtResource("18_lc1j6")]
+[node name="Esqueleto Tumba30" type="CharacterBody2D" parent="Enemigos" unique_id=1320476952 instance=ExtResource("18_lc1j6")]
 position = Vector2(1704, 1366)
 collision_layer = 5
 script = ExtResource("19_guhso")
