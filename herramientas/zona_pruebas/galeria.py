@@ -251,25 +251,24 @@ room("A", "Calabozo", "ESPADA Y HARAPOS (E1)",
 
 # ---- 2. Castillo
 def b_reja_baja(c):
+    # Como en el castillo y el infierno: pasillo de 4 de alto y reja de 16x64,
+    # con su dibujo propio (gate_texture por defecto de roll_gate.gd).
     u = 4
-    column_above(c, u, 3)
+    column_above(c, u, 4)
     node(f'''
 [node name="RejaBaja" type="StaticBody2D" parent="Objetos"]
-position = Vector2({c.cx(u)}, {c.fy() - 24})
+position = Vector2({c.cx(u)}, {c.fy() - 32})
 script = ExtResource("11_reja")
-piece_start = SubResource("AtlasTexture_reja_tope")
-piece_middle = SubResource("AtlasTexture_reja_medio")
-piece_end = SubResource("AtlasTexture_reja_base")
 start_closed = true''')
     node('''
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objetos/RejaBaja"]
-shape = SubResource("RectangleShape2D_puerta")''')
+shape = SubResource("RectangleShape2D_reja_baja")''')
     c.cell(7, c.F - 1, "$")
 
 
 room("A", "Castillo", "REJA BAJA",
      "REJA BAJA (P52)\nVa en: castillo [H2] e infierno.\n"
-     "Solo se pasa rodando. Pide espada.", 14, b_reja_baja)
+     "Solo se pasa rodando. Pide espada. Al chocar avisa.", 14, b_reja_baja)
 
 
 def b_mostrar(c):
@@ -1351,6 +1350,9 @@ size = Vector2(16, 96)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_puerta"]
 size = Vector2(16, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_reja_baja"]
+size = Vector2(16, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_salida_huida"]
 size = Vector2(48, 64)

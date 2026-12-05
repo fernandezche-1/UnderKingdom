@@ -7,7 +7,7 @@ Los jefes están en la tabla de `CLAUDE.md`. El sonido está en `SISTEMA_AUDIO.m
 - `sistemas/combate/boss_arena.gd`: sala de jefe con `Puertas`, `Atajos`, `PuntosJefe`, `PuntoLlave` y `ability_reward`. Con `boss_title` y `boss_subtitle` saca el nombre del jefe en grande con su epíteto al cerrarse; con `death_ceremony` (por defecto), la muerte con ceremonia va antes del botín (P80, sección 10).
 - `sistemas/combate/wave_arena.gd`: arena con oleadas (`Oleadas/<n>/*`); al vencer la última marca `encounter_id`, y al morir el jugador se reinicia (P67).
 - `sistemas/entorno/arena_barrier.gd`: puertas, rejas y trampillas, que se abren con `open_on_encounter` (P49) o con `open_on_seal_group` (P55).
-- `sistemas/entorno/roll_gate.gd`: reja baja que solo se pasa rodando (P52).
+- `sistemas/entorno/roll_gate.gd`: reja baja que solo se pasa rodando, con su dibujo de rastrillo (`graficos/objetos/reja_baja.png`) y un aviso al chocar (P52, sección 6).
 - `sistemas/entorno/locked_door.gd`: puerta con llave; con `require_interact`, `open_effect` (`CANDLES`, `MELT`) y `piece_tint` sirve de velas o de hielo (P57).
 - `sistemas/entorno/encounter_visibility.gd`: muestra u oculta su nodo padre según un encuentro (P53).
 - `sistemas/entorno/collapse_sequence.gd`: suelo que se hunde y huida con escombros, para `[!5]` (P64).

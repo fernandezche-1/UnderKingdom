@@ -338,9 +338,6 @@ vertical_alignment = 1
 [node name="RejaH2" type="StaticBody2D" parent="SistemasMapa/Rejas"]
 position = Vector2(1672, 1088)
 script = ExtResource("5_reja_baja")
-piece_start = SubResource("AtlasTexture_reja_tope")
-piece_middle = SubResource("AtlasTexture_reja_medio")
-piece_end = SubResource("AtlasTexture_reja_base")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SistemasMapa/Rejas/RejaH2"]
 shape = SubResource("RectangleShape2D_reja_baja")

@@ -183,9 +183,6 @@ vertical_alignment = 1
 [node name="RejaBaja1" type="StaticBody2D" parent="SistemasMapa/RejasBajas"]
 position = Vector2(1368, 1184)
 script = ExtResource("5_reja_baja")
-piece_start = SubResource("AtlasTexture_columna_tope")
-piece_middle = SubResource("AtlasTexture_columna_medio")
-piece_end = SubResource("AtlasTexture_columna_base")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SistemasMapa/RejasBajas/RejaBaja1"]
 shape = SubResource("RectangleShape2D_16x64")
@@ -193,9 +190,6 @@ shape = SubResource("RectangleShape2D_16x64")
 [node name="RejaBaja2" type="StaticBody2D" parent="SistemasMapa/RejasBajas"]
 position = Vector2(1048, 1184)
 script = ExtResource("5_reja_baja")
-piece_start = SubResource("AtlasTexture_columna_tope")
-piece_middle = SubResource("AtlasTexture_columna_medio")
-piece_end = SubResource("AtlasTexture_columna_base")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SistemasMapa/RejasBajas/RejaBaja2"]
 shape = SubResource("RectangleShape2D_16x64")
@@ -203,9 +197,6 @@ shape = SubResource("RectangleShape2D_16x64")
 [node name="RejaBaja3" type="StaticBody2D" parent="SistemasMapa/RejasBajas"]
 position = Vector2(728, 1184)
 script = ExtResource("5_reja_baja")
-piece_start = SubResource("AtlasTexture_columna_tope")
-piece_middle = SubResource("AtlasTexture_columna_medio")
-piece_end = SubResource("AtlasTexture_columna_base")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SistemasMapa/RejasBajas/RejaBaja3"]
 shape = SubResource("RectangleShape2D_16x64")

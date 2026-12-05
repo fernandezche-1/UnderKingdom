@@ -29,6 +29,7 @@
 
 - Las piezas de la columna del tileset `castillo` (tope, medio, base), las mismas de las puertas con llave del castillo.
 - **Pendiente:** arte propio de reja (barrotes bajos, con un hueco que se vea por debajo) y, si se quiere, un sonido al pasar.
+- Sustituido por la sección 6 (2026-12-04). Queda pendiente el sonido al pasar.
 
 ## 4. Zona de pruebas
 
@@ -44,3 +45,24 @@
   - **abre:** rodando desde x 229, acaba en x 321, al otro lado;
   - rodada que acaba dentro (se fuerza `x = 248` y se termina la acción): empujado al lado de entrada, x 228 desde la izquierda y x 266 desde la derecha.
 - Arrancan sin errores el juego, la zona de pruebas y `mundo_1` (el aviso de SpawnPoint ya salía antes).
+
+## 6. Que se entienda que se pasa rodando (2026-12-04)
+
+Al jugarlo, no se entendía que la salida `[H2]` del castillo pide rodar. La reja se dibujaba con la columna de piedra del tileset, la misma de las puertas de jefe y con llave, y ocupaba el pasillo entero: se veía como un muro. Al chocar no decía nada, y el aviso de la reliquia de Rodar no hablaba de rejas. No cambia ninguna colisión.
+
+- **Dibujo propio:** `graficos/objetos/reja_baja.png` (16x64), de `herramientas/objetos/generar_reja_baja.py`. Es un rastrillo de hierro que cuelga del techo, con dintel, tres barrotes, dos travesaños y puntas oxidadas, y deja 18 px vacíos sobre el suelo: se ve el hueco y se ve que de pie no se cabe (el Player mide 40 px). Lo pone `gate_texture` (por defecto ese PNG), alineado arriba con la colisión; si se deja vacío, se usan las piezas `piece_*` de siempre. Las rejas del castillo (`RejaH2`) y del infierno (`RejaBaja1` a `RejaBaja3`) ya no llevan piezas en la `_combate`. Con el hierro del castillo valen las dos zonas.
+- **Aviso al chocar:** al llegar contra la reja sin rodar sale un texto encima del Player, dentro del pasillo y hacia su lado:
+  - sin poder rodar (sin la habilidad o sin espada), `blocked_message`: "DE PIE NO CABES BAJO LA REJA";
+  - pudiendo, `roll_message`: "RUEDA (SHIFT) BAJO LA REJA", con la tecla de `roll` o el botón del mando (`InputConfig.roll_glyph()`, nuevo: "B" en Xbox, "A" en Nintendo y "CIRCULO" en PlayStation).
+  Sale una vez por llegada (`touch_margin`, 2 px), dura 1,8 s y se desvanece. No sale al acabar una rodada junto a la reja.
+- **Reliquia:** el aviso de Rodar (`ABILITY_DEFINITIONS`) pasa a "Shift: rueda bajo las rejas bajas y atraviesa enemigos", para que al conseguirla del Rey se piense en la reja que ya se vio desde el sótano.
+- **Galería:** el cuarto de la reja baja (piso A) tiene ahora el pasillo de 4 de alto y la reja de 16x64 de los mapas reales. Sin espada sale el primer aviso; con ella (Modo dev, "Dar espada"), el segundo.
+
+| Propiedad | Valor | Qué hace |
+|---|---|---|
+| `gate_texture` | `reja_baja.png` | dibujo de la reja; vacío = piezas del tileset |
+| `blocked_message` | "DE PIE NO CABES BAJO LA REJA" | aviso sin poder rodar |
+| `roll_message` | "RUEDA (%s) BAJO LA REJA" | aviso pudiendo rodar; `%s` es la tecla o el botón |
+| `touch_margin` | 2.0 | px a los que cuenta como que el Player choca |
+
+- **Pruebas:** escena temporal sin ventana en el castillo, sin enemigos: sin la habilidad, el aviso sale y el Player no pasa, ni con Shift; con ella sale el segundo aviso, se borra solo y rodando pasa sin aviso nuevo (9 comprobaciones bien). Capturas con ventana de los dos avisos junto a `RejaH2`. Arrancan el juego, la zona de pruebas y las ocho `_combate` sin errores nuevos.

@@ -52,20 +52,49 @@ func _input(event: InputEvent) -> void:
 ## Xbox, "X" en Nintendo, GLYPH_TRIANGLE en PlayStation).
 func interact_glyph() -> String:
 	if not using_gamepad:
-		for event: InputEvent in InputMap.action_get_events(&"interact"):
-			if event is InputEventKey:
-				var key := event as InputEventKey
-				var keycode := key.keycode if key.keycode != KEY_NONE else key.physical_keycode
-				return OS.get_keycode_string(keycode)
-		return "E"
+		return _key_glyph(&"interact", "E")
+	match _pad_family():
+		&"playstation":
+			return GLYPH_TRIANGLE
+		&"nintendo":
+			return "X"
+	return "Y"
+
+
+## Lo mismo para rodar: la tecla de roll ("Shift") o el botón de la derecha
+## del mando ("B" en Xbox, "A" en Nintendo, "CIRCULO" en PlayStation; la
+## fuente no trae el círculo). Lo usa el aviso de la reja baja (roll_gate.gd).
+func roll_glyph() -> String:
+	if not using_gamepad:
+		return _key_glyph(&"roll", "Shift")
+	match _pad_family():
+		&"playstation":
+			return "CIRCULO"
+		&"nintendo":
+			return "A"
+	return "B"
+
+
+func _key_glyph(action: StringName, fallback: String) -> String:
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			var key := event as InputEventKey
+			var keycode := key.keycode if key.keycode != KEY_NONE else key.physical_keycode
+			return OS.get_keycode_string(keycode)
+	return fallback
+
+
+## &"playstation", &"nintendo" o &"xbox" (cualquier otro mando), por el nombre
+## del último que se tocó.
+func _pad_family() -> StringName:
 	var joy_name := Input.get_joy_name(_last_joy_device).to_lower()
 	for hint: String in ["playstation", "dualshock", "dualsense", "sony", "ps3", "ps4", "ps5"]:
 		if joy_name.contains(hint):
-			return GLYPH_TRIANGLE
+			return &"playstation"
 	for hint: String in ["nintendo", "switch", "joy-con", "pro controller"]:
 		if joy_name.contains(hint):
-			return "X"
-	return "Y"
+			return &"nintendo"
+	return &"xbox"
 
 
 func _set_using_gamepad(value: bool, device: int) -> void:

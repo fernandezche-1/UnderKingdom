@@ -175,7 +175,7 @@ var outfits_found: Dictionary = {}
 ## (UnderkingdomAbilityPickup), jefes (BossArena.ability_reward) o la tienda.
 ## "hint" es la tecla o la forma de usarla; sale en el aviso al conseguirla.
 const ABILITY_DEFINITIONS := {
-	"roll": {"name": "Rodar", "hint": "Shift: esquiva y atraviesa enemigos"},
+	"roll": {"name": "Rodar", "hint": "Shift: rueda bajo las rejas bajas y atraviesa enemigos"},
 	"combo_2": {"name": "Ráfaga", "hint": "Tus tajos son más rápidos"},
 	"combo_3": {"name": "Golpe final", "hint": "El tajo ascendente golpea más fuerte"},
 	"air_attack": {"name": "Tajo aéreo", "hint": "Ataca en el aire"},
