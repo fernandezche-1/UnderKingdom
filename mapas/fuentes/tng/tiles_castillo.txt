@@ -28,7 +28,11 @@
 ; - Biblioteca: x 2-34, filas 8-21 (suelo 22). Escalera a las almenas en la
 ;   columna 16, separada de los estantes por la pared de la columna 14 (filas
 ;   7-18; se pasa por debajo, filas 19-21). Estantes en las filas 19, 16, 13 y
-;   10 hasta el rincón alto de (2-7, 9), sitio de un cofre.
+;   10 hasta el rincón alto de (2-7, 9), sitio de un cofre. Sobre el rincón
+;   y el salto desde el estante de la fila 13 el techo sube a la fila 5
+;   (x 2-9, filas 6-7 abiertas): con el techo en la fila 7 quedaban 2 piezas
+;   sobre el estante de la fila 10 y el Player, de 40 px, no subía
+;   (2026-12-04). La lámpara de (10, 8) sigue colgando de la fila 7.
 ; - Almenas (camino de ronda): x 12-90, filas 2-5 (suelo 6). Tramos altos de 2
 ;   piezas en x 28-38 y x 70-77, y un tramo derrumbado de 3 de hondo en
 ;   x 62-66 (suelo en la fila 9). Unen la biblioteca, la capilla (escalera 52)
@@ -148,6 +152,8 @@ fondo: castillo
 fondo_sala: piedra_oscura 0 39 58 47
 fondo_sala: piedra_oscura 7 23 67 35
 fondo_sala: piedra 1 7 35 22
+; El hueco del techo sobre el rincón del cofre (x 2-9, filas 6-7, 2026-12-04).
+fondo_sala: piedra 1 5 10 7
 fondo_sala: piedra_clara 43 7 61 19
 fondo_sala: madera_oscura 62 10 75 19
 fondo_sala: ladrillo 68 21 108 41
@@ -168,8 +174,8 @@ siguiente: res://mapas/tng/tiles_cementerio_combate.tscn
 ############.....................t.........................................................###################
 ############................###########.........................m.....########.............###################
 ############................###########......v........................########..........G..###################
-###############.H.#################################.H.########.....##############.H.##########################
-###############.H.#################################.H.########.....##############.H.##########################
+##........#####.H.#################################.H.########.....##############.H.##########################
+##........#####.H.#################################.H.########.....##############.H.##########################
 ##........y...#.H.......y.....y....#########......y.H........#.$.$.#########......H.........................##
 ##.c..........#.H..................#########....h...H...h....###############......H....h...........h........##
 ##======......#.H..................#########........H........###############......H...................t.....##

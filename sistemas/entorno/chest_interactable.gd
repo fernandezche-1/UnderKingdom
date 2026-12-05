@@ -19,6 +19,8 @@ const LIGHT_COLOR := Color(1.0, 0.78, 0.42)
 const SPARK_COLOR := Color(1.0, 0.92, 0.55)
 ## Altura de la boca del cofre sobre su centro, en píxeles.
 const MOUTH_HEIGHT: float = 8.0
+## Distancia mínima del centro de cada pickup a una pared: su radio y 1 px.
+const LOOT_WALL_MARGIN: float = 8.0
 
 @export_category("Interaccion")
 @export_range(16.0, 160.0, 1.0) var interaction_radius: float = 54.0
@@ -215,18 +217,66 @@ func _set_frame(index: int) -> void:
 func _spawn_loot() -> void:
     _used_loot_x.clear()
     var total_loot := coin_count + potion_count
+    var offsets: Array[Vector2] = []
     var slot_index := 0
     for index in range(coin_count):
         var offset := _offset_for_index(coin_offsets, index, total_loot, 16.0, Vector2(0, 8), slot_index)
-        offset = _separate_loot_offset(offset, slot_index, total_loot, 16.0)
-        _spawn_drop(COIN_SCENE, offset, "coin", index)
+        offsets.append(_separate_loot_offset(offset, slot_index, total_loot, 16.0))
         slot_index += 1
 
     for index in range(potion_count):
         var offset := _offset_for_index(potion_offsets, index, total_loot, 16.0, Vector2(0, 8), slot_index)
-        offset = _separate_loot_offset(offset, slot_index, total_loot, 16.0)
-        _spawn_drop(POTION_SCENE, offset, "potion", index)
+        offsets.append(_separate_loot_offset(offset, slot_index, total_loot, 16.0))
         slot_index += 1
+
+    _fit_loot_between_walls(offsets)
+    for index in range(coin_count):
+        _spawn_drop(COIN_SCENE, offsets[index], "coin", index)
+    for index in range(potion_count):
+        _spawn_drop(POTION_SCENE, offsets[coin_count + index], "potion", index)
+
+
+## Deja el botín entre las paredes que el cofre tiene a los lados, a la altura
+## del botín: si toca una, lo corre hacia el otro lado; si no cabe, lo junta.
+func _fit_loot_between_walls(offsets: Array[Vector2]) -> void:
+    if offsets.is_empty():
+        return
+    var min_x := INF
+    var max_x := -INF
+    for offset in offsets:
+        min_x = minf(min_x, offset.x)
+        max_x = maxf(max_x, offset.x)
+    var origin := _loot_spawn_position()
+    var reach := maxf(absf(min_x), absf(max_x)) + LOOT_WALL_MARGIN + 16.0
+    var low := -maxf(_free_distance(origin, Vector2(-reach, 0.0)) - LOOT_WALL_MARGIN, 0.0)
+    var high := maxf(_free_distance(origin, Vector2(reach, 0.0)) - LOOT_WALL_MARGIN, 0.0)
+    var squeeze := 1.0
+    if max_x - min_x > high - low:
+        squeeze = (high - low) / (max_x - min_x)
+    var shift := 0.0
+    if min_x * squeeze < low:
+        shift = low - min_x * squeeze
+    elif max_x * squeeze > high:
+        shift = high - max_x * squeeze
+    for index in offsets.size():
+        offsets[index].x = roundf(offsets[index].x * squeeze + shift)
+
+
+## Distancia libre desde origin en la dirección de motion, hasta la primera
+## colisión del mundo (capa 1); sin colisión, la longitud de motion.
+func _free_distance(origin: Vector2, motion: Vector2) -> float:
+    var hit := _world_ray(origin, origin + motion)
+    return motion.length() if hit.is_empty() else origin.distance_to(hit.position)
+
+
+func _world_ray(from: Vector2, to: Vector2) -> Dictionary:
+    var query := PhysicsRayQueryParameters2D.create(from, to, 1)
+    var excluded: Array[RID] = []
+    for player in get_tree().get_nodes_in_group("player"):
+        if player is CollisionObject2D:
+            excluded.append((player as CollisionObject2D).get_rid())
+    query.exclude = excluded
+    return get_world_2d().direct_space_state.intersect_ray(query)
 
 
 func _spawn_drop(scene: PackedScene, offset: Vector2, loot_type: String, loot_index: int) -> void:
@@ -240,7 +290,7 @@ func _spawn_drop(scene: PackedScene, offset: Vector2, loot_type: String, loot_in
         return
 
     var spawn_global := _loot_spawn_position()
-    var landing_global := _find_landing_position(spawn_global + offset)
+    var landing_global := _find_landing_position(spawn_global, spawn_global + offset)
     var launch_global := spawn_global + Vector2(offset.x * 0.2, -14.0)
     var drop := scene.instantiate()
     if drop is Node2D:
@@ -266,20 +316,17 @@ func _loot_spawn_position() -> Vector2:
     return marker.global_position if marker != null else global_position
 
 
-func _find_landing_position(candidate: Vector2) -> Vector2:
-    var query := PhysicsRayQueryParameters2D.create(
-        candidate + Vector2(0.0, -40.0),
-        candidate + Vector2(0.0, 64.0),
-        1
+## Suelo bajo candidate. El rayo sale a la altura de la boca del cofre, que
+## siempre está en aire libre: si saliera más arriba, con el techo cerca del
+## cofre empezaría dentro de la roca y el botín acababa en el techo. Los rayos
+## no ven las plataformas de un sentido: sin colisión, el suelo es el del cofre.
+func _find_landing_position(spawn_global: Vector2, candidate: Vector2) -> Vector2:
+    var hit := _world_ray(
+        Vector2(candidate.x, spawn_global.y - MOUTH_HEIGHT),
+        candidate + Vector2(0.0, 64.0)
     )
-    var excluded: Array[RID] = []
-    for player in get_tree().get_nodes_in_group("player"):
-        if player is CollisionObject2D:
-            excluded.append((player as CollisionObject2D).get_rid())
-    query.exclude = excluded
-    var hit := get_world_2d().direct_space_state.intersect_ray(query)
     if hit.is_empty():
-        return candidate
+        return Vector2(candidate.x, global_position.y + _sprite_half_height() * global_scale.y - 7.0)
     # El pickup tiene un radio de 7 px; dejar su centro justo sobre la superficie.
     return Vector2(candidate.x, float(hit.position.y) - 7.0)
 

@@ -51,6 +51,10 @@
 - **Se queda abierto.** Ya no se cierra con E y, abierto, `can_interact` es falso: junto a un cofre vacío, E vuelve a lanzar la Ultimate.
 - Un cofre abierto en otra visita aparece abierto, sin efectos.
 - Sin `opening_frames` (`cofre.tscn`) pasa al cuadro abierto sin animar, con la luz y las chispas.
+- **Dónde cae el botín (2026-12-04):**
+  - el rayo que busca el suelo sale de la boca del cofre, no 40 px más arriba: con el techo cerca (el cofre de la biblioteca del castillo, en (3, 9)) empezaba dentro de la roca y el botín acababa en el techo;
+  - los rayos no ven las plataformas de un sentido, así que sin colisión el suelo es la base del cofre (antes el botín quedaba 5 px hundido en el estante);
+  - `_fit_loot_between_walls` mide la distancia libre a cada lado, a la altura del botín, y lo corre o lo junta para que cada pickup quede a 8 px (`LOOT_WALL_MARGIN`) de la pared.
 
 ## 4. La animación (`objetos/entorno/cofre_madera.tscn`)
 
