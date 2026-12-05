@@ -62,7 +62,7 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
 - **Zona de pruebas (`mapas/tog/pruebas/zona_pruebas_combate.tscn`):** aquí se prueba todo sprite, animación, enemigo o pieza nueva antes de llevarlo a una zona (P43).
   - Se abre esa escena y se pulsa F6. Hereda de `zona_pruebas.tscn`, generada desde `mapas/fuentes/tog/pruebas/zona_pruebas.txt`.
   - Un enemigo con letra va en el `.txt`; lo que no tiene letra va en la `_combate`, en `Enemigos` u `Objetos`.
-  - **Galería (P71):** se llega bajando por la escalera junto al spawn (las bocas van tapadas con "===" y se bajan con S). Tiene un cuarto por pieza, en el orden de la ruta, con un cartel, y un cuarto por tileset con su muestra (qué va en cada piso: P71, sección 6). Está llena hasta el piso H. Se genera con `herramientas/zona_pruebas/galeria.py`: una pieza nueva se añade en ese script, no a mano.
+  - **Galería (P71):** se llega bajando por la escalera junto al spawn (las bocas van tapadas con "===" y se bajan con S). Tiene un cuarto por pieza, en el orden de la ruta, con un cartel, y un cuarto por tileset con su muestra (qué va en cada piso: P71, sección 6). Está llena hasta el piso I. Se genera con `herramientas/zona_pruebas/galeria.py`: una pieza nueva se añade en ese script, no a mano.
   - El Player es `prisn.tscn`, sin espada. Para tenerla: Modo dev (tecla º), "Dar espada"; para quitarla, F6. Teclas: R reaparecer, H daño de ¼, J daño de 1, K morir. N abre las notas de prueba (P74) y M el probador de sonidos (P78).
   - No tiene salidas ni forma parte de la ruta. La regla de enemigos por profundidad no aplica aquí.
 
@@ -103,6 +103,7 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   - el Capitán usa `captain_boss.gd`: pelea por patrones, cada movimiento con aviso (un destello: `UnderkingdomCombatFX.attack_glint` y el sonido `jefe_aviso`), golpe y castigo (P83);
   - la Reina, `queen_boss.gd`, que hereda de `duel_boss.gd` (la IA que tenía el Capitán antes de P83);
   - el Rey Caído usa `king_boss.gd`: los mismos patrones del Capitán, más sencillos por ser el primer jefe: Tajo y Estocada (dorados, el parry lo aturde 1.6 s) y, en la fase 2, el Salto con dos ondas de choque (rojo, se salta; `sistemas/proyectiles/onda_choque.tscn`) (P84);
+  - el Caballero de la Reina usa `archer_boss.gd`: los mismos patrones, de arquero: Disparo y Patada (dorados; el parry a la Patada lo aturde 1.5 s) y la Huida; en la fase 2, la Lluvia por columnas (roja, con marcas en el suelo; `sistemas/proyectiles/lluvia_flechas.gd`) y el Muro de raíces; en la 3, el Rayo hasta la pared (rojo, se salta; `rayo_hoja.gd`) (P85). `w2_archer_boss.gd`, su IA anterior, queda para los mapas viejos;
   - el Mauler, el Guardián, el Demon Slime y Cthulhu, `simple_boss.gd`.
 
 ## Reglas del proyecto
@@ -165,7 +166,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
 - `rd/` (con `.gdignore`): la reserva, lo que nada referencia (antes `archivo/sin_uso/`).
 - `archivo/`: el soporte de los mapas históricos e `INVENTARIO_P72.tsv` (`archivo/README.md`).
 - `documentacion/`:
-  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P85. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P86. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
   - `historial/`: las etapas de sistemas reemplazados (como P76, el sonido para ElevenLabs), los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)

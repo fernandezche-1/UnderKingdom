@@ -1,11 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://personajes/enemigos/enemis.tscn" id="1_elfo"]
+[ext_resource type="Script" path="res://personajes/jefes/archer_boss.gd" id="3_script"]
 [ext_resource type="PackedScene" path="res://interfaces/hud/boss_health_bar.tscn" id="2_barra"]
 
 [node name="CaballeroDeLaReina" instance=ExtResource("1_elfo")]
+script = ExtResource("3_script")
 max_health = 12.0
-contact_damage = 0.5
+contact_damage = 0.25
 patrol_distance = 48.0
 patrol_speed = 34.0
 chase_speed = 90.0
@@ -14,12 +16,7 @@ detection_vertical_range = 220.0
 lose_aggro_range = 680.0
 lose_aggro_vertical_range = 260.0
 attack_damage = 0.0
-attack_cooldown = 1.1
-defense_enabled = true
-defense_chance = 0.22
-defense_duration = 0.5
-defense_cooldown = 2.0
-defense_max_hits = 3
+defense_enabled = false
 show_health_bar = false
 
 [node name="BossHealthBar" parent="." instance=ExtResource("2_barra")]

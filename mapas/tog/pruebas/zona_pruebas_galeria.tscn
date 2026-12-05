@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" path="res://objetos/entorno/puerta_casa.tscn" id="54_puerta_casa"]
 [ext_resource type="PackedScene" path="res://sistemas/entorno/zona_segura.tscn" id="55_zona_segura"]
 [ext_resource type="PackedScene" path="res://personajes/jefes/rey_caido.tscn" id="56_rey"]
+[ext_resource type="PackedScene" path="res://personajes/jefes/caballero_reina.tscn" id="57_caballero"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_calabozo.tscn" id="34_muestra_calabozo"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_castillo.tscn" id="35_muestra_castillo"]
 [ext_resource type="PackedScene" path="res://mapas/tog/pruebas/zona_pruebas_muestra_castillo_salas.tscn" id="36_muestra_castillo_salas"]
@@ -616,6 +617,58 @@ position = Vector2(392, 2768)
 layer = 9
 
 [node name="Aviso" type="Label" parent="Objetos/SalaRey/UI"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 60.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SalaCaballero" type="Node2D" parent="Objetos"]
+script = ExtResource("23_sala")
+encounter_id = "pruebas_sala_caballero"
+boss_scene = ExtResource("57_caballero")
+boss_message = "CABALLERO DE LA REINA"
+boss_title = "Caballero de la Reina"
+boss_subtitle = "Espada de las galerías"
+
+[node name="Activador" type="Area2D" parent="Objetos/SalaCaballero"]
+position = Vector2(216, 3056)
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Objetos/SalaCaballero/Activador"]
+shape = SubResource("RectangleShape2D_reja")
+
+[node name="Puertas" type="Node2D" parent="Objetos/SalaCaballero"]
+
+[node name="PuertaEntrada" type="StaticBody2D" parent="Objetos/SalaCaballero/Puertas"]
+position = Vector2(184, 3056)
+script = ExtResource("7_barrera")
+piece_start = SubResource("AtlasTexture_reja_tope")
+piece_middle = SubResource("AtlasTexture_reja_medio")
+piece_end = SubResource("AtlasTexture_reja_base")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Objetos/SalaCaballero/Puertas/PuertaEntrada"]
+shape = SubResource("RectangleShape2D_reja")
+disabled = true
+
+[node name="PuntosJefe" type="Node2D" parent="Objetos/SalaCaballero"]
+
+[node name="JefeFondo" type="Marker2D" parent="Objetos/SalaCaballero/PuntosJefe"]
+position = Vector2(632, 3038)
+
+[node name="PuntoLlave" type="Marker2D" parent="Objetos/SalaCaballero"]
+position = Vector2(440, 3072)
+
+[node name="UI" type="CanvasLayer" parent="Objetos/SalaCaballero"]
+layer = 9
+
+[node name="Aviso" type="Label" parent="Objetos/SalaCaballero/UI"]
 anchors_preset = 10
 anchor_right = 1.0
 offset_top = 40.0
@@ -1748,6 +1801,38 @@ theme_override_constants/outline_size = 3
 text = "REY CAÍDO (P84)
 Va en: castillo, sala del trono (primer jefe).
 Tajo y Estocada (destello dorado: se paran, y el parry lo aturde) y, en la fase 2, el Salto con dos ondas (rojo: se salta). Todo se esquiva sin Rodar."
+autowrap_mode = 3
+
+[node name="Zona42" type="Label" parent="Carteles"]
+offset_left = 114.0
+offset_top = 2817.0
+offset_right = 690.0
+offset_bottom = 2841.0
+theme_type_variation = &"Encabezado"
+text = "Minas"
+
+[node name="Nombre42" type="Label" parent="Carteles"]
+offset_left = 114.0
+offset_top = 2846.0
+offset_right = 686.0
+offset_bottom = 2866.0
+theme_type_variation = &"TextoAcento"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+text = "CABALLERO DE LA REINA"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Texto42" type="Label" parent="Carteles"]
+offset_left = 116.0
+offset_top = 2914.0
+offset_right = 684.0
+offset_bottom = 2990.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+text = "CABALLERO DE LA REINA (P85)
+Va en: minas, sala del Caballero.
+Disparo y Patada (dorado: se paran; el parry a la Patada lo aturde), Huida; en la fase 2, Lluvia (rojo: sal de las marcas) y Muro de raíces; en la 3, el Rayo (rojo: sáltalo o sube)."
 autowrap_mode = 3
 
 [node name="Inicio" type="Label" parent="Carteles"]

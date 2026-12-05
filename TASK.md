@@ -27,7 +27,7 @@ Al abrirla con F6, el Player llega con las habilidades del camino obligatorio, s
 
 - [ ] **Castillo, el Rey Caído por patrones (P84):** con la espada y sin Rodar, como se llega. Si los avisos se leen (estrella dorada: Tajo y Estocada; roja: Salto), si la Estocada se salta con comodidad, si las ondas del Salto se ven sobre el suelo del trono, si el parry se descubre como la forma de ganarle y cuántos intentos cuesta (la meta, de 1 a 3). La galería tiene su sala en el piso H.
 - [ ] **Cementerio:** ver la fosa agrandada y sus oleadas, y la casa del sepulturero (P81): que las puertas se abren a tiempo corriendo y rodando, y que se entiende que dentro no hay peligro. El Capitán por patrones (P83): si los avisos se leen, si las ventanas de castigo bastan, si las plataformas de la sala (filas 84 y 81) sirven para esquivar el Ultimate y cuántos intentos cuesta.
-- [ ] **Minas:** sin nada que decidir.
+- [ ] **Minas, el Caballero de la Reina por patrones (P85):** con lo que se llega (espada, Rodar, Ráfaga y parry). Si los avisos se leen (estrella dorada: Disparo y Patada; roja: Lluvia y Rayo), si los huecos de la Lluvia se ven a tiempo, si el Rayo se salta con comodidad, si se descubre que el parry a la Patada lo aturde y cuántos intentos cuesta. La galería tiene su sala en el piso I.
 - [ ] **Mazmorra:** decidir la pieza del suelo que se hunde, que sigue morada.
 - [ ] **Ruina:** decidir la luz ambiente de la `_combate` y ver la densidad de la nieve y la escarcha.
 - [ ] **Profundidades:** sin nada que decidir.

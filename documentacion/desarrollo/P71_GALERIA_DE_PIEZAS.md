@@ -92,5 +92,6 @@
 - **F:** las de la ruina.
 - **G:** las de las profundidades y el infierno. Está lleno.
 - **H:** de derecha a izquierda, las partículas de ambiente (P80), la casa segura del cementerio (P81) y la sala del Rey Caído (P84), que llega a la columna 11. Está lleno.
+- **I:** se baja por la escalera de la columna 4, a la izquierda del H. De izquierda a derecha, la sala del Caballero de la Reina (P85), con las medidas y las plataformas de la de las minas; llega a la columna 42.
 
-Una pieza que no quepa necesita un piso I, y abrirlo obliga a regenerar la base de la zona de pruebas (`ROWS` de `galeria.py`).
+Abrir otro piso obliga a regenerar la base de la zona de pruebas (`ROWS` de `galeria.py`; con el I pasó de 177 a 196).

@@ -21,7 +21,9 @@ baja por la derecha del F. El infierno ocupa lo que quedaba del G (48 columnas).
 Las partículas de ambiente (P80) abren el piso H, debajo, al que se baja por la
 derecha del G (los cuartos del G llegan hasta la columna 2). La casa segura del
 cementerio (P81) va en el H, a la izquierda de las partículas, y la sala del
-Rey Caído (P84), a la izquierda de la casa.
+Rey Caído (P84), a la izquierda de la casa. La sala del Caballero de la Reina
+(P85) no cabe en el H: abre el piso I, debajo, al que se baja por la izquierda
+del H (los cuartos del H llegan hasta la columna 11).
 
 Uso, desde la raíz del proyecto:
   python3 herramientas/zona_pruebas/galeria.py [cabecera.txt]
@@ -45,7 +47,7 @@ TXT = ROOT / "mapas/fuentes/tog/pruebas/zona_pruebas.txt"
 TSCN = ROOT / "mapas/tog/pruebas/zona_pruebas_galeria.tscn"
 T = 16
 COLS = 146
-ROWS = 177
+ROWS = 196
 
 # ---------------------------------------------------------------- mapa viejo
 raw = TXT.read_text(encoding="utf-8")
@@ -70,6 +72,7 @@ PISOS = {
     "F": dict(corr=119, techo=124, suelo=137, dir=1),
     "G": dict(corr=138, techo=143, suelo=156, dir=-1),
     "H": dict(corr=157, techo=162, suelo=175, dir=-1),
+    "I": dict(corr=176, techo=181, suelo=194, dir=1),
 }
 for p in PISOS.values():
     for r in range(p["corr"], p["corr"] + 5):
@@ -104,6 +107,8 @@ ladder(4, 105, 123)
 ladder(143, 124, 142)
 # Del piso G al H, a la derecha (los cuartos del G llegan hasta la columna 136).
 ladder(141, 143, 161)
+# Del piso H al I, a la izquierda (los cuartos del H llegan hasta la columna 11).
+ladder(4, 162, 180)
 # Checkpoints de la galería.
 put(28, 6, "S")
 put(47, 141, "S")
@@ -113,10 +118,11 @@ put(104, 141, "S")
 put(123, 6, "S")
 put(142, 141, "S")
 put(161, 139, "S")
+put(180, 6, "S")
 
 # ---------------------------------------------------------------- cuartos
 # Cada cuarto: zona, nombre corto (cartel del pasillo), texto, ancho y piezas.
-ROOMS = {"A": [], "B": [], "C": [], "D": [], "E": [], "F": [], "G": [], "H": []}
+ROOMS = {"A": [], "B": [], "C": [], "D": [], "E": [], "F": [], "G": [], "H": [], "I": []}
 
 
 def room(piso, zona, nombre, texto, ancho, build, **extra):
@@ -1328,6 +1334,55 @@ room("H", "Castillo", "REY CAÍDO",
      30, b_rey)
 
 
+# El Caballero de la Reina pelea por patrones (P85): su sala de jefe, con las
+# medidas de la de las minas (31 piezas de ancho, de la puerta a la pared) y
+# sus plataformas: dos laterales a 4 piezas del suelo y una central a 8. Sin
+# premio ni llave. Columna u = columna de las minas - 2.
+def b_caballero(c):
+    base = "Objetos/SalaCaballero"
+    node('''
+[node name="SalaCaballero" type="Node2D" parent="Objetos"]
+script = ExtResource("23_sala")
+encounter_id = "pruebas_sala_caballero"
+boss_scene = ExtResource("57_caballero")
+boss_message = "CABALLERO DE LA REINA"
+boss_title = "Caballero de la Reina"
+boss_subtitle = "Espada de las galerías"''')
+    node(f'''
+[node name="Activador" type="Area2D" parent="{base}"]
+position = Vector2({c.cx(3)}, {c.fy() - 48})
+collision_layer = 0
+monitorable = false''')
+    node(f'''
+[node name="CollisionShape2D" type="CollisionShape2D" parent="{base}/Activador"]
+shape = SubResource("RectangleShape2D_reja")''')
+    node(f'[node name="Puertas" type="Node2D" parent="{base}"]')
+    column_above(c, 1, 6)
+    barrier("PuertaEntrada", f"{base}/Puertas", c.cx(1), c.fy() - 48, "RectangleShape2D_reja", disabled=True)
+    for u0, u1, row in ((5, 9, c.F - 4), (25, 29, c.F - 4), (14, 18, c.F - 8)):
+        for u in range(u0, u1 + 1):
+            c.cell(u, row, "=")
+    node(f'[node name="PuntosJefe" type="Node2D" parent="{base}"]')
+    # Los pies del Caballero quedan a 64 px bajo su origen.
+    node(f'''
+[node name="JefeFondo" type="Marker2D" parent="{base}/PuntosJefe"]
+position = Vector2({c.cx(29)}, {c.fy() - 66})''')
+    node(f'''
+[node name="PuntoLlave" type="Marker2D" parent="{base}"]
+position = Vector2({c.cx(17)}, {c.fy() - 32})''')
+    node(f'''
+[node name="UI" type="CanvasLayer" parent="{base}"]
+layer = 9''')
+    node(AVISO.format(parent=f"{base}/UI"))
+
+
+room("I", "Minas", "CABALLERO DE LA REINA",
+     "CABALLERO DE LA REINA (P85)\nVa en: minas, sala del Caballero.\n"
+     "Disparo y Patada (dorado: se paran; el parry a la Patada lo aturde), Huida; en la fase 2, "
+     "Lluvia (rojo: sal de las marcas) y Muro de raíces; en la 3, el Rayo (rojo: sáltalo o sube).",
+     36, b_caballero)
+
+
 # ---------------------------------------------------------------- colocar
 def add_label(name, x, y, w, h, text, variation=None, align=0, header=False):
     carteles.append((name, x, y, w, h, text, variation, align, header))
@@ -1427,6 +1482,7 @@ ext = '''[ext_resource type="PackedScene" path="res://personajes/enemigos/rata.t
 [ext_resource type="PackedScene" path="res://objetos/entorno/puerta_casa.tscn" id="54_puerta_casa"]
 [ext_resource type="PackedScene" path="res://sistemas/entorno/zona_segura.tscn" id="55_zona_segura"]
 [ext_resource type="PackedScene" path="res://personajes/jefes/rey_caido.tscn" id="56_rey"]
+[ext_resource type="PackedScene" path="res://personajes/jefes/caballero_reina.tscn" id="57_caballero"]
 ''' + "".join(
     f'[ext_resource type="PackedScene" path="res://mapas/tog/pruebas/{nombre}.tscn" id="{ext_id}"]\n'
     for _, nombre, _, ext_id, _, _, _ in MUESTRAS)
