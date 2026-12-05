@@ -25,7 +25,7 @@ Cada zona se marca al jugarla a mano entera. Los cambios salen de las notas de p
 
 Al abrirla con F6, el Player llega con las habilidades del camino obligatorio, sin robo de vida (P82); para tenerlas todas, Modo dev, "Desbloquear habilidades".
 
-- [ ] **Cementerio:** ver la fosa agrandada y sus oleadas, y la casa del sepulturero (P81): que las puertas se abren a tiempo corriendo y rodando, y que se entiende que dentro no hay peligro.
+- [ ] **Cementerio:** ver la fosa agrandada y sus oleadas, y la casa del sepulturero (P81): que las puertas se abren a tiempo corriendo y rodando, y que se entiende que dentro no hay peligro. El Capitán por patrones (P83): si los avisos se leen, si las ventanas de castigo bastan, si las plataformas de la sala (filas 84 y 81) sirven para esquivar el Ultimate y cuántos intentos cuesta.
 - [ ] **Minas:** sin nada que decidir.
 - [ ] **Mazmorra:** decidir la pieza del suelo que se hunde, que sigue morada.
 - [ ] **Ruina:** decidir la luz ambiente de la `_combate` y ver la densidad de la nieve y la escarcha.

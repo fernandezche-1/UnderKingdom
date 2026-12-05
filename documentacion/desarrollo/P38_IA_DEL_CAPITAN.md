@@ -1,5 +1,7 @@
 # P38 - IA del Capitán: plataformas
 
+> P83 cambia la pelea: el Capitán elige movimientos con aviso, golpe y castigo, y la sala del cementerio tiene plataformas en las filas 84 y 81. La navegación por plataformas de aquí se conserva; la inmunidad anti spam y el bloqueo al azar ya no los tiene él, sino `duel_boss.gd` (la Reina).
+
 - En la sala del jefe del cementerio hay dos plataformas one-way (fila 52, x 10-14 y 29-33), 80 px por encima del suelo, y una escalera en la columna 25. El Player las usaba y el Capitán no:
   - su `collision_mask` era 1 y las one-way están en la capa 2, así que ni las detectaba;
   - con el Player arriba se quedaba debajo lanzando tajos al aire;

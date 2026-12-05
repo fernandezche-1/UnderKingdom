@@ -3,38 +3,123 @@ class_name UnderkingdomCaptainBoss
 
 ## Primer jefe oficial de Underkingdom.
 ## Usa exclusivamente las animaciones que ya existen en capitan.tscn.
+##
+## Pelea por patrones, al estilo de Hollow Knight (P83): cada movimiento tiene
+## un aviso (se queda quieto en la pose y parpadea), el golpe y una ventana de
+## castigo en la que no ataca ni hace daño de contacto. Elige el movimiento
+## según la distancia y si el Player está en una plataforma; cada fase añade
+## movimientos y cadenas sin pausa entre ellos, no velocidad de animación.
+## Los golpes del Player no lo interrumpen: al acumular stagger_damage queda
+## aturdido stagger_time. El parry sí corta sus ataques (salvo el Ultimate).
 
 signal phase_changed(new_phase: int)
 
 const BOSS_KEY_SCENE := preload("res://objetos/recogibles/llave_jefe_m1.tscn")
 
+const MOVE_TAJO := &"tajo"
+const MOVE_EMBESTIDA := &"embestida"
+const MOVE_PICADO := &"picado"
+const MOVE_RODADA := &"rodada"
+const MOVE_GUARDIA := &"guardia"
+const MOVE_ULTIMATE := &"ultimate"
+const MOVE_RUGIDO := &"rugido"
+const MOVE_ATURDIDO := &"aturdido"
+
+## Distancias que separan cerca, media y lejos al elegir movimiento.
+const NEAR_DISTANCE := 90.0
+const FAR_DISTANCE := 170.0
+
 @export_category("Capitán - Fases")
 @export_range(0.1, 0.95, 0.05) var phase_2_health_ratio: float = 0.66
 @export_range(0.05, 0.90, 0.05) var phase_3_health_ratio: float = 0.33
+## Al cambiar de fase ruge este tiempo, invulnerable, antes de seguir.
+@export_range(0.0, 3.0, 0.05) var roar_time: float = 1.0
+## Probabilidad de que un movimiento encadene otro sin castigo entre ellos.
+@export_range(0.0, 1.0, 0.05) var phase_2_chain_chance: float = 0.4
+@export_range(0.0, 1.0, 0.05) var phase_3_chain_chance: float = 0.6
+## En fase 3 una cadena llega a este número de movimientos.
+@export_range(2, 4, 1) var phase_3_max_chain: int = 3
+
+@export_category("Capitán - Avisos")
+## Segundos desde que empieza el movimiento hasta que puede dañar.
+@export_range(0.2, 1.5, 0.05) var tell_tajo: float = 0.40
+## Segundo tajo del tajo doble (fase 2 y 3).
+@export_range(0.2, 1.5, 0.05) var tell_tajo_second: float = 0.30
+@export_range(0.2, 1.5, 0.05) var tell_embestida: float = 0.50
+## Tiempo que flota en lo alto del salto antes de caer en picado.
+@export_range(0.2, 1.5, 0.05) var tell_picado: float = 0.35
+@export_range(0.2, 1.5, 0.05) var tell_rodada: float = 0.30
+## Tajo que sigue a la rodada.
+@export_range(0.2, 1.5, 0.05) var tell_contra: float = 0.30
+## En fase 3 los avisos se acortan con este factor, nunca por debajo de min_tell.
+@export_range(0.5, 1.0, 0.05) var phase_3_tell_scale: float = 0.85
+@export_range(0.1, 1.0, 0.05) var min_tell: float = 0.30
+@export var tell_color: Color = Color(1.0, 0.82, 0.5)
+@export var ultimate_warning_color: Color = Color(1.0, 0.35, 0.2)
+@export var guard_color: Color = Color(0.55, 0.75, 1.0)
+@export_range(1.0, 40.0, 0.5) var tell_pulse_speed: float = 18.0
+
+@export_category("Capitán - Daño")
+@export_range(0.25, 4.0, 0.25) var damage_tajo: float = 0.5
+@export_range(0.25, 4.0, 0.25) var damage_embestida: float = 0.5
+@export_range(0.25, 4.0, 0.25) var damage_picado: float = 0.75
+## Tajo tras la rodada y contraataque de la guardia.
+@export_range(0.25, 4.0, 0.25) var damage_contra: float = 0.5
+@export_range(0.25, 4.0, 0.25) var damage_ultimate: float = 1.0
+
+@export_category("Capitán - Castigo")
+## Ventana tras cada movimiento: quieto, sin atacar ni dañar por contacto.
+@export_range(0.0, 3.0, 0.05) var recovery_tajo: float = 0.6
+@export_range(0.0, 3.0, 0.05) var recovery_embestida: float = 0.8
+@export_range(0.0, 3.0, 0.05) var recovery_picado: float = 0.7
+@export_range(0.0, 3.0, 0.05) var recovery_rodada: float = 0.6
+@export_range(0.0, 3.0, 0.05) var recovery_guardia: float = 0.4
+@export_range(0.0, 3.0, 0.05) var recovery_ultimate: float = 1.2
+@export_range(0.3, 1.0, 0.05) var phase_3_recovery_scale: float = 0.8
+## Si el Player huye, deja de perseguirlo para el tajo y elige otra cosa.
+@export_range(0.5, 5.0, 0.1) var tajo_approach_timeout: float = 1.5
+## Si pasa este tiempo sin poder empezar nada (atascado en un borde o sin
+## camino), se recoloca: baja de la plataforma, salta o rueda.
+@export_range(1.0, 10.0, 0.1) var stall_time: float = 2.5
+
+@export_category("Capitán - Embestida")
+@export_range(100.0, 600.0, 10.0) var dash_speed: float = 320.0
+## Pasa de largo la posición del Player esta distancia.
+@export_range(0.0, 160.0, 4.0) var dash_overshoot: float = 56.0
+@export_range(0.2, 2.0, 0.05) var dash_max_time: float = 0.8
+
+@export_category("Capitán - Picado")
+## Altura sobre el suelo del Player a la que flota antes de caer.
+@export_range(32.0, 160.0, 4.0) var dive_height: float = 88.0
+@export_range(100.0, 600.0, 10.0) var dive_horizontal_speed: float = 360.0
+@export_range(200.0, 900.0, 10.0) var dive_speed: float = 520.0
+## Se agacha este tiempo antes de saltar.
+@export_range(0.05, 0.6, 0.01) var dive_crouch_time: float = 0.18
+
+@export_category("Capitán - Rodada")
 @export_range(0.0, 600.0, 10.0) var boss_roll_speed: float = 170.0
-@export_range(1, 10, 1) var attacks_before_roll: int = 3
 @export_range(0.1, 1.0, 0.05) var roll_invulnerability_ratio: float = 0.82
-@export_range(1.0, 2.0, 0.05) var phase_2_attack_speed_scale: float = 1.30
-@export_range(1.0, 2.5, 0.05) var phase_3_attack_speed_scale: float = 1.50
-@export_range(0.25, 1.0, 0.05) var phase_2_cooldown_multiplier: float = 0.72
-@export_range(0.20, 1.0, 0.05) var phase_3_cooldown_multiplier: float = 0.58
 
-@export_category("Capitán - Anti spam")
-## Si el Player conecta varios ataques básicos distintos en muy poco tiempo,
-## el Capitán entra brevemente en defensa total. Cada animación del combo
-## cuenta una sola vez aunque tenga varios impactos internos.
-@export_range(2, 10, 1) var spam_basic_attacks_to_trigger: int = 4
-@export_range(0.4, 4.0, 0.1) var spam_detection_window: float = 1.60
-@export_range(0.2, 3.0, 0.05) var spam_immunity_duration: float = 1.15
-@export_range(0.5, 10.0, 0.1) var spam_immunity_cooldown: float = 3.50
+@export_category("Capitán - Guardia")
+## Desde la fase 2: tras recibir estos golpes seguidos se cubre; si lo golpean
+## cubierto, contraataca al momento con el ataque rápido (se puede parrar).
+@export_range(2, 10, 1) var guard_hits_to_trigger: int = 3
+@export_range(0.4, 4.0, 0.1) var guard_hit_window: float = 1.6
+@export_range(0.2, 3.0, 0.05) var guard_time: float = 0.8
+@export_range(0.5, 10.0, 0.1) var guard_cooldown: float = 4.0
 
-@export_category("Capitán - Variación")
-## Probabilidad de repetir el mismo ataque dos veces seguidas.
-@export_range(0.0, 1.0, 0.05) var repeat_attack_chance: float = 0.25
-@export_range(0, 10, 1) var min_attacks_between_ultimates: int = 0
-@export_range(0.0, 1.0, 0.05) var ultimate_chance: float = 0.5
-## El roll llega tras attacks_before_roll ± este valor.
-@export_range(0, 3, 1) var roll_count_variation: int = 1
+@export_category("Capitán - Ultimate")
+## En fase 3 sale cada tantos movimientos (al azar entre los dos).
+@export_range(2, 10, 1) var ultimate_every_min: int = 4
+@export_range(2, 10, 1) var ultimate_every_max: int = 5
+## Barrido de viento a ras de suelo: subir a una plataforma lo esquiva.
+@export var ultimate_band_size: Vector2 = Vector2(240.0, 40.0)
+@export var ultimate_band_offset: Vector2 = Vector2(0.0, 44.0)
+
+@export_category("Capitán - Aturdimiento")
+## Daño que hay que hacerle para aturdirlo; los golpes sueltos no lo frenan.
+@export_range(0.5, 12.0, 0.25) var stagger_damage: float = 3.0
+@export_range(0.2, 4.0, 0.05) var stagger_time: float = 1.2
 
 @export_category("Capitán - Progreso")
 ## Activo en Mundo 1: no reaparece si ya fue derrotado y, al morir, marca el
@@ -60,7 +145,7 @@ const BOSS_KEY_SCENE := preload("res://objetos/recogibles/llave_jefe_m1.tscn")
 ## Hasta dónde se acerca andando antes de saltar.
 @export_range(0.0, 160.0, 2.0) var jump_approach_distance: float = 56.0
 ## Tiempo que el Player tiene que seguir arriba o abajo antes de que el
-## Capitán vaya a por él. En fases 2 y 3 se acorta con el enfriamiento.
+## Capitán vaya a por él.
 @export_range(0.0, 2.0, 0.05) var jump_reaction_time: float = 0.45
 ## Aviso antes de saltar: se agacha este tiempo.
 @export_range(0.05, 0.6, 0.01) var jump_windup_time: float = 0.22
@@ -70,27 +155,53 @@ const BOSS_KEY_SCENE := preload("res://objetos/recogibles/llave_jefe_m1.tscn")
 @export_range(0.05, 1.0, 0.05) var drop_through_time: float = 0.25
 @export_range(20.0, 600.0, 10.0) var drop_down_speed: float = 160.0
 
-@export_category("Capitán - Aviso de Ultimate")
-@export var ultimate_warning_color: Color = Color(1.0, 0.35, 0.2)
-@export_range(1.0, 40.0, 0.5) var ultimate_warning_pulse_speed: float = 18.0
+## Fases de un movimiento propio (los que no son una animación de ataque).
+enum MoveState { NONE, TELL, ACTIVE, HANG, DIVE }
 
 var boss_phase: int = 1
-var _last_attack: StringName = &""
-var _attacks_since_ultimate: int = 0
-var _next_roll_threshold: int = 3
-var _ultimate_warning_time: float = 0.0
-var _ultimate_warning_active: bool = false
-var _attacks_since_roll: int = 0
-var _roll_pending: bool = false
-var _roll_time_left: float = 0.0
-var _roll_direction: float = 1.0
 var _key_spawned: bool = false
 var _roll_collision_exception_active: bool = false
-var _spam_basic_attack_count: int = 0
-var _spam_detection_left: float = 0.0
-var _spam_immunity_left: float = 0.0
-var _spam_immunity_cooldown_left: float = 0.0
+
+# Elección de movimientos.
+var _planned_move: StringName = &""
+var _plan_age: float = 0.0
+var _recent_moves: Array[StringName] = []
+var _chain_left: int = 0
+var _chain_follow: bool = false
+var _moves_since_ultimate: int = 0
+var _next_ultimate_at: int = 4
+var _recovery_left: float = 0.0
+var _roar_pending: bool = false
+## Tiempo libre sin empezar nada; pasado stall_time se recoloca.
+var _idle_time: float = 0.0
+
+# Ataque con animación en curso: a qué movimiento pertenece y su aviso.
+var _attack_move: StringName = &""
+var _next_attack_move: StringName = &""
+var _next_attack_tell: float = 0.0
+var _queued_attack: StringName = &""
+var _queued_attack_move: StringName = &""
+var _queued_attack_tell: float = 0.0
+
+# Movimiento propio en curso.
+var _move: StringName = &""
+var _move_state: MoveState = MoveState.NONE
+var _move_time_left: float = 0.0
+var _move_elapsed: float = 0.0
+var _move_direction: float = 1.0
+var _dash_end_x: float = 0.0
+var _leap_velocity: Vector2 = Vector2.ZERO
+
+# Guardia y aturdimiento.
+var _guard_hit_count: int = 0
+var _guard_window_left: float = 0.0
+var _guard_cooldown_left: float = 0.0
 var _last_registered_player_attack_sequence: int = -1
+var _stagger_accumulated: float = 0.0
+
+# Aviso visual.
+var _tell_time: float = 0.0
+var _tint_active: bool = false
 
 enum JumpState { NONE, WINDUP, AIRBORNE }
 ## Salto a una plataforma (cae junto al Player) o tajo vertical contra un
@@ -120,7 +231,9 @@ func _ready() -> void:
     add_to_group("boss")
     if counts_as_world1_boss:
         add_to_group("world1_boss")
-    _next_roll_threshold = attacks_before_roll
+    # Sin bloqueo al azar: la única defensa es la Guardia, que se anuncia.
+    defense_enabled = false
+    _next_ultimate_at = randi_range(ultimate_every_min, maxi(ultimate_every_max, ultimate_every_min))
     # Las one-way solo frenan desde arriba: caminar por debajo o saltar a
     # través de ellas sigue igual que antes.
     if use_platforms:
@@ -145,140 +258,201 @@ func _update_boss_phase() -> void:
         next_phase = 2
 
     if next_phase != boss_phase:
+        var rising := next_phase > boss_phase
         boss_phase = next_phase
         phase_changed.emit(boss_phase)
+        if rising and not dead and current_health > 0.0:
+            _roar_pending = roar_time > 0.0
+            if boss_phase >= 3:
+                # El primer Ultimate llega pronto, tras un movimiento.
+                _moves_since_ultimate = maxi(_next_ultimate_at - 1, 0)
 
 
-func _select_attack_animation() -> StringName:
-    _update_boss_phase()
+# --- Elección de movimientos -------------------------------------------------
 
-    # Ultimate solo entra en fase 3 y nunca dos veces casi seguidas.
+## Escoge el siguiente movimiento por la situación: distancia, si el Player
+## está arriba en una plataforma y la fase. Nunca tres veces seguidas el mismo.
+func _choose_move(target_above: bool) -> StringName:
     if (
         boss_phase >= 3
-        and _attacks_since_ultimate >= min_attacks_between_ultimates
-        and randf() <= ultimate_chance
+        and not _chain_follow
+        and _moves_since_ultimate >= _next_ultimate_at
+        and is_on_floor()
+        and not _is_on_one_way_platform()
     ):
-        _attacks_since_ultimate = 0
-        _last_attack = &"ultimate"
-        return _last_attack
+        return MOVE_ULTIMATE
 
-    var pool: Array[StringName] = [&"attack", &"attack2"]
-    if boss_phase >= 2:
-        pool.append(&"attack rapido")
+    var distance := absf(_target.global_position.x - _body_global_x())
+    var weights := {}
+    if target_above:
+        weights = {MOVE_PICADO: 6.0}
+    elif distance < NEAR_DISTANCE:
+        weights = {MOVE_TAJO: 5.0, MOVE_RODADA: 3.0, MOVE_PICADO: 1.0}
+    elif distance < FAR_DISTANCE:
+        weights = {MOVE_TAJO: 2.0, MOVE_EMBESTIDA: 2.0, MOVE_PICADO: 3.0, MOVE_RODADA: 2.0}
+    else:
+        weights = {MOVE_EMBESTIDA: 5.0, MOVE_PICADO: 2.0, MOVE_TAJO: 1.0}
 
-    # Elección al azar para que el patrón no sea un ciclo fijo; repetir el
-    # mismo golpe es posible pero poco frecuente.
-    if randf() > repeat_attack_chance:
-        pool.erase(_last_attack)
+    if boss_phase < 2:
+        weights.erase(MOVE_RODADA)
+    # Sin repetir tres veces: si los dos últimos son iguales, ese no vale.
+    if _recent_moves.size() >= 2 and _recent_moves[-1] == _recent_moves[-2]:
+        if weights.size() > 1:
+            weights.erase(_recent_moves[-1])
 
-    _attacks_since_ultimate += 1
-    _last_attack = pool.pick_random()
-    return _last_attack
+    var total := 0.0
+    for move: StringName in weights:
+        total += float(weights[move])
+    var pick := randf() * total
+    for move: StringName in weights:
+        pick -= float(weights[move])
+        if pick <= 0.0:
+            return move
+    return weights.keys()[0]
 
 
-func _start_enemy_attack(animation_name: StringName) -> void:
-    # Desde fase 2 el Capitán ejecuta las animaciones de ataque con mayor
-    # velocidad. Ajustamos también el temporizador interno para que la ventana
-    # de daño y el final del ataque sigan sincronizados con los frames.
-    super._start_enemy_attack(animation_name)
-    if _current_attack_animation != animation_name or _attack_time_left <= 0.0:
+## Al empezar un movimiento nuevo (no uno de cadena) decide si encadena otros.
+func _roll_chain(move: StringName) -> void:
+    _chain_left = 0
+    if move == MOVE_ULTIMATE:
         return
-
-    if animation_name == &"ultimate":
-        GameAudio.for_actor(&"jefe_ultimate", self, 1.0, -7.0)
-    var speed_scale := _attack_speed_scale_for_phase()
-    sprite.speed_scale = speed_scale
-    _attack_total_time /= speed_scale
-    _attack_time_left /= speed_scale
+    if boss_phase >= 3 and randf() <= phase_3_chain_chance:
+        _chain_left = randi_range(1, maxi(phase_3_max_chain - 1, 1))
+    elif boss_phase == 2 and randf() <= phase_2_chain_chance:
+        _chain_left = 1
 
 
-func _attack_speed_scale_for_phase() -> float:
+## Un movimiento terminó: o sigue la cadena o empieza la ventana de castigo.
+func _finish_move(move: StringName) -> void:
+    _recent_moves.append(move)
+    while _recent_moves.size() > 2:
+        _recent_moves.pop_front()
+    if move == MOVE_ULTIMATE:
+        _moves_since_ultimate = 0
+        _next_ultimate_at = randi_range(ultimate_every_min, maxi(ultimate_every_max, ultimate_every_min))
+    elif move != MOVE_GUARDIA:
+        _moves_since_ultimate += 1
+
+    _planned_move = &""
+    if _chain_left > 0 and move != MOVE_GUARDIA:
+        _chain_left -= 1
+        _chain_follow = true
+        _set_recovery(0.08)
+    else:
+        _chain_left = 0
+        _chain_follow = false
+        _set_recovery(_recovery_for(move))
+
+
+func _set_recovery(seconds: float) -> void:
+    _recovery_left = seconds
+    _attack_cooldown_left = seconds
+
+
+func _recovery_for(move: StringName) -> float:
+    var base := recovery_tajo
+    match move:
+        MOVE_EMBESTIDA:
+            base = recovery_embestida
+        MOVE_PICADO:
+            base = recovery_picado
+        MOVE_RODADA:
+            base = recovery_rodada
+        MOVE_GUARDIA:
+            base = recovery_guardia
+        MOVE_ULTIMATE:
+            base = recovery_ultimate
     if boss_phase >= 3:
-        return phase_3_attack_speed_scale
+        base *= phase_3_recovery_scale
+    return base
+
+
+## Las fases altas reaccionan antes a un Player en otra plataforma.
+func _phase_cooldown_multiplier() -> float:
+    if boss_phase >= 3:
+        return 0.7
     if boss_phase >= 2:
-        return phase_2_attack_speed_scale
+        return 0.85
     return 1.0
 
 
-func take_player_attack_from(
-    source_global_position: Vector2,
-    amount: float,
-    player_attack_animation: StringName,
-    player_attack_sequence: int
-) -> bool:
-    var accepted := super.take_damage_from(source_global_position, amount)
-    if accepted and not dead:
-        _register_basic_player_attack(player_attack_animation, player_attack_sequence)
-    return accepted
+func _scaled_tell(seconds: float) -> float:
+    if boss_phase >= 3:
+        return maxf(seconds * phase_3_tell_scale, min_tell)
+    return maxf(seconds, min_tell)
 
 
-func take_player_continuous_attack_from(
-    source_global_position: Vector2,
-    amount: float,
-    player_attack_animation: StringName,
-    player_attack_sequence: int
-) -> bool:
-    var accepted := super.take_continuous_damage_from(source_global_position, amount)
-    if accepted and not dead:
-        _register_basic_player_attack(player_attack_animation, player_attack_sequence)
-    return accepted
+## Limpia lo que estuviera a medias (parry, aturdimiento, rugido).
+func _reset_move_flow() -> void:
+    _planned_move = &""
+    _chain_left = 0
+    _chain_follow = false
+    _queued_attack = &""
+    _attack_move = &""
+    _end_own_move()
 
 
-func _register_basic_player_attack(animation_name: StringName, attack_sequence: int) -> void:
-    if animation_name not in [&"attack", &"attack 2", &"attack 3"]:
+# --- Ataques con animación (tajo, contra, contraataque y Ultimate) -----------
+
+func _begin_attack(animation_name: StringName, move: StringName, tell: float) -> void:
+    _next_attack_move = move
+    _next_attack_tell = tell
+    _start_enemy_attack(animation_name)
+
+
+## La base lo llama al tener al Player a tiro (persecución o acorralado): es
+## el Tajo.
+func _select_attack_animation() -> StringName:
+    _update_boss_phase()
+    if _planned_move == &"" and not _chain_follow:
+        _roll_chain(MOVE_TAJO)
+    _planned_move = &""
+    _chain_follow = false
+    _next_attack_move = MOVE_TAJO
+    _next_attack_tell = tell_tajo
+    return &"attack"
+
+
+func _start_enemy_attack(animation_name: StringName) -> void:
+    var move := _next_attack_move if _next_attack_move != &"" else MOVE_TAJO
+    var tell := _next_attack_tell
+    _next_attack_move = &""
+    _next_attack_tell = 0.0
+    var previous_move := _attack_move
+    _attack_move = move
+    _idle_time = 0.0
+    super._start_enemy_attack(animation_name)
+    if _current_attack_animation != animation_name or _attack_time_left <= 0.0:
+        _attack_move = previous_move
         return
-    if attack_sequence == _last_registered_player_attack_sequence:
+
+    sprite.speed_scale = 1.0
+    if animation_name == &"ultimate":
+        GameAudio.for_actor(&"jefe_ultimate", self, 1.0, -7.0)
+    # Aviso: quieto en el primer cuadro hasta cumplir el tiempo del aviso (la
+    # base solo lo hace con los enemigos que no son jefes).
+    if tell <= 0.0:
         return
-
-    _last_registered_player_attack_sequence = attack_sequence
-
-    # Durante la propia inmunidad o su enfriamiento no acumulamos otro disparo
-    # anti-spam. Así el jefe no puede encadenar inmunidad de forma permanente.
-    if _spam_immunity_left > 0.0 or _spam_immunity_cooldown_left > 0.0:
+    var hold := maxf(_scaled_tell(tell) - _natural_attack_windup(animation_name), 0.0)
+    if hold <= 0.0:
         return
-
-    if _spam_detection_left <= 0.0:
-        _spam_basic_attack_count = 0
-        _spam_detection_left = spam_detection_window
-
-    _spam_basic_attack_count += 1
-    if _spam_basic_attack_count >= spam_basic_attacks_to_trigger:
-        _activate_spam_immunity()
-
-
-func _activate_spam_immunity() -> void:
-    _spam_basic_attack_count = 0
-    _spam_detection_left = 0.0
-    _spam_immunity_left = spam_immunity_duration
-    _spam_immunity_cooldown_left = spam_immunity_duration + spam_immunity_cooldown
-
-    _cancel_attack()
-    _roll_pending = false
-    _roll_time_left = 0.0
-    _disable_roll_player_passthrough()
-    _end_jump()
-    _defense_time_left = 0.0
-    velocity.x = 0.0
-    ai_state = AIState.DEFEND
-
-    if sprite.sprite_frames.has_animation(defense_animation):
-        _restart_if_exists(defense_animation)
-    else:
-        _play_if_exists(&"idle")
+    _attack_hold_total = hold
+    _attack_hold_left = hold
+    sprite.pause()
+    _attack_total_time += hold
+    _attack_time_left = _attack_total_time
 
 
 func _damage_for_attack(animation_name: StringName) -> float:
     match animation_name:
-        &"attack":
-            return 0.75
-        &"attack2":
-            return 1.00
-        &"attack rapido":
-            return 0.75
         &"ultimate":
-            return 1.50
+            return damage_ultimate
+        &"attack rapido":
+            return damage_contra
         _:
-            return attack_damage
+            if _attack_move == MOVE_RODADA:
+                return damage_contra
+            return damage_tajo
 
 
 func _active_frame_range_for_attack(animation_name: StringName) -> Vector2i:
@@ -304,7 +478,7 @@ func _hitbox_size_for_attack(animation_name: StringName) -> Vector2:
         &"attack rapido":
             return Vector2(92.0, 58.0)
         &"ultimate":
-            return Vector2(170.0, 90.0)
+            return ultimate_band_size
         _:
             return attack_hitbox_size
 
@@ -312,7 +486,7 @@ func _hitbox_size_for_attack(animation_name: StringName) -> Vector2:
 func _hitbox_offset_for_attack(animation_name: StringName) -> Vector2:
     match animation_name:
         &"ultimate":
-            return Vector2(80.0, 38.0)
+            return ultimate_band_offset
         &"attack rapido":
             return Vector2(48.0, 38.0)
         &"attack2":
@@ -321,37 +495,31 @@ func _hitbox_offset_for_attack(animation_name: StringName) -> Vector2:
             return Vector2(40.0, 38.0)
 
 
-func _cooldown_for_attack(animation_name: StringName) -> float:
-    var base_cooldown := 0.75
-    match animation_name:
-        &"ultimate":
-            # Las Ultimates enemigas no tienen enfriamiento artificial.
-            base_cooldown = 0.0
-        &"attack rapido":
-            base_cooldown = 0.85
-
-    return base_cooldown * _phase_cooldown_multiplier()
+func _cooldown_for_attack(_animation_name: StringName) -> float:
+    # El castigo lo pone _finish_move al acabar el movimiento entero.
+    return 0.0
 
 
-func _phase_cooldown_multiplier() -> float:
-    if boss_phase >= 3:
-        return phase_3_cooldown_multiplier
-    if boss_phase >= 2:
-        return phase_2_cooldown_multiplier
-    return 1.0
-
-
-func _on_enemy_attack_finished(_animation_name: StringName) -> void:
+func _on_enemy_attack_finished(animation_name: StringName) -> void:
     sprite.speed_scale = 1.0
-    _attacks_since_roll += 1
-    if boss_phase >= 2 and _attacks_since_roll >= _next_roll_threshold:
-        _attacks_since_roll = 0
-        _roll_pending = true
-        _next_roll_threshold = maxi(
-            attacks_before_roll + randi_range(-roll_count_variation, roll_count_variation),
-            1
-        )
+    var move := _attack_move
+    _attack_move = &""
+    # Tajo doble desde la fase 2: el ascendente sigue al descendente.
+    if move == MOVE_TAJO and animation_name == &"attack" and boss_phase >= 2:
+        _queue_attack(&"attack2", MOVE_TAJO, tell_tajo_second)
+        return
+    _finish_move(move if move != &"" else MOVE_TAJO)
 
+
+func _queue_attack(animation_name: StringName, move: StringName, tell: float) -> void:
+    _queued_attack = animation_name
+    _queued_attack_move = move
+    _queued_attack_tell = tell
+    _attack_cooldown_left = 0.0
+    _recovery_left = 0.0
+
+
+# --- Bucle -------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
     # Si muere en el aire, cae durante la animación de muerte en vez de
@@ -365,115 +533,24 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-    if _spam_detection_left > 0.0:
-        _spam_detection_left = maxf(_spam_detection_left - delta, 0.0)
-        if _spam_detection_left <= 0.0:
-            _spam_basic_attack_count = 0
-
-    if _spam_immunity_left > 0.0:
-        _spam_immunity_left = maxf(_spam_immunity_left - delta, 0.0)
-
-    if _spam_immunity_cooldown_left > 0.0:
-        _spam_immunity_cooldown_left = maxf(_spam_immunity_cooldown_left - delta, 0.0)
-
-    # Aviso previo al Ultimate: el sprite parpadea en color durante el
-    # windup, hasta el primer frame que hace daño.
-    var warning := (
-        _current_attack_animation == &"ultimate"
-        and _attack_time_left > 0.0
-        and sprite.frame < _active_frame_range_for_attack(&"ultimate").x
-    )
-
-    if warning:
-        _ultimate_warning_active = true
-        _ultimate_warning_time += delta
-        var pulse := 0.5 + 0.5 * sin(_ultimate_warning_time * ultimate_warning_pulse_speed)
-        sprite.modulate = Color.WHITE.lerp(ultimate_warning_color, pulse)
-    elif _ultimate_warning_active:
-        _ultimate_warning_active = false
-        _ultimate_warning_time = 0.0
-        sprite.modulate = Color.WHITE
-
-
-func _process_special_state(delta: float) -> bool:
-    if _spam_immunity_left > 0.0:
-        velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * 2.0 * delta)
-        _play_if_exists(defense_animation)
-        return true
-
-    if _roll_time_left > 0.0:
-        _roll_time_left = maxf(_roll_time_left - delta, 0.0)
-        if _can_move_horizontally(_roll_direction):
-            velocity.x = _roll_direction * boss_roll_speed
-        else:
-            velocity.x = 0.0
-
-        if _roll_time_left <= 0.0:
-            velocity.x = 0.0
-            _disable_roll_player_passthrough()
-            _attack_cooldown_left = maxf(_attack_cooldown_left, 0.35)
-            _play_if_exists(&"idle")
-        return true
-
-    if _jump_state != JumpState.NONE:
-        return _process_jump(delta)
-
-    # El roll espera a que pise suelo (p. ej. si lo tocó en medio de un salto).
-    if not _roll_pending or not is_on_floor() or not sprite.sprite_frames.has_animation(&"roll"):
-        return false
-
-    _roll_pending = false
-    _roll_time_left = _animation_duration(&"roll")
-
-    # Si está cerca, rueda hacia el Player para atravesarlo y terminar a su
-    # espalda. Si está lejos, usa el roll para reposicionarse.
-    if is_instance_valid(_target):
-        var offset_x := _target.global_position.x - global_position.x
-        if absf(offset_x) <= 110.0:
-            _roll_direction = signf(offset_x)
-        else:
-            _roll_direction = signf(global_position.x - _target.global_position.x)
-        if is_zero_approx(_roll_direction):
-            _roll_direction = _facing_direction()
-        _enable_roll_player_passthrough()
-    else:
-        _roll_direction = _facing_direction()
-
-    _face_direction(_roll_direction)
-    sprite.play(&"roll")
-    return true
-
-
-func receive_parry(stun_time: float) -> void:
-    # El Ultimate es ininterrumpible: el parry lo bloquea sin gastar guardia,
-    # pero Capitán no queda aturdido.
-    if _current_attack_animation == &"ultimate" and _attack_time_left > 0.0:
-        return
-    super.receive_parry(stun_time)
-
-
-func _cancel_attack() -> void:
-    super._cancel_attack()
-    sprite.speed_scale = 1.0
-
-
-func _cancel_special_state_on_hit() -> void:
-    _roll_pending = false
-    _roll_time_left = 0.0
-    _disable_roll_player_passthrough()
-    # Golpeado en el aire, sale despedido y cae donde le toque.
-    _end_jump()
-
-
-func _can_block_incoming() -> bool:
-    # No se cubre en el aire: pillarlo saltando es la recompensa.
-    if _jump_state != JumpState.NONE or not is_on_floor():
-        return false
-    return super._can_block_incoming()
+    _update_tint(delta)
 
 
 func _update_combat_timers(delta: float) -> void:
     super._update_combat_timers(delta)
+
+    if _recovery_left > 0.0:
+        _recovery_left = maxf(_recovery_left - delta, 0.0)
+
+    _release_passthrough_when_clear()
+
+    if _guard_window_left > 0.0:
+        _guard_window_left = maxf(_guard_window_left - delta, 0.0)
+        if _guard_window_left <= 0.0:
+            _guard_hit_count = 0
+
+    if _guard_cooldown_left > 0.0:
+        _guard_cooldown_left = maxf(_guard_cooldown_left - delta, 0.0)
 
     if _jump_cooldown_left > 0.0:
         _jump_cooldown_left = maxf(_jump_cooldown_left - delta, 0.0)
@@ -484,20 +561,636 @@ func _update_combat_timers(delta: float) -> void:
             set_collision_mask_value(one_way_collision_layer, true)
 
 
-func _play_movement_animation() -> void:
-    if not is_on_floor() and _play_air_animation():
-        return
-    super._play_movement_animation()
+func _process_special_state(delta: float) -> bool:
+    if _move != &"":
+        return _process_own_move(delta)
+
+    if _jump_state != JumpState.NONE:
+        return _process_jump(delta)
+
+    if _attack_time_left > 0.0:
+        _idle_time = 0.0
+        return false
+
+    # De pie sobre la cabeza del Player: lo atraviesa y cae a su lado.
+    if _standing_on_target():
+        _enable_roll_player_passthrough()
+        return false
+
+    if _roar_pending and is_on_floor():
+        _start_roar()
+        return true
+
+    if _queued_attack != &"" and is_on_floor():
+        var animation_name := _queued_attack
+        _queued_attack = &""
+        if is_instance_valid(_target):
+            _face_direction(_normalized_direction(_target.global_position.x - _body_global_x()))
+        # El segundo golpe da un paso adelante, para no quedarse corto.
+        velocity.x = _facing_direction() * 140.0
+        _begin_attack(animation_name, _queued_attack_move, _queued_attack_tell)
+    return false
 
 
-## Plataformas: el Capitán sube a donde está el Player, baja de una one-way o
-## sigue la persecución normal si están al mismo nivel.
+## Persecución: escoge movimiento cuando acaba el castigo. El Tajo se hace
+## andando hasta tenerlo a tiro (lo lanza la base); los demás empiezan desde
+## donde está.
 func _chase_target(delta: float) -> void:
+    if not is_instance_valid(_target):
+        super._chase_target(delta)
+        return
+
+    if _recovery_left > 0.0:
+        _idle_time = 0.0
+        _hold_position(delta)
+        return
+
+    if not is_on_floor():
+        _play_air_animation()
+        return
+
+    _idle_time += delta
+    if _idle_time >= stall_time:
+        _idle_time = 0.0
+        if _unstick():
+            return
+
+    if _target_on_head():
+        # Rueda hacia un lado para sacárselo de encima; cae junto a él.
+        _planned_move = &""
+        var side := _facing_direction()
+        if not _can_move_horizontally(side):
+            side = -side
+        _move_direction = side
+        _begin_own_move(MOVE_RODADA, _scaled_tell(tell_rodada))
+        _hold_frame(&"roll", 0)
+        return
+
+    var rise := global_position.y - _target.global_position.y
+    var target_above := use_platforms and rise > platform_min_rise and _is_target_settled()
+
+    if _planned_move == &"" and _attack_cooldown_left <= 0.0:
+        _update_boss_phase()
+        _planned_move = _choose_move(target_above)
+        _plan_age = 0.0
+        if not _chain_follow:
+            _roll_chain(_planned_move)
+    _plan_age += delta
+
+    match _planned_move:
+        MOVE_ULTIMATE:
+            _planned_move = &""
+            _chain_follow = false
+            velocity.x = 0.0
+            _begin_attack(&"ultimate", MOVE_ULTIMATE, 0.0)
+            return
+        MOVE_EMBESTIDA:
+            if _start_own_move(MOVE_EMBESTIDA):
+                return
+            _planned_move = MOVE_TAJO
+        MOVE_PICADO:
+            if _start_own_move(MOVE_PICADO):
+                return
+            # Sin sitio para el salto: sube andando y saltando, como antes.
+            _planned_move = MOVE_TAJO
+        MOVE_RODADA:
+            if _start_own_move(MOVE_RODADA):
+                return
+            _planned_move = MOVE_TAJO
+
+    if _planned_move == MOVE_TAJO and _plan_age > tajo_approach_timeout and not target_above:
+        # El Player se aleja: deja el tajo y elige de nuevo (a esa distancia,
+        # casi siempre la Embestida o el Picado).
+        _planned_move = &""
+        return
+
     if use_platforms and _navigate_platforms(delta):
         return
     super._chase_target(delta)
 
 
+# --- Movimientos propios -----------------------------------------------------
+
+func _start_own_move(move: StringName) -> bool:
+    if not is_instance_valid(_target):
+        return false
+    var side := _normalized_direction(_target.global_position.x - _body_global_x())
+    match move:
+        MOVE_EMBESTIDA:
+            if not _can_move_horizontally(side):
+                return false
+            _move_direction = side
+            _begin_own_move(move, _scaled_tell(tell_embestida))
+            _hold_frame(&"attack rapido", 0)
+        MOVE_PICADO:
+            if not _plan_dive():
+                return false
+            _begin_own_move(move, dive_crouch_time)
+            _hold_frame(&"roll", 0)
+        MOVE_RODADA:
+            _move_direction = side
+            _begin_own_move(move, _scaled_tell(tell_rodada))
+            _hold_frame(&"roll", 0)
+        _:
+            return false
+    _face_direction(side)
+    _planned_move = &""
+    _chain_follow = false
+    return true
+
+
+## Lleva demasiado sin poder hacer nada: baja de la one-way, salta hacia el
+## Player o rueda hacia él para cambiar de sitio.
+func _unstick() -> bool:
+    _planned_move = &""
+    _chain_follow = false
+    if _is_on_one_way_platform():
+        _start_drop_through()
+        return true
+    _jump_cooldown_left = 0.0
+    if _try_start_jump():
+        return true
+    var side := _normalized_direction(_target.global_position.x - _body_global_x())
+    if not _can_move_horizontally(side):
+        side = -side
+        if not _can_move_horizontally(side):
+            return false
+    _move_direction = side
+    _begin_own_move(MOVE_RODADA, _scaled_tell(tell_rodada))
+    _hold_frame(&"roll", 0)
+    return true
+
+
+func _begin_own_move(move: StringName, tell: float) -> void:
+    _idle_time = 0.0
+    _move = move
+    _move_state = MoveState.TELL
+    _move_time_left = tell
+    _move_elapsed = 0.0
+    _attack_hit_targets.clear()
+    velocity.x = 0.0
+    ai_state = AIState.ATTACK
+
+
+func _end_own_move() -> void:
+    _move = &""
+    _move_state = MoveState.NONE
+    _move_time_left = 0.0
+    # El paso a través del Player se suelta cuando ya no se solapan
+    # (_release_passthrough_when_clear), para no quedar uno encima del otro.
+    if sprite.speed_scale != 1.0:
+        sprite.speed_scale = 1.0
+
+
+func _hold_frame(animation_name: StringName, frame: int) -> void:
+    if not sprite.sprite_frames.has_animation(animation_name):
+        return
+    sprite.animation = animation_name
+    sprite.frame = mini(frame, sprite.sprite_frames.get_frame_count(animation_name) - 1)
+    sprite.pause()
+
+
+func _process_own_move(delta: float) -> bool:
+    _move_elapsed += delta
+    _move_time_left -= delta
+    match _move:
+        MOVE_RUGIDO, MOVE_ATURDIDO:
+            velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * 2.0 * delta)
+            if _move_time_left <= 0.0:
+                _end_own_move()
+                _set_recovery(0.25)
+            return true
+        MOVE_GUARDIA:
+            velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * 2.0 * delta)
+            if _move_time_left <= 0.0:
+                _end_own_move()
+                _play_if_exists(&"idle")
+                _finish_move(MOVE_GUARDIA)
+            return true
+        MOVE_EMBESTIDA:
+            return _process_dash(delta)
+        MOVE_PICADO:
+            return _process_dive(delta)
+        MOVE_RODADA:
+            return _process_roll()
+    _end_own_move()
+    return false
+
+
+func _process_dash(delta: float) -> bool:
+    if _move_state == MoveState.TELL:
+        velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * 2.0 * delta)
+        if _move_time_left > 0.0:
+            return true
+        _move_state = MoveState.ACTIVE
+        _move_time_left = dash_max_time
+        var target_x := _target.global_position.x if is_instance_valid(_target) else _body_global_x()
+        _dash_end_x = target_x + _move_direction * dash_overshoot
+        _enable_roll_player_passthrough()
+        if sprite.sprite_frames.has_animation(&"attack rapido"):
+            sprite.play(&"attack rapido")
+            sprite.frame = 7
+        GameAudio.for_actor(&"dash", self, 0.8, -8.0)
+
+    var passed := (_body_global_x() - _dash_end_x) * _move_direction >= 0.0
+    if _move_time_left <= 0.0 or passed or not _can_move_horizontally(_move_direction):
+        velocity.x = 0.0
+        _end_own_move()
+        _play_if_exists(&"idle")
+        _finish_move(MOVE_EMBESTIDA)
+        return true
+
+    velocity.x = _move_direction * dash_speed
+    _strike(Vector2(64.0, 48.0), Vector2(20.0, 40.0), damage_embestida)
+    return true
+
+
+## Calcula el salto hasta flotar sobre el Player. Prueba alturas más bajas si
+## el techo no deja.
+func _plan_dive() -> bool:
+    var target_x := _target.global_position.x
+    var surface_y := _surface_y_below(_target.global_position, 160.0)
+    if is_nan(surface_y):
+        return false
+    var feet_y := global_position.y + _collision_foot_y()
+    for above: float in [dive_height, dive_height * 0.75, dive_height * 0.55, 40.0]:
+        var height := feet_y - (surface_y - above)
+        if height <= 16.0:
+            continue
+        var launch_speed := sqrt(2.0 * gravity * height)
+        var rise_time := launch_speed / gravity
+        var horizontal_speed := (target_x - _body_global_x()) / rise_time
+        if absf(horizontal_speed) > dive_horizontal_speed:
+            continue
+        var leap := Vector2(horizontal_speed, -launch_speed)
+        if not _jump_path_clear(global_position, leap, rise_time):
+            continue
+        _leap_velocity = leap
+        _move_direction = _normalized_direction(target_x - _body_global_x())
+        return true
+    return false
+
+
+func _process_dive(delta: float) -> bool:
+    match _move_state:
+        MoveState.TELL:
+            velocity.x = move_toward(velocity.x, 0.0, horizontal_deceleration * 2.0 * delta)
+            if _move_time_left > 0.0:
+                return true
+            if not is_on_floor():
+                _end_own_move()
+                _finish_move(MOVE_PICADO)
+                return false
+            _move_state = MoveState.ACTIVE
+            _move_time_left = 1.2
+            velocity = _leap_velocity
+            _play_if_exists(&"jump")
+            GameAudio.for_actor(&"salto", self, 0.8, -10.0)
+            return true
+        MoveState.ACTIVE:
+            velocity.x = _leap_velocity.x
+            if velocity.y >= 0.0 or _move_time_left <= 0.0:
+                _move_state = MoveState.HANG
+                _move_time_left = _scaled_tell(tell_picado)
+                velocity = Vector2.ZERO
+                if is_instance_valid(_target):
+                    _face_direction(_normalized_direction(_target.global_position.x - _body_global_x()))
+                _hold_frame(&"fall", 0)
+            return true
+        MoveState.HANG:
+            velocity = Vector2.ZERO
+            if _move_time_left > 0.0:
+                return true
+            _move_state = MoveState.DIVE
+            _move_time_left = 1.5
+            # Cae a través del Player: si no, se queda de pie en su cabeza.
+            _enable_roll_player_passthrough()
+            _play_if_exists(&"fall")
+            return true
+        MoveState.DIVE:
+            velocity = Vector2(0.0, dive_speed)
+            _strike(Vector2(40.0, 52.0), Vector2(0.0, 42.0), damage_picado)
+            if (is_on_floor() and _move_elapsed > 0.05) or _move_time_left <= 0.0:
+                velocity = Vector2.ZERO
+                _end_own_move()
+                _play_if_exists(&"idle")
+                GameAudio.for_actor(&"aterrizaje", self, 0.75, -6.0)
+                _shake_camera(2.0, 0.2)
+                _finish_move(MOVE_PICADO)
+            return true
+    return true
+
+
+func _process_roll() -> bool:
+    if _move_state == MoveState.TELL:
+        velocity.x = 0.0
+        if _move_time_left > 0.0:
+            return true
+        _move_state = MoveState.ACTIVE
+        _move_time_left = _animation_duration(&"roll")
+        _enable_roll_player_passthrough()
+        sprite.play(&"roll")
+        GameAudio.for_actor(&"rodar", self, 0.85, -10.0)
+
+    if _move_time_left > 0.0:
+        velocity.x = _move_direction * boss_roll_speed if _can_move_horizontally(_move_direction) else 0.0
+        return true
+
+    # Acaba a la espalda del Player: se gira y lanza el tajo de la contra.
+    velocity.x = 0.0
+    _end_own_move()
+    _queue_attack(&"attack", MOVE_RODADA, tell_contra)
+    return true
+
+
+func _standing_on_target() -> bool:
+    if not is_instance_valid(_target) or _roll_collision_exception_active:
+        return false
+    for i in get_slide_collision_count():
+        var collision := get_slide_collision(i)
+        if collision.get_collider() == _target and collision.get_normal().y < -0.5:
+            return true
+    return false
+
+
+func _release_passthrough_when_clear() -> void:
+    if not _roll_collision_exception_active or _move != &"":
+        return
+    if not is_instance_valid(_target) or not (_target is PhysicsBody2D):
+        _disable_roll_player_passthrough()
+        return
+    if _contact_area != null and _contact_area.overlaps_body(_target):
+        return
+    _disable_roll_player_passthrough()
+
+
+## El Player de pie sobre su cabeza: lo llevaría encima como una plataforma.
+func _target_on_head() -> bool:
+    if not (_target is CharacterBody2D) or not (_target as CharacterBody2D).is_on_floor():
+        return false
+    if _roll_collision_exception_active:
+        return false
+    var top_y := global_position.y + _collision_foot_y() - _shape_half_height(body_collision.shape) * 2.0
+    var target_body := _target as CharacterBody2D
+    var target_feet := target_body.global_position.y + _target_feet_offset()
+    return absf(target_feet - top_y) <= 6.0 and absf(_target.global_position.x - _body_global_x()) < 24.0
+
+
+func _target_feet_offset() -> float:
+    var shape_node := _target.get_node_or_null("CollisionShape2D") as CollisionShape2D
+    if shape_node == null or shape_node.shape == null:
+        return 0.0
+    return shape_node.position.y + _shape_half_height(shape_node.shape)
+
+
+func _start_roar() -> void:
+    _roar_pending = false
+    _stagger_accumulated = 0.0
+    _cancel_attack()
+    _reset_move_flow()
+    _end_jump()
+    _move = MOVE_RUGIDO
+    _move_state = MoveState.ACTIVE
+    _move_time_left = roar_time
+    _move_elapsed = 0.0
+    velocity.x = 0.0
+    _restart_if_exists(defense_animation)
+    _shake_camera(3.0, 0.4)
+
+
+func _start_stagger() -> void:
+    _stagger_accumulated = 0.0
+    _cancel_attack()
+    _reset_move_flow()
+    _end_jump()
+    _move = MOVE_ATURDIDO
+    _move_state = MoveState.ACTIVE
+    _move_time_left = stagger_time
+    _move_elapsed = 0.0
+    velocity.x = 0.0
+    _restart_if_exists(_hurt_animation_name())
+    UnderkingdomCombatFX.guard_break(self, sprite)
+    GameAudio.for_actor(&"guardia_rota", self, 0.8, -9.0)
+
+
+func _start_guard() -> void:
+    _guard_hit_count = 0
+    _guard_window_left = 0.0
+    _guard_cooldown_left = guard_cooldown
+    _cancel_attack()
+    _reset_move_flow()
+    _move = MOVE_GUARDIA
+    _move_state = MoveState.ACTIVE
+    _move_time_left = guard_time
+    _move_elapsed = 0.0
+    velocity.x = 0.0
+    if is_instance_valid(_target):
+        _face_direction(_normalized_direction(_target.global_position.x - _body_global_x()))
+    _restart_if_exists(defense_animation)
+    GameAudio.for_actor(&"defensa", self, 0.82, -15.0)
+
+
+## Golpe a la guardia: lo para y contraataca al momento.
+func _block_with_guard() -> void:
+    UnderkingdomCombatFX.block_spark(self, sprite)
+    GameAudio.for_actor(&"bloqueo", self, 0.83, -10.0)
+    _end_own_move()
+    if is_instance_valid(_target):
+        _face_direction(_normalized_direction(_target.global_position.x - _body_global_x()))
+    _begin_attack(&"attack rapido", MOVE_GUARDIA, 0.0)
+
+
+## Daña con una caja propia (Embestida, Picado). Un golpe por movimiento.
+func _strike(size: Vector2, offset: Vector2, damage: float) -> void:
+    if _attack_hitbox == null or _attack_shape == null:
+        return
+    _attack_shape.size = size
+    _attack_hitbox.position = Vector2(_body_center_x() + offset.x * _facing_direction(), offset.y)
+    for body in _attack_hitbox.get_overlapping_bodies():
+        if body == self or not body.is_in_group(target_group):
+            continue
+        if UnderkingdomSafeZone.shelters(body):
+            continue
+        var body_id := body.get_instance_id()
+        if _attack_hit_targets.has(body_id):
+            continue
+        if body.has_method("take_damage_from"):
+            var result: Variant = body.call("take_damage_from", global_position, damage)
+            if typeof(result) != TYPE_BOOL or bool(result):
+                _attack_hit_targets.append(body_id)
+
+
+func _shake_camera(strength: float, duration: float) -> void:
+    var camera := get_viewport().get_camera_2d()
+    if camera != null and camera.has_method("shake"):
+        camera.call("shake", strength, duration)
+
+
+# --- Daño recibido -----------------------------------------------------------
+
+func take_player_attack_from(
+    source_global_position: Vector2,
+    amount: float,
+    _player_attack_animation: StringName,
+    player_attack_sequence: int
+) -> bool:
+    var accepted := take_damage_from(source_global_position, amount)
+    if accepted and not dead:
+        _register_player_hit(player_attack_sequence)
+    return accepted
+
+
+func take_player_continuous_attack_from(
+    source_global_position: Vector2,
+    amount: float,
+    _player_attack_animation: StringName,
+    player_attack_sequence: int
+) -> bool:
+    var accepted := take_continuous_damage_from(source_global_position, amount)
+    if accepted and not dead:
+        _register_player_hit(player_attack_sequence)
+    return accepted
+
+
+func take_damage(
+    amount: float,
+    source_global_position: Vector2 = Vector2.ZERO,
+    apply_knockback: bool = false
+) -> bool:
+    if dead or amount <= 0.0 or _invulnerability_left > 0.0 or _is_special_invulnerable():
+        return false
+    if _move == MOVE_GUARDIA:
+        _invulnerability_left = invulnerability_time
+        _block_with_guard()
+        return true
+    var health_before := current_health
+    var accepted := super.take_damage(amount, source_global_position, apply_knockback)
+    _count_stagger(health_before)
+    return accepted
+
+
+func take_continuous_damage_from(source_global_position: Vector2, amount: float) -> bool:
+    if dead or amount <= 0.0 or _is_special_invulnerable():
+        return false
+    if _move == MOVE_GUARDIA:
+        _block_with_guard()
+        return true
+    var health_before := current_health
+    var accepted := super.take_continuous_damage_from(source_global_position, amount)
+    _count_stagger(health_before)
+    return accepted
+
+
+func _count_stagger(health_before: float) -> void:
+    if dead or current_health >= health_before:
+        return
+    _stagger_accumulated += health_before - current_health
+    if _stagger_accumulated >= stagger_damage and not _roar_pending and _move != MOVE_RUGIDO:
+        _start_stagger()
+
+
+## Cada animación de tajo del Player cuenta una vez. Desde la fase 2, varios
+## seguidos lo hacen cubrirse (la Guardia), salvo en mitad de un movimiento.
+func _register_player_hit(attack_sequence: int) -> void:
+    if attack_sequence == _last_registered_player_attack_sequence:
+        return
+    _last_registered_player_attack_sequence = attack_sequence
+    if boss_phase < 2 or _guard_cooldown_left > 0.0:
+        return
+    if _guard_window_left <= 0.0:
+        _guard_hit_count = 0
+        _guard_window_left = guard_hit_window
+    _guard_hit_count += 1
+    if _guard_hit_count < guard_hits_to_trigger:
+        return
+    var busy := (
+        _move != &""
+        or _jump_state != JumpState.NONE
+        or _attack_time_left > 0.0
+        or not is_on_floor()
+    )
+    if not busy:
+        _start_guard()
+
+
+## Los golpes del Player no lo interrumpen: solo el aturdimiento y el parry.
+func _resists_stun() -> bool:
+    return true
+
+
+func _can_block_incoming() -> bool:
+    return false
+
+
+func receive_parry(stun_time: float) -> void:
+    # El Ultimate es ininterrumpible: el parry lo bloquea sin gastar guardia,
+    # pero Capitán no queda aturdido.
+    if _current_attack_animation == &"ultimate" and _attack_time_left > 0.0:
+        return
+    super.receive_parry(stun_time)
+    _set_recovery(0.0)
+
+
+func _cancel_attack() -> void:
+    super._cancel_attack()
+    sprite.speed_scale = 1.0
+
+
+func _cancel_special_state_on_hit() -> void:
+    _reset_move_flow()
+    # Golpeado en el aire, sale despedido y cae donde le toque.
+    _end_jump()
+
+
+## No daña por contacto en su castigo, aturdido, rugiendo, cubierto ni
+## rodando: la ventana para castigarlo tiene que ser segura.
+func _can_deal_contact_damage() -> bool:
+    if not super._can_deal_contact_damage():
+        return false
+    if _recovery_left > 0.0:
+        return false
+    return _move not in [MOVE_RUGIDO, MOVE_ATURDIDO, MOVE_GUARDIA, MOVE_RODADA]
+
+
+# --- Aviso visual ------------------------------------------------------------
+
+func _update_tint(delta: float) -> void:
+    var color := Color.WHITE
+    var pulse := false
+    if _move == MOVE_GUARDIA:
+        color = guard_color
+    elif _move == MOVE_RUGIDO:
+        color = ultimate_warning_color
+        pulse = true
+    elif _move != &"" and _move_state in [MoveState.TELL, MoveState.HANG]:
+        color = tell_color
+        pulse = true
+    elif _current_attack_animation == &"ultimate" and _attack_time_left > 0.0:
+        if sprite.frame < _active_frame_range_for_attack(&"ultimate").x:
+            color = ultimate_warning_color
+            pulse = true
+    elif _attack_time_left > 0.0 and _attack_hold_left > 0.0:
+        color = tell_color
+        pulse = true
+
+    if color == Color.WHITE:
+        if _tint_active:
+            _tint_active = false
+            _tell_time = 0.0
+            sprite.modulate = Color.WHITE
+        return
+
+    _tint_active = true
+    if pulse:
+        _tell_time += delta
+        var amount := 0.5 + 0.5 * sin(_tell_time * tell_pulse_speed)
+        sprite.modulate = Color.WHITE.lerp(color, amount)
+    else:
+        sprite.modulate = color
+
+
+## Plataformas: el Capitán sube a donde está el Player, baja de una one-way o
+## sigue la persecución normal si están al mismo nivel (lo llama _chase_target).
 func _navigate_platforms(delta: float) -> bool:
     # En el aire (cayendo de una plataforma o tras un empujón) no decide nada:
     # conserva el impulso y espera a tocar suelo.
@@ -757,7 +1450,7 @@ func _try_air_slash() -> void:
         return
 
     _end_jump()
-    _start_enemy_attack(&"attack")
+    _begin_attack(&"attack", MOVE_TAJO, tell_contra)
 
 
 func _target_in_attack_reach(animation_name: StringName) -> bool:
@@ -801,19 +1494,18 @@ func _play_air_animation() -> bool:
 
 
 func _is_special_invulnerable() -> bool:
-    # Respuesta anti-spam: durante un intervalo breve no acepta ningún daño.
-    if _spam_immunity_left > 0.0:
+    # Rugido de cambio de fase.
+    if _move == MOVE_RUGIDO:
         return true
 
-    # Ultimate del jefe es ininterrumpible/invulnerable durante toda su ejecución.
+    # El Ultimate solo es invulnerable mientras avisa, no en todo el barrido.
     if _current_attack_animation == &"ultimate" and _attack_time_left > 0.0:
-        return true
+        return sprite.frame < _active_frame_range_for_attack(&"ultimate").x
 
-    # El roll solo protege durante la parte activa inicial, igual que el Player.
-    if _roll_time_left > 0.0:
+    # La rodada protege durante la parte activa inicial, igual que la del Player.
+    if _move == MOVE_RODADA and _move_state == MoveState.ACTIVE:
         var total := maxf(_animation_duration(&"roll"), 0.01)
-        var elapsed := total - _roll_time_left
-        return elapsed <= total * roll_invulnerability_ratio
+        return total - _move_time_left <= total * roll_invulnerability_ratio
 
     return false
 

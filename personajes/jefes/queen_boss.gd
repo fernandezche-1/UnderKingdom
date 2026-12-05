@@ -1,10 +1,11 @@
-extends UnderkingdomCaptainBoss
+extends UnderkingdomDuelBoss
 class_name UnderkingdomQueenBoss
 
-## La Reina, jefa de la mazmorra. Reutiliza la IA del Capitán (fases, roll,
-## anti spam, Ultimate con aviso) con los cuadros de golpe de su propio arte
-## (Water Priestess) y suma una curación: al entrar en fase 3 se cura una vez,
-## salvo que el Player la interrumpa golpeándola.
+## La Reina, jefa de la mazmorra. Reutiliza la IA de duelo que tenía el
+## Capitán antes de P83 (duel_boss.gd: fases, roll, anti spam, Ultimate con
+## aviso) con los cuadros de golpe de su propio arte (Water Priestess) y suma
+## una curación: al entrar en fase 3 se cura una vez, salvo que el Player la
+## interrumpa golpeándola.
 
 @export_category("Reina - Curación")
 @export var heal_animation: StringName = &"curacion"
