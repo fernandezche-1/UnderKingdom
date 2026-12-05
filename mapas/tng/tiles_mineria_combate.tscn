@@ -265,7 +265,7 @@ prompt_text = "E  Subir"
 
 [node name="Ambientacion" type="Node2D" parent="."]
 script = ExtResource("8_ambiente")
-ambient_color = Color(0.3, 0.28, 0.36, 1)
+ambient_color = Color(0.31, 0.28, 0.3, 1)
 player_light_radius = 112
 vignette_strength = 0.6
 

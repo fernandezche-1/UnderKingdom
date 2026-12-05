@@ -418,6 +418,7 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - gastar baja el número de golpe y 40 monedas suben en menos de 1 s.
   - Las que no se recogieron habían caído por una cornisa o a un pozo (en las minas, el pozo de 3 piezas junto al Kolbo8) o quedaban tras una pared: lo esperado.
 - Rompible y cofre de la zona de pruebas, 10 comprobaciones bien: la `LosaGolpeFinal` de la galería suelta sus 2 monedas con salto y van al Player; las del cofre caen donde antes, esperan sin el Player cerca y van a él cuando se acerca.
+- **Tinte:** capturas de las ocho zonas en su entrada, antes y después.
 - Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
 - Falta jugarlo a mano:
   - si el salto y el rebote se ven bien y si las monedas se pierden mucho por cornisas;
@@ -504,6 +505,7 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - zona de pruebas (sin oscuridad): las crestas, el pulso de la lava y los destellos y la ondulación del agua;
   - mazmorra, con el Player sobre el estanque de las filas 56-57: su reflejo sale al derecho, ondulando y sin pasarse de fuerte;
   - infierno, el lago de tres piezas de hondo de las filas 61-63: el pulso se ve en todo el lago. Que las filas de abajo se vean lavadas ya pasaba sin el shader.
+- **Tinte:** capturas de las ocho zonas en su entrada, antes y después.
 - Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
 - Falta jugarlo a mano:
   - si las crestas y el pulso de la lava distraen o se quedan cortos;
@@ -552,6 +554,7 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - Los tajos conectan; el arco sale en el cuadro del golpe, volteado solo en el ascendente, hacia donde mira el Player, normal con los harapos y largo con el soldado, y se borra; con el Fire Knight no sale.
   - Las chispas salen en cada golpe, hacia delante, en píxel entero, sobre el cuerpo del esqueleto y en su borde que mira al Player.
 - Capturas con el Movie Maker en la zona de pruebas: los dos tajos con los harapos y el soldado sobre el esqueleto. Las primeras chispas se perdían sobre el esqueleto blanco y el impacto azul: se hicieron más largas, más rápidas y amarillas más tiempo.
+- **Tinte:** capturas de las ocho zonas en su entrada, antes y después.
 - Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
 - Falta jugarlo a mano:
   - si el arco tapa demasiado al enemigo o se queda corto con el soldado;
@@ -586,11 +589,32 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
 - Exports, en el grupo "Temblor y polvo": `open_shake_time` (0 = sin temblor ni polvo) y `close_thud`.
 - Se ve en la galería, en el cuarto de la palanca y la barrera (y en el de los sellos), y en cada sala de jefe al entrar y al vencerlo.
 
+### El tinte de cada zona (`ambient_color` de cada `_combate`)
+
+- El color del `CanvasModulate` de la ambientación (`map_ambience.gd`, P31) va de frío arriba a cálido y rojizo abajo. Cada zona conserva el brillo que tenía (la misma luminancia, Rec. 709): solo cambia el tono, para que la dificultad de ver no cambie.
+
+| Zona | Antes | Ahora | Tono |
+|---|---|---|---|
+| Castillo | (0.5, 0.46, 0.6) | (0.44, 0.47, 0.64) | azul frío |
+| Cementerio | (0.42, 0.46, 0.6) | igual | azul frío (ya lo era) |
+| Calabozo | (0.44, 0.38, 0.56) | (0.38, 0.4, 0.57) | azul frío, menos violeta |
+| Minas | (0.3, 0.28, 0.36) | (0.31, 0.28, 0.3) | neutro, algo terroso |
+| Mazmorra | (0.44, 0.38, 0.56) | (0.45, 0.38, 0.5) | violeta con menos azul |
+| Ruina | (0.5, 0.6, 0.75) | igual | azul hielo: es su tema (`[P6]`), la excepción |
+| Profundidades | (0.62, 0.5, 0.5) | (0.66, 0.5, 0.41) | ámbar |
+| Infierno | (0.62, 0.5, 0.5) | (0.77, 0.46, 0.42) | rojizo |
+
+- La viñeta de las profundidades y el infierno pasa del violeta casi negro de siempre a rojo oscuro (`vignette_color` (0.05, 0.02, 0.01) y (0.08, 0.01, 0.01)).
+- Solo cambian esas líneas de las `_combate`; las bases, las luces y el resto de la ambientación siguen igual.
+- Para ajustar una zona se cambia su `ambient_color` en el nodo `Ambientacion` de su `_combate`.
+
 ### Pruebas
 
 - **Escombros:** prueba sin ventana con 97 comprobaciones bien: en el calabozo, las profundidades y el cementerio (estatua y losa), salen los 10 trozos dentro del dibujo, van hacia el lado contrario al Player, se posan todos en píxel entero con el borde de abajo justo en el suelo y se borran. Capturas en el calabozo y las profundidades: los trozos salen tras la nube y quedan en el suelo.
 - **Puertas:** prueba sin ventana con 21 comprobaciones bien: la reja de la palanca de la galería suelta la nube y siete granos al abrirse, tiembla de lado en píxel entero sin desvanecerse, vuelve a su sitio, se oculta y queda sin colisión; los granos se borran; al cerrarse, nada al empezar y el golpe al final (temblor, nube y tres granos); cerrar lo cerrado y abrir sin animar no sueltan polvo; la puerta de hielo de la ruina se derrite sin temblor ni polvo. Capturas de la reja de la galería al abrirse y al cerrarse.
+- **Tinte:** capturas de las ocho zonas en su entrada, antes y después.
 - Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
 - Falta jugarlo a mano:
   - si los trozos se ven en las zonas oscuras y si son pocos o muchos;
-  - si el temblor de las puertas se nota y si el polvo de las salas de jefe distrae al empezar la pelea.
+  - si el temblor de las puertas se nota y si el polvo de las salas de jefe distrae al empezar la pelea;
+  - el tinte al bajar de zona en zona, y si el rojo del infierno cansa o tapa a los enemigos rojos.
