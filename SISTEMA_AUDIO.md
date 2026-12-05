@@ -55,6 +55,11 @@ El nombre del hablante distingue personajes que comparten el identificador gené
 
 Los WAV originales son PCM mono de 16 bits a 22 050 Hz. Godot importa el banco como PCM para conservar las muestras y evitar la codificación QOA durante la importación. La música, los ambientes, las vocalizaciones y los efectos originales se identifican como **mezcla provisional** hasta completar una escucha con el juego. Se crearon por síntesis a partir de osciladores, ruido filtrado y envolventes, sin muestras de otros videojuegos.
 
+**Bucles (2026-12-04).** La música se oía cortarse y volver a empezar, y llevaba un siseo de ruido blanco. Las pistas duraban 4 compases (de 6 a 13 s) y se apagaban 80 ms en cada extremo, y el ambiente 100 ms, así que cada vuelta tenía un bache de volumen. Ahora:
+- **Música.** Son 8 compases, de 13 a 26 s: la progresión suena dos veces, la segunda con otro arpegio. No lleva fundido en los extremos, y cada nota y cada bajo se apagan del todo antes del siguiente, así que no hay chasquidos. El hat (ruido) baja de 0.14 a 0.05, es más corto y suena solo a contratiempo.
+- **Ambiente y bucle de la Ultimate.** Se sintetiza 1 s de más (0.3 s en la Ultimate) y esa cola se funde con el principio (`crossfade` de `save()`). La gota y la escarcha tienen periodos que dividen los 7 s del bucle. El ruido del agua y del fuego baja de 0.32 y 0.39 a 0.19 y 0.23.
+- **Los demás efectos** salen idénticos byte a byte.
+
 ### Archivos existentes modificados
 
 - `project.godot` añade el Autoload y la ruta de los buses.
@@ -88,6 +93,7 @@ Durante la integración se corrigieron la clave del recurso de buses y el byte d
 
 ### Pruebas auditivas pendientes
 
+0. Escuchar que la música y el ambiente de cada zona vuelven a empezar sin corte y sin siseo (bucles del 2026-12-04).
 1. Probar con auriculares y altavoces. Comprobar que la narración se entiende sobre la música y que el sonido posicional marca de dónde vienen los ataques.
 2. Recorrer Prisión, Calabozo y Castillo. Escuchar pasos al cambiar de velocidad, escalera, salto, guardia, rodada y el fundido entre zonas.
 3. Probar Ultimate completa e interrumpida. Cruzar el fuego infernal con Fire Knight y comprobar el cierre de las colas tras daño y muerte.

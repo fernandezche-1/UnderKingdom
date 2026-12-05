@@ -73,6 +73,7 @@ Entre generar y aplicar: ejecutar cualquier escena desde Godot, M, escuchar las 
 
 De su documento:
 
+- [ ] 0. Que la música y el ambiente de cada zona vuelvan a empezar sin corte y sin siseo de ruido blanco (bucles rehechos el 2026-12-04, `SISTEMA_AUDIO.md`).
 - [ ] 1. Con auriculares y con altavoces: que la narración se entienda sobre la música y que el sonido posicional marque de dónde vienen los ataques.
 - [ ] 2. Prisión, calabozo y castillo: pasos al cambiar de velocidad, escalera, salto, guardia, rodada y el fundido entre zonas.
 - [ ] 3. La Ultimate completa e interrumpida; cruzar el fuego infernal con el Fire Knight; que las colas se corten tras daño y muerte.

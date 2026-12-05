@@ -4,7 +4,7 @@ Ejecutar desde cualquier carpeta con Python 3.10 o posterior.
 La semilla depende del nombre de cada archivo. Todo WAV es mono PCM de 16 bits.
 """
 from array import array
-from math import exp, pi, sin
+from math import cos, exp, pi, sin
 from pathlib import Path
 from random import Random
 from sys import byteorder
@@ -130,16 +130,28 @@ AMBIENCE = {
 }
 
 
-def save(folder, name, seconds, sample, peak, fade=.008):
+def save(folder, name, seconds, sample, peak, fade=.008, crossfade=0.0):
+    """Escribe un WAV. fade = 0 deja los extremos sin fundido (bucles).
+
+    Con crossfade, se sintetiza ese tiempo de más y la cola se funde con el
+    principio: el final del archivo empalma con su arranque sin corte.
+    """
     file = AUDIO / folder / (name + ".wav")
     file.parent.mkdir(parents=True, exist_ok=True)
     noise = Random(crc32(name.encode("ascii")))
     count = round(seconds * RATE)
+    overlap = round(crossfade * RATE)
+    values = [sample(index / RATE, noise) for index in range(count + overlap)]
+    for index in range(overlap):
+        # Lineal: lo periódico en la duración suma 1 exacto; el ruido baja
+        # 3 dB, repartidos a lo largo de todo el fundido.
+        weight = index / overlap
+        values[index] = values[index] * weight + values[count + index] * (1 - weight)
     pcm = array("h")
     for index in range(count):
         t = index / RATE
-        edge = min(t / fade, (count - index - 1) / RATE / fade, 1.0)
-        pcm.append(round(max(-1.0, min(1.0, sample(t, noise) * peak * edge)) * 32767))
+        edge = min(t / fade, (count - index - 1) / RATE / fade, 1.0) if fade > 0 else 1.0
+        pcm.append(round(max(-1.0, min(1.0, values[index] * peak * edge)) * 32767))
     if byteorder == "big":
         pcm.byteswap()
     with open_wave(str(file), "wb") as wav:
@@ -169,31 +181,44 @@ def midi(note):
     return 440 * 2 ** ((note - 69) / 12)
 
 
+MUSIC_BARS = 8
+
+
 def music_sample(root, tempo, bright, energy):
+    """Ocho compases: la progresión dos veces, la segunda con otro arpegio.
+
+    Cada nota se apaga del todo antes de la siguiente (sin chasquidos) y el
+    archivo no lleva fundido en los extremos: el bucle empalma limpio.
+    """
     beat = 60 / tempo
+    half = .5 * beat
     chords = (0, 3, 8, 5) if bright else (0, 8, 3, 7)
-    arpeggio = (0, 7, 12, 15, 12, 7, 19, 15)
+    arpeggios = ((0, 7, 12, 15, 12, 7, 19, 15), (0, 12, 7, 15, 19, 15, 12, 7))
     pitches = {n: midi(root + n) for n in range(-12, 36)}
 
     def sample(t, rng):
-        bar = int(t / (4 * beat))
+        bar = int(t / (4 * beat)) % MUSIC_BARS
         chord = chords[bar % len(chords)]
+        arpeggio = arpeggios[bar * len(arpeggios) // MUSIC_BARS]
         bar_t = t % (4 * beat)
-        subdivision = int(bar_t / (.5 * beat))
+        subdivision = min(int(bar_t / half), 7)
         note = chord + arpeggio[subdivision]
-        note_t = bar_t % (.5 * beat)
+        note_t = bar_t - subdivision * half
         phase = TAU * pitches[note] * note_t
         attack = min(note_t * 78, 1.0)
-        lead = (sin(phase) + .22 * sin(2 * phase)) * attack * exp(-note_t * (8 - energy))
+        release = max(0.0, min((half - note_t) * 160, 1.0))
+        lead = (sin(phase) + .22 * sin(2 * phase)) * attack * release * exp(-note_t * (8 - energy))
         bass_t = t % beat
-        bass = sin(TAU * pitches[chord - 12] * bass_t) * min(bass_t * 36, 1.0) * exp(-bass_t * 4)
+        bass_gate = min(bass_t * 36, 1.0) * max(0.0, min((beat - bass_t) * 120, 1.0))
+        bass = sin(TAU * pitches[chord - 12] * bass_t) * bass_gate * exp(-bass_t * 4)
         pad_gate = min(bar_t * 4, (4 * beat - bar_t) * 4, 1.0)
         pad = (sin(TAU * pitches[chord] * t) + sin(TAU * pitches[chord + 7] * t) * .61) * pad_gate
         kick = .17 * energy * sin(TAU * (94 * bass_t - 53 * bass_t ** 2)) * exp(-bass_t * 25)
-        hat = energy * .14 * rng.uniform(-1, 1) * exp(-note_t * 50)
+        # Hat suave y corto, solo a contratiempo, para que no suene a siseo.
+        hat = energy * .05 * rng.uniform(-1, 1) * exp(-note_t * 110) if subdivision % 2 else 0.0
         return .32 * lead + .28 * bass + .125 * pad + kick + hat
 
-    return 16 * beat, sample
+    return MUSIC_BARS * 4 * beat, sample
 
 
 def ambience_sample(wind, water, fire, ice, room, duration):
@@ -206,14 +231,15 @@ def ambience_sample(wind, water, fire, ice, room, duration):
         fast += .35 * (noise - fast)
         crackle = max(crackle * .972, max(0.0, rng.random() - .9990) * 552)
         gust = .70 + .23 * sin(TAU * 2 * t / duration) + .07 * sin(TAU * 5 * t / duration)
-        drip_t = (t + .38) % 1.67
+        # Periodos que dividen los 7 s del bucle: la gota y la escarcha empalman.
+        drip_t = (t + .38) % 1.75
         drip = sin(TAU * (1220 * drip_t - 120 * drip_t ** 2)) * exp(-drip_t * 31) * min(220 * drip_t, 1)
-        frost_t = (t + .88) % 2.3
+        frost_t = (t + .88) % (7 / 3)
         frost = sin(TAU * 1870 * frost_t) * exp(-frost_t * 22) * min(230 * frost_t, 1)
         rumble = .11 * sin(TAU * 39 * t) + .07 * sin(TAU * 57 * t)
         return (
-            wind * gust * slow * 3.9 + water * (fast * .32 + drip * .24)
-            + fire * (fast * .39 + noise * crackle) + ice * frost * .26
+            wind * gust * slow * 3.9 + water * (fast * .19 + drip * .24)
+            + fire * (fast * .23 + noise * crackle) + ice * frost * .26
             + room * rumble
         )
 
@@ -239,12 +265,12 @@ def main():
         save("dialogos", name, length, effect(spec), .44, fade=.004)
     for name, config in MUSIC.items():
         length, sample = music_sample(*config)
-        save("musica", name, length, sample, .70, fade=.08)
+        save("musica", name, length, sample, .70, fade=0)
     length = 7.0
     for name, config in AMBIENCE.items():
-        save("ambiente", name, length, ambience_sample(*config, length), .53, fade=.10)
+        save("ambiente", name, length, ambience_sample(*config, length), .53, fade=0, crossfade=1.0)
     save("efectos", "ultimate_bucle", 1.8,
-         ambience_sample(.23, .00, .88, .00, .54, 1.8), .49, fade=.045)
+         ambience_sample(.23, .00, .88, .00, .54, 1.8), .49, fade=0, crossfade=.3)
 
 
 if __name__ == "__main__":
