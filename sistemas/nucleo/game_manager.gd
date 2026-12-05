@@ -452,6 +452,30 @@ func mark_zone_visited(zone_id: String) -> bool:
 	return true
 
 
+## Prefijo de las claves de cinematics_seen que marcan una fogata de checkpoint
+## ya encendida (P80, sección 12): se queda encendida el resto de la partida.
+const CHECKPOINT_LIT_PREFIX := "fogata:"
+
+
+func is_checkpoint_lit(checkpoint_id: String) -> bool:
+	return has_seen_cinematic(CHECKPOINT_LIT_PREFIX + checkpoint_id)
+
+
+## Enciende la fogata del checkpoint. Devuelve true si estaba apagada.
+func light_checkpoint(checkpoint_id: String) -> bool:
+	if checkpoint_id.is_empty() or is_checkpoint_lit(checkpoint_id):
+		return false
+	mark_cinematic_seen(CHECKPOINT_LIT_PREFIX + checkpoint_id)
+	return true
+
+
+## Apaga todas las fogatas (Modo dev): se ven apagadas al recargar el mapa.
+func put_out_checkpoints() -> void:
+	for key: String in cinematics_seen.keys():
+		if key.begins_with(CHECKPOINT_LIT_PREFIX):
+			cinematics_seen.erase(key)
+
+
 func region_name_for_scene(scene_path: String) -> String:
 	if scene_path.contains("prologo_prision"):
 		return "Cámara del Sellado"

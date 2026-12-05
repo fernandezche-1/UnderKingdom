@@ -34,6 +34,7 @@ const OPTIONS: Array[Dictionary] = [
     {"text": "Desbloquear habilidades", "action": "_unlock_all_abilities"},
     {"text": "Dar espada", "action": "_grant_sword"},
     {"text": "Siguiente atuendo", "action": "_grant_next_outfit"},
+    {"text": "Apagar fogatas", "action": "_put_out_checkpoints"},
     {"text": "Mostrar coordenadas", "flag": "show_coords", "badge": "coords"},
 ]
 
@@ -160,6 +161,15 @@ func _grant_boss_keys() -> void:
 ## recoger el equipo de la armería del castillo.
 func _grant_sword() -> void:
     GameManager.recover_castle_equipment(_player())
+
+
+## Vuelve a dejar apagadas todas las fogatas de checkpoint (P80, sección 12),
+## para ver otra vez cómo prenden.
+func _put_out_checkpoints() -> void:
+    GameManager.put_out_checkpoints()
+    for node: Node in get_tree().get_nodes_in_group("checkpoint"):
+        if node is UnderkingdomCheckpoint:
+            (node as UnderkingdomCheckpoint).put_out()
 
 
 ## Da el siguiente atuendo por nivel (harapos, soldado... Fire Knight).

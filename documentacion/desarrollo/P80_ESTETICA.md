@@ -144,7 +144,7 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
 
    Y una entrada con el nombre del jefe en grande al cerrarse la sala. `boss_arena.gd` ya espera `boss_intro_delay` (1.2 s) antes de soltar al jefe y el título de zona sirve de modelo.
 4. **Hecho (sección 11).** **Monedas que saltan y van al Player** al morir un enemigo o romper algo, con un contador de monedas que sube número a número en el HUD.
-5. **Checkpoints que se encienden:** una luz que crece, chispas (`sparkle_burst`) y quizá un sonido de la lista de P78. Hoy solo flota el texto "PUNTO DE CONTROL".
+5. **Hecho (sección 12).** **Checkpoints que se encienden:** una luz que crece, chispas (`sparkle_burst`) y quizá un sonido de la lista de P78. Hoy solo flota el texto "PUNTO DE CONTROL".
 6. **Lava y agua animadas con un shader:** ondas en la superficie, un brillo que late y reflejos sencillos en el agua.
 7. **Arco del tajo:** si la tira de ataque no lo trae dibujado, una media luna de 2 o 3 cuadros y chispas en la dirección del golpe cuando conecta.
 8. **Detalles finales:**
@@ -424,3 +424,51 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - si el imán (112 px) atrae de demasiado lejos o de demasiado cerca;
   - el tono que sube al recoger seguidas;
   - si sobran monedas con una por enemigo (ver "Economía").
+
+## 12. Checkpoints que se encienden (punto 5 de la sección 7)
+
+- La fogata de cada checkpoint está apagada hasta que el Player la toca por primera vez en la partida. Entonces prende: la llama crece, la luz crece y se pasa de largo, saltan chispas y suena `punto_control`. Se queda encendida el resto de la partida, también al volver al mapa y al cargar.
+- Sin tocar colisiones, bases generadas, cámara ni el código del Player. Sin cambiar el formato del guardado.
+
+### La fogata (`sistemas/entorno/checkpoint.gd`)
+
+- El constructor sigue dibujando la fogata del atlas (pieza 27,4, la misma en todos los tilesets) en la celda del checkpoint. Al cargar, en `_enter_tree`, el checkpoint busca esa pieza en su columna de `Decorado`, la quita del mapa (solo en el juego; la base no cambia) y pone su `AnimatedSprite2D` `Fogata` en la misma celda y a la misma altura (z de `Decorado`).
+  - Va en `_enter_tree` para quitarla antes de que la ambientación busque sus luces en su `_ready`: así la luz de la fogata la lleva el checkpoint y no hay dos.
+  - Un checkpoint sin fogata debajo (el `CheckpointFosa` de la mazmorra, puesto a mano) no cambia.
+- Tres animaciones:
+  - `apagada`: los troncos con brasas que laten y un hilo de humo (2 cuadros, 3 fps);
+  - `prende`: las brasas cogen, la llama crece, se pasa de largo con el centro blanco y se asienta (5 cuadros, 12 fps);
+  - `encendida`: los cuadros de la pieza animada del atlas del mapa, con su velocidad, así que se ve igual que antes.
+- La hoja `graficos/efectos/fogata_checkpoint.png` (7 cuadros de 16x16) la dibuja `herramientas/efectos/generar_fogata.py` con los colores de la pieza; comprueba que los troncos son los del atlas, para que no salten al pasar a `encendida`.
+
+### La luz
+
+- Si el mapa tiene ambientación (`map_ambience.gd`, con `tile_lights_enabled`), el checkpoint pide la luz y el halo con sus ajustes (`make_light`, `make_halo` y `halo_texture`, nuevas) y les hace él el parpadeo con el `flicker_amount` del mapa. Sin ambientación, solo el dibujo.
+- Apagada: luz de brasas de 24 px, rojiza, a 0.5 y latiendo despacio; halo a la mitad.
+- Al prender (0.35 s): la luz pasa a la de la fogata y crece hasta 1.3 veces su tamaño (72 px) y 1.9 de energía, con el halo creciendo a saltos de 2 px y más brillante. Luego, en 0.7 s, se asienta en la fogata de siempre (72 px, 1.0, parpadeando).
+- Chispas (`sparkle_burst`): 18 naranjas al tocarla y 10 amarillas en el pico.
+- Ya encendida, si se toca y no era el punto de reaparición: un avivón corto (la luz a 1.5 y vuelve) y 6 chispas, con el aviso y el sonido de siempre.
+- Todos los valores son `@export`, en el grupo "Fogata (P80)" del checkpoint.
+
+### Qué se guarda
+
+- `GameManager.light_checkpoint(id)` y `is_checkpoint_lit(id)`, con el id que ya usaba el checkpoint (escena y ruta del nodo). Van en `cinematics_seen` con el prefijo `fogata:`, como el título de zona (sección 5): ya se reinicia en `reset_for_new_game` y se guarda, así que no cambia el formato. Una partida de antes empieza con todas apagadas y prende cada una al tocarla, aunque sea en la que reaparece.
+- **Modo dev:** "Apagar fogatas" las deja todas apagadas en el mapa abierto, para ver otra vez cómo prenden.
+
+### Sonido
+
+- Al prender suena `punto_control`, el de siempre. Un sonido de fuego que prende (`efectos/fogata_prende`) queda en la lista de P78, lote 3, sin conectar.
+
+### Pruebas
+
+- Prueba sin ventana, con una escena temporal, en las ocho `_combate` y la zona de pruebas: 253 comprobaciones bien.
+  - Cada fogata quita su pieza de `Decorado`, sale apagada, en píxel entero, con su luz de brasas y sin luz de la ambientación encima.
+  - Al poner al Player en el checkpoint, prende, queda encendida en `GameManager`, la luz llega a 1.9 y 1.3 veces y se asienta en 1.0 de tamaño.
+  - Al recargar el mapa, esa sale encendida (mismo id) y las demás siguen apagadas; "Apagar fogatas" la apaga.
+- Capturas con el Movie Maker en el `Checkpoint1` del cementerio: las brasas, la llama que crece, el pico, las chispas y la luz que se asienta. Con el Player en el punto de reaparición, la llama queda detrás de él, como antes; se ven la luz y las chispas.
+- Arrancan sin errores el juego, la zona de pruebas, las ocho `_combate` y un nivel histórico.
+- Falta jugarlo a mano:
+  - si las brasas se ven antes de tocarla (sobre todo con la niebla del cementerio);
+  - si el pico de luz es mucho o poco;
+  - el avivón al volver a una ya encendida.
+- Se ve en la zona de pruebas: la primera fogata está a 48 px del spawn.

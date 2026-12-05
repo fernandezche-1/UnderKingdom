@@ -3,7 +3,7 @@
   "lotes": [
     {"lote": 1, "nombre": "Enemigos y combate", "prueba": "Zona de pruebas y su galería (P71): acercarse a un enemigo de frente y por la espalda y escapar (! y ?), el esqueleto de tumba de la galería, golpear y romper una pared agrietada. El Barquero, en su zona."},
     {"lote": 2, "nombre": "Puertas, sellos y llaves", "prueba": "Galería: puerta con llave con y sin la llave (Modo dev, Dar llaves de jefe), sellos, velas. El carcelero en el calabozo; el hielo de [P6] en la ruina con la llama eterna."},
-    {"lote": 3, "nombre": "Recogibles y entorno", "prueba": "Galería: fragmento de vida, mejora encontrada, escombros. La llama eterna en la ruina."}
+    {"lote": 3, "nombre": "Recogibles y entorno", "prueba": "Galería: fragmento de vida, mejora encontrada, escombros, la fogata del checkpoint junto al spawn (Modo dev, Apagar fogatas, para volver a prenderla). La llama eterna en la ruina."}
   ],
   "sonidos": [
     {"lote": 1, "carpeta": "efectos", "id": "alerta", "cuando": "El enemigo ve al Player (el \"!\").", "script": "sistemas/combate/enemy_alert_mark.gd", "prompt": "Short sharp alert sting, quick bright metallic tick", "duracion": 0.5, "conectado": false},
@@ -22,6 +22,7 @@
     {"lote": 3, "carpeta": "efectos", "id": "fragmento_vida", "cuando": "Se recoge un fragmento de vida.", "script": "objetos/recogibles/life_fragment_pickup.gd", "prompt": "Warm sparkling chime with a single soft heartbeat", "duracion": 1.2, "conectado": false},
     {"lote": 3, "carpeta": "efectos", "id": "mejora", "cuando": "Se recoge una mejora encontrada.", "script": "objetos/recogibles/found_upgrade_pickup.gd", "prompt": "Bright magical rising chime, item discovered", "duracion": 1.0, "conectado": false},
     {"lote": 3, "carpeta": "efectos", "id": "llama_eterna", "cuando": "Se recoge la llama eterna en la ruina.", "script": "objetos/recogibles/eternal_flame_pickup.gd", "prompt": "Sacred flame taken from an altar, roaring fire whoosh with a deep magical hum", "duracion": 1.5, "conectado": false},
-    {"lote": 3, "carpeta": "efectos", "id": "escombros", "cuando": "Caen escombros, al tocar el suelo.", "script": "sistemas/entorno/falling_rubble.gd", "prompt": "Rocks and rubble crashing onto a stone floor", "duracion": 1.0, "conectado": false}
+    {"lote": 3, "carpeta": "efectos", "id": "escombros", "cuando": "Caen escombros, al tocar el suelo.", "script": "sistemas/entorno/falling_rubble.gd", "prompt": "Rocks and rubble crashing onto a stone floor", "duracion": 1.0, "conectado": false},
+    {"lote": 3, "carpeta": "efectos", "id": "fogata_prende", "cuando": "Prende la fogata de un checkpoint la primera vez (_ignite; suena con punto_control).", "script": "sistemas/entorno/checkpoint.gd", "prompt": "Campfire igniting, soft fire whoosh then gentle crackling", "duracion": 1.2, "conectado": false}
   ]
 }

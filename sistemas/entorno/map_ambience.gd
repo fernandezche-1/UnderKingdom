@@ -49,7 +49,7 @@ const VIGNETTE_LAYER := 5
 ## Solo las del atlas de mazmorra (filas 0-15), que todos los tilesets copian igual.
 const DECOR_LIGHTS := {
 	Vector2i(0, 10): [Color(1.0, 0.62, 0.3), 56, 0.9, true],     # antorcha
-	Vector2i(27, 4): [Color(1.0, 0.55, 0.25), 72, 1.0, true],    # fogata / checkpoint
+	Vector2i(27, 4): [Color(1.0, 0.55, 0.25), 72, 1.0, true],    # fogata (la de los checkpoints la lleva el checkpoint, P80)
 	Vector2i(0, 15): [Color(0.35, 0.9, 1.0), 32, 0.6, false],    # hongos luminosos
 	Vector2i(22, 9): [Color(0.75, 0.45, 1.0), 32, 0.6, false],   # cristales
 }
@@ -222,6 +222,22 @@ func _spawn_light(at: Vector2, preset: Array) -> void:
 		_lights_root.add_child(halo)
 	if preset[3]:
 		_track_flicker(light, halo)
+
+
+## Para piezas que llevan su propia luz, como la fogata de los checkpoints
+## (P80, sección 12): la luz y el halo con los ajustes de este mapa. No
+## parpadean; si hace falta, lo hace quien las pide (flicker_amount).
+func make_light(color: Color, radius: int, energy: float) -> PointLight2D:
+	return _make_light(color, radius, energy)
+
+
+func make_halo(color: Color, light_radius: int) -> Sprite2D:
+	return _make_halo(color, light_radius)
+
+
+## Textura del halo de una luz de este radio (para hacerlo crecer a saltos).
+func halo_texture(light_radius: int) -> Texture2D:
+	return _halo_texture(maxi(4, int(light_radius * halo_size)))
 
 
 func _track_flicker(light: PointLight2D, halo: Sprite2D = null) -> void:

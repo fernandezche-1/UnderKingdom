@@ -51,7 +51,7 @@ Por lo que más se nota al jugar: primero el combate, después la progresión, a
 
 1. **Enemigos y combate** (5): la alerta "!" y la búsqueda "?", salir de la tierra (esqueleto de tumba y Barquero), golpear y romper una pared agrietada.
 2. **Puertas, sellos y llaves** (6): tumbas sello, puerta con llave abierta y cerrada, velas, hielo de [P6] y la llave del carcelero.
-3. **Recogibles y entorno** (4): fragmento de vida, mejora encontrada, llama eterna y escombros.
+3. **Recogibles y entorno** (5): fragmento de vida, mejora encontrada, llama eterna, escombros y la fogata del checkpoint al prender (P80, sección 12).
 
 Se quedaron fuera porque ya suenan, con un sonido genérico: recoger la espada y los atuendos (`recogible` o `resistencia`), comprar en la tienda (`confirmar`), caer al vacío y quemarse (`dano` o `muerte`). Si alguno se quiere con sonido propio, se decide aparte, porque cambia algo que ya suena.
 
@@ -92,9 +92,9 @@ Se prueba: Galería: puerta con llave con y sin la llave (Modo dev, Dar llaves d
 | `efectos/hielo_derrite` | La llama eterna derrite el hielo de [P6] (_play_melt). | `sistemas/entorno/locked_door.gd` | Thick ice melting and cracking under fire, steam hiss and dripping water | 2 | 1 | pendiente, sin conectar |
 | `efectos/llave_cae` | El carcelero suelta la llave al morir. | `sistemas/combate/jailer_key_drop.gd` | Iron key dropping and bouncing on a stone floor, metallic jingle | 0.6 | 1 | pendiente, sin conectar |
 
-### Lote 3: Recogibles y entorno (4)
+### Lote 3: Recogibles y entorno (5)
 
-Se prueba: Galería: fragmento de vida, mejora encontrada, escombros. La llama eterna en la ruina.
+Se prueba: Galería: fragmento de vida, mejora encontrada, escombros, la fogata del checkpoint junto al spawn (Modo dev, Apagar fogatas, para volver a prenderla). La llama eterna en la ruina.
 
 | Id | Cuándo suena | Script | Prompt | s | Var. | Estado |
 |---|---|---|---|---|---|---|
@@ -102,6 +102,7 @@ Se prueba: Galería: fragmento de vida, mejora encontrada, escombros. La llama e
 | `efectos/mejora` | Se recoge una mejora encontrada. | `objetos/recogibles/found_upgrade_pickup.gd` | Bright magical rising chime, item discovered | 1 | 1 | pendiente, sin conectar |
 | `efectos/llama_eterna` | Se recoge la llama eterna en la ruina. | `objetos/recogibles/eternal_flame_pickup.gd` | Sacred flame taken from an altar, roaring fire whoosh with a deep magical hum | 1.5 | 1 | pendiente, sin conectar |
 | `efectos/escombros` | Caen escombros, al tocar el suelo. | `sistemas/entorno/falling_rubble.gd` | Rocks and rubble crashing onto a stone floor | 1 | 1 | pendiente, sin conectar |
+| `efectos/fogata_prende` | Prende la fogata de un checkpoint la primera vez (_ignite; suena con punto_control). | `sistemas/entorno/checkpoint.gd` | Campfire igniting, soft fire whoosh then gentle crackling | 1.2 | 1 | pendiente, sin conectar |
 
 <!-- tabla:fin -->
 
