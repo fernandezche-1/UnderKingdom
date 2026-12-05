@@ -71,7 +71,8 @@ Sin estas opciones, la herramienta hace lo de antes.
 ## 4. Zona de pruebas
 
 - La galería tiene el maniquí del soldado (`ManiquiSoldado`, su `idle`) en el cuarto "ATUENDO SOLDADO (E2)" del piso A, junto al objeto para recogerlo, y se cambió el cartel. Se hizo en `galeria.py`: el `.txt` no cambia y solo se reescribió `zona_pruebas_galeria.tscn`.
-- **Abre:** "Dar espada" (Modo dev) da los harapos. Al tomar el soldado con E, o con "Siguiente atuendo", el Player cambia a sus sprites en el momento.
+- **Abre:** "Dar espada" (Modo dev, tecla 0) da los harapos. Al tomar el soldado con E, o con "Siguiente atuendo" (tecla T), el Player cambia a sus sprites en el momento.
+- **Modo dev:** el panel tiene 13 opciones y solo había teclas para diez. "Siguiente atuendo", "Apagar fogatas" y "Mostrar coordenadas" mostraban 1, 2 y 3 y esas teclas activaban las tres primeras (la vida infinita, en lugar del atuendo). Ahora van con T, G y O, que no usa el juego, y la etiqueta muestra la letra. Además, "Siguiente atuendo" salta los que no están por encima del que se lleva: con la espada recién dada ya se llevan los harapos, y antes la primera pulsación los daba sin cambiar nada. Prueba sin ventana: 9 de 9.
 
 ## 5. Pruebas
 

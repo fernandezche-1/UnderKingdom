@@ -8,7 +8,8 @@ class_name UnderkingdomDevMode
 ## "Nueva partida" no los cambia.
 ##
 ## Tecla º (debajo de Esc; ` en teclado inglés): abre o cierra el panel.
-## Con el panel abierto, las teclas 1-9 o un clic activan cada opción.
+## Con el panel abierto, un clic o su tecla activan cada opción: 1-9 y 0 las
+## diez primeras, y las demás la letra de su campo "key" (T, G, O).
 ## Tecla N: notas de prueba (P74, dev_notes.gd). Pausa el juego para señalar
 ## con el ratón y escribir una nota, que va a notas_prueba/notas.md.
 
@@ -22,6 +23,8 @@ const COLOR_OFF := Color(0.75, 0.75, 0.8)
 const COLOR_ACTION := Color(1.0, 0.85, 0.45)
 
 ## "flag": variable que se alterna. "action": método que se llama una vez.
+## "key": tecla de las opciones que pasan de la décima, sin uso en el juego ni
+## en la zona de pruebas (R, H, J, K, N, M y º ya están cogidas).
 const OPTIONS: Array[Dictionary] = [
     {"text": "Vida infinita", "flag": "infinite_health", "badge": "vida"},
     {"text": "Pociones infinitas", "flag": "infinite_potions", "badge": "pociones"},
@@ -33,9 +36,9 @@ const OPTIONS: Array[Dictionary] = [
     {"text": "Dar llaves de jefe", "action": "_grant_boss_keys"},
     {"text": "Desbloquear habilidades", "action": "_unlock_all_abilities"},
     {"text": "Dar espada", "action": "_grant_sword"},
-    {"text": "Siguiente atuendo", "action": "_grant_next_outfit"},
-    {"text": "Apagar fogatas", "action": "_put_out_checkpoints"},
-    {"text": "Mostrar coordenadas", "flag": "show_coords", "badge": "coords"},
+    {"text": "Siguiente atuendo", "action": "_grant_next_outfit", "key": KEY_T},
+    {"text": "Apagar fogatas", "action": "_put_out_checkpoints", "key": KEY_G},
+    {"text": "Mostrar coordenadas", "flag": "show_coords", "badge": "coords", "key": KEY_O},
 ]
 
 var available: bool = false
@@ -100,11 +103,29 @@ func _input(event: InputEvent) -> void:
 
     if not _panel.visible:
         return
-    # La décima opción va en la tecla 0.
-    var index: int = 9 if key_event.physical_keycode == KEY_0 else int(key_event.physical_keycode) - int(KEY_1)
-    if index >= 0 and index < OPTIONS.size():
+    var index := _option_for_key(key_event.physical_keycode)
+    if index >= 0:
         _activate(index)
         get_viewport().set_input_as_handled()
+
+
+## Opción de una tecla, o -1: 1-9 y 0 (la décima) para las diez primeras, y su
+## campo "key" para las demás.
+func _option_for_key(keycode: Key) -> int:
+    var index: int = 9 if keycode == KEY_0 else int(keycode) - int(KEY_1)
+    if index >= 0 and index < mini(OPTIONS.size(), 10):
+        return index
+    for option_index in OPTIONS.size():
+        if OPTIONS[option_index].get("key", KEY_NONE) == keycode:
+            return option_index
+    return -1
+
+
+## Lo que se escribe delante de cada opción: su número o su letra.
+func _option_key_label(index: int) -> String:
+    if index < 10:
+        return str((index + 1) % 10)
+    return OS.get_keycode_string(OPTIONS[index].get("key", KEY_NONE))
 
 
 func _activate(index: int) -> void:
@@ -172,13 +193,16 @@ func _put_out_checkpoints() -> void:
             (node as UnderkingdomCheckpoint).put_out()
 
 
-## Da el siguiente atuendo por nivel (harapos, soldado... Fire Knight).
+## Da el siguiente atuendo por nivel (harapos, soldado... Fire Knight), por
+## encima del que se lleva: con la espada ya se llevan los harapos aunque no
+## estén entre los encontrados, y darlos no cambiaría nada a la vista.
 func _grant_next_outfit() -> void:
+    var worn_level := int(GameManager.OUTFIT_DEFINITIONS[GameManager.get_outfit_id()].level)
     var wanted := ""
     var wanted_level := 99
     for outfit_id: String in GameManager.OUTFIT_DEFINITIONS:
         var level := int(GameManager.OUTFIT_DEFINITIONS[outfit_id].level)
-        if level > 0 and level < wanted_level and not GameManager.has_outfit(outfit_id):
+        if level > worn_level and level < wanted_level and not GameManager.has_outfit(outfit_id):
             wanted = outfit_id
             wanted_level = level
     if not wanted.is_empty():
@@ -261,7 +285,7 @@ func _refresh() -> void:
     for index in OPTIONS.size():
         var option: Dictionary = OPTIONS[index]
         var button: Button = _buttons[index]
-        var text: String = "%d  %s" % [(index + 1) % 10, option.text]
+        var text: String = "%s  %s" % [_option_key_label(index), option.text]
         var color: Color = COLOR_ACTION
         if option.has("flag"):
             var on: bool = bool(get(String(option.flag)))
