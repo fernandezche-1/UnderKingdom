@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://graficos/trampas/fuego_rojo.png" id="2_fuego"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fuego4"]
+atlas = ExtResource("2_fuego")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fuego5"]
+atlas = ExtResource("2_fuego")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fuego6"]
+atlas = ExtResource("2_fuego")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_fuego"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fuego4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fuego5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fuego6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fuego5")
+}],
+"loop": true,
+"name": &"default",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fuego"]
+size = Vector2(12, 22)
+
+[node name="FuegoDecorado" type="Node2D"]
+metadata/_edit_group_ = true
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(-1, -15)
+sprite_frames = SubResource("SpriteFrames_fuego")
+autoplay = "default"

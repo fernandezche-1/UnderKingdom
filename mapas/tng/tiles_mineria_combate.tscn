@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://objetos/entorno/palanca.tscn" id="13_palanca"]
 [ext_resource type="PackedScene" path="res://objetos/entorno/ascensor.tscn" id="14_ascensor"]
 [ext_resource type="PackedScene" path="res://sistemas/entorno/particulas_ambiente.tscn" id="40_particulas"]
+[ext_resource type="PackedScene" path="res://sistemas/entorno/fuego_decorado.tscn" id="41_fuego_decorado"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_columna_tope"]
 atlas = ExtResource("7_tileset")
@@ -262,6 +263,18 @@ target_spawn_id = &"DesdeMinas"
 arrival_spawn_id = &"DesdeCastillo"
 requires_encounter = "minas_atajo_c_abierto"
 prompt_text = "E  Subir"
+
+[node name="FuegoDecorado1" parent="Objetos" instance=ExtResource("41_fuego_decorado")]
+position = Vector2(1112, 976)
+
+[node name="FuegoDecorado2" parent="Objetos" instance=ExtResource("41_fuego_decorado")]
+position = Vector2(1304, 976)
+
+[node name="FuegoDecorado3" parent="Objetos" instance=ExtResource("41_fuego_decorado")]
+position = Vector2(1480, 976)
+
+[node name="FuegoDecorado4" parent="Objetos" instance=ExtResource("41_fuego_decorado")]
+position = Vector2(1816, 976)
 
 [node name="Ambientacion" type="Node2D" parent="."]
 script = ExtResource("8_ambiente")
