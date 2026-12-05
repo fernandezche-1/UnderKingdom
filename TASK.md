@@ -25,6 +25,7 @@ Cada zona se marca al jugarla a mano entera. Los cambios salen de las notas de p
 
 Al abrirla con F6, el Player llega con las habilidades del camino obligatorio, sin robo de vida (P82); para tenerlas todas, Modo dev, "Desbloquear habilidades".
 
+- [ ] **Castillo, el Rey Caído por patrones (P84):** con la espada y sin Rodar, como se llega. Si los avisos se leen (estrella dorada: Tajo y Estocada; roja: Salto), si la Estocada se salta con comodidad, si las ondas del Salto se ven sobre el suelo del trono, si el parry se descubre como la forma de ganarle y cuántos intentos cuesta (la meta, de 1 a 3). La galería tiene su sala en el piso H.
 - [ ] **Cementerio:** ver la fosa agrandada y sus oleadas, y la casa del sepulturero (P81): que las puertas se abren a tiempo corriendo y rodando, y que se entiende que dentro no hay peligro. El Capitán por patrones (P83): si los avisos se leen, si las ventanas de castigo bastan, si las plataformas de la sala (filas 84 y 81) sirven para esquivar el Ultimate y cuántos intentos cuesta.
 - [ ] **Minas:** sin nada que decidir.
 - [ ] **Mazmorra:** decidir la pieza del suelo que se hunde, que sigue morada.

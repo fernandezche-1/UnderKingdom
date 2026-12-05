@@ -144,3 +144,4 @@ Jugando: el alcance era muy amplio (en cuanto el Player se acercaba para atacar,
 - Escuchar `jefe_aviso` (probador de sonidos, M). Es sintetizado; si no convence, una toma de ElevenLabs iría a `herramientas/sonido/sonidos.json` (P78).
 - Si el destello funciona, llevarlo a los demás jefes (`simple_boss.gd`, `duel_boss.gd`).
 - Si funciona, la misma estructura (aviso, golpe, castigo y selección por situación) puede llevarse a `simple_boss.gd`.
+- El Rey Caído ya tiene esa estructura, más sencilla, en su propio script (`king_boss.gd`, P84), con el destello.

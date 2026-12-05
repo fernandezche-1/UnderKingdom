@@ -91,5 +91,6 @@
 - **E:** las piezas de las minas y la mazmorra (enemigos y tileset). Se abrió cuando el D se llenó.
 - **F:** las de la ruina.
 - **G:** las de las profundidades y el infierno. Está lleno.
+- **H:** de derecha a izquierda, las partículas de ambiente (P80), la casa segura del cementerio (P81) y la sala del Rey Caído (P84), que llega a la columna 11. Está lleno.
 
-Una pieza nueva necesita un piso H, y abrirlo obliga a regenerar la base de la zona de pruebas (`ROWS` de `galeria.py`).
+Una pieza que no quepa necesita un piso I, y abrirlo obliga a regenerar la base de la zona de pruebas (`ROWS` de `galeria.py`).

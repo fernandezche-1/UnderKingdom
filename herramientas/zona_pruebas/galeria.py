@@ -20,7 +20,8 @@ columnas libres en el F: las profundidades abren el piso G, debajo, al que se
 baja por la derecha del F. El infierno ocupa lo que quedaba del G (48 columnas).
 Las partículas de ambiente (P80) abren el piso H, debajo, al que se baja por la
 derecha del G (los cuartos del G llegan hasta la columna 2). La casa segura del
-cementerio (P81) va en el H, a la izquierda de las partículas.
+cementerio (P81) va en el H, a la izquierda de las partículas, y la sala del
+Rey Caído (P84), a la izquierda de la casa.
 
 Uso, desde la raíz del proyecto:
   python3 herramientas/zona_pruebas/galeria.py [cabecera.txt]
@@ -1283,6 +1284,50 @@ room("H", "Cementerio", "CASA SEGURA",
      28, b_casa_segura)
 
 
+# El Rey Caído pelea por patrones (P84): su sala de jefe, como la del Mauler,
+# para probarlo sin recorrer el castillo. Sin premio: aquí ya se tiene Rodar.
+def b_rey(c):
+    base = "Objetos/SalaRey"
+    node('''
+[node name="SalaRey" type="Node2D" parent="Objetos"]
+script = ExtResource("23_sala")
+encounter_id = "pruebas_sala_rey"
+boss_scene = ExtResource("56_rey")
+boss_message = "EL REY CAÍDO"
+boss_title = "El Rey Caído"
+boss_subtitle = "Señor del trono vacío"''')
+    node(f'''
+[node name="Activador" type="Area2D" parent="{base}"]
+position = Vector2({c.cx(3)}, {c.fy() - 48})
+collision_layer = 0
+monitorable = false''')
+    node(f'''
+[node name="CollisionShape2D" type="CollisionShape2D" parent="{base}/Activador"]
+shape = SubResource("RectangleShape2D_reja")''')
+    node(f'[node name="Puertas" type="Node2D" parent="{base}"]')
+    column_above(c, 1, 6)
+    barrier("PuertaEntrada", f"{base}/Puertas", c.cx(1), c.fy() - 48, "RectangleShape2D_reja", disabled=True)
+    node(f'[node name="PuntosJefe" type="Node2D" parent="{base}"]')
+    # Los pies del Rey quedan a 49.5 px bajo su origen.
+    node(f'''
+[node name="JefeFondo" type="Marker2D" parent="{base}/PuntosJefe"]
+position = Vector2({c.cx(22)}, {c.fy() - 50})''')
+    node(f'''
+[node name="PuntoLlave" type="Marker2D" parent="{base}"]
+position = Vector2({c.cx(13)}, {c.fy() - 32})''')
+    node(f'''
+[node name="UI" type="CanvasLayer" parent="{base}"]
+layer = 9''')
+    node(AVISO.format(parent=f"{base}/UI"))
+
+
+room("H", "Castillo", "REY CAÍDO",
+     "REY CAÍDO (P84)\nVa en: castillo, sala del trono (primer jefe).\n"
+     "Tajo y Estocada (destello dorado: se paran, y el parry lo aturde) y, en la fase 2, "
+     "el Salto con dos ondas (rojo: se salta). Todo se esquiva sin Rodar.",
+     30, b_rey)
+
+
 # ---------------------------------------------------------------- colocar
 def add_label(name, x, y, w, h, text, variation=None, align=0, header=False):
     carteles.append((name, x, y, w, h, text, variation, align, header))
@@ -1381,6 +1426,7 @@ ext = '''[ext_resource type="PackedScene" path="res://personajes/enemigos/rata.t
 [ext_resource type="PackedScene" path="res://sistemas/entorno/particulas_ambiente.tscn" id="52_particulas"]
 [ext_resource type="PackedScene" path="res://objetos/entorno/puerta_casa.tscn" id="54_puerta_casa"]
 [ext_resource type="PackedScene" path="res://sistemas/entorno/zona_segura.tscn" id="55_zona_segura"]
+[ext_resource type="PackedScene" path="res://personajes/jefes/rey_caido.tscn" id="56_rey"]
 ''' + "".join(
     f'[ext_resource type="PackedScene" path="res://mapas/tog/pruebas/{nombre}.tscn" id="{ext_id}"]\n'
     for _, nombre, _, ext_id, _, _, _ in MUESTRAS)

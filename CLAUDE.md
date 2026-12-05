@@ -102,7 +102,8 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   Scripts, en `personajes/jefes/`:
   - el Capitán usa `captain_boss.gd`: pelea por patrones, cada movimiento con aviso (un destello: `UnderkingdomCombatFX.attack_glint` y el sonido `jefe_aviso`), golpe y castigo (P83);
   - la Reina, `queen_boss.gd`, que hereda de `duel_boss.gd` (la IA que tenía el Capitán antes de P83);
-  - el Rey, el Mauler, el Guardián, el Demon Slime y Cthulhu, `simple_boss.gd`.
+  - el Rey Caído usa `king_boss.gd`: los mismos patrones del Capitán, más sencillos por ser el primer jefe: Tajo y Estocada (dorados, el parry lo aturde 1.6 s) y, en la fase 2, el Salto con dos ondas de choque (rojo, se salta; `sistemas/proyectiles/onda_choque.tscn`) (P84);
+  - el Mauler, el Guardián, el Demon Slime y Cthulhu, `simple_boss.gd`.
 
 ## Reglas del proyecto
 
@@ -164,7 +165,7 @@ Reorganizada en `v4-6ex` (`ORGANIZACION.md`); antes, en P72 (`documentacion/desa
 - `rd/` (con `.gdignore`): la reserva, lo que nada referencia (antes `archivo/sin_uso/`).
 - `archivo/`: el soporte de los mapas históricos e `INVENTARIO_P72.tsv` (`archivo/README.md`).
 - `documentacion/`:
-  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P84. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
+  - `desarrollo/`: una etapa por archivo, de P31 en adelante; la siguiente libre es P85. Es la fuente de verdad de lo decidido y lo pendiente, y las etapas nuevas siguen el mismo formato.
   - `historial/`: las etapas de sistemas reemplazados (como P76, el sonido para ElevenLabs), los changelogs y `FASE2_DECISIONES.md`.
 
 ## Combate (resumen)
