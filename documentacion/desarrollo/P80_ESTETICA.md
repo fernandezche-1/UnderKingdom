@@ -147,7 +147,7 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
 5. **Hecho (sección 12).** **Checkpoints que se encienden:** una luz que crece, chispas (`sparkle_burst`) y quizá un sonido de la lista de P78. Hoy solo flota el texto "PUNTO DE CONTROL".
 6. **Hecho (sección 13).** **Lava y agua animadas con un shader:** ondas en la superficie, un brillo que late y reflejos sencillos en el agua.
 7. **Hecho (sección 14).** **Arco del tajo:** si la tira de ataque no lo trae dibujado, una media luna de 2 o 3 cuadros y chispas en la dirección del golpe cuando conecta.
-8. **Detalles finales:**
+8. **En curso (sección 15).** **Detalles finales:**
    - escombros que caen y rebotan al romper paredes agrietadas y rompibles;
    - puertas y rejas que tiemblan y sueltan polvo al abrirse (se puede usar `polvo_aterrizaje`);
    - un tinte por zona, frío arriba y cálido y rojizo al llegar al infierno: el `ambient_color` de cada `_combate`;
@@ -559,3 +559,23 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - el aéreo, que barre en el aire con el arco del descendente.
 - Se ve en la zona de pruebas: con la espada (Modo dev, "Dar espada"), en los corrales de enemigos; "Siguiente atuendo", pulsado hasta el soldado, da el arco largo y, hasta el Fire Knight, su arco dibujado.
 
+## 15. Detalles finales (punto 8 de la sección 7)
+
+- Cuatro detalles pequeños: escombros al romper, puertas y rejas que tiemblan y sueltan polvo, el tinte de cada zona y los menús.
+- Sin tocar colisiones, cámara ni la física del Player. Sin guardado nuevo.
+
+### Escombros al romper (`sistemas/efectos/debris.gd`)
+
+- Al romper una pared agrietada o un rompible saltan trozos del propio dibujo del objeto (`UnderkingdomDebris.burst`), además de la nube y la sacudida de siempre. Solo al romperlo el Player, no al recargar el mapa con él ya roto.
+- **Los trozos:** cuadrados de 3 a 6 px recortados del cuadro que se veía antes de romperse, casi todo opacos, con alguna esquina quitada para que parezcan piedra y sin semitransparencias. Llevan el color del sprite (la losa de la cripta, su tinte azul). Sin textura, trozos de piedra gris.
+- **Cómo se mueven:** saltan hacia el lado contrario al Player (más lejos los del borde de ese lado; los de arriba saltan menos), caen con gravedad y rebotan en el suelo dos o tres veces, perdiendo velocidad. Quietos, esperan de 0.7 a 1.3 s y se apagan parpadeando. Si no se posan en 2.5 s (cayeron a un foso), se apagan igual.
+- **Sin cuerpo físico:** cada cuadro lanzan un rayo contra el terreno (capas 1 y 2) en el paso que van a dar, desde su borde de abajo. Rebotan en el suelo solo al caer (así cruzan las one-way desde abajo) y en las paredes; el techo no los para; el Player y los enemigos no les afectan.
+- Derechos (sin girar) y en píxel entero: el nodo va en la esquina de arriba del trozo, así que quietos quedan justo sobre el suelo. Delante del terreno (`z_index` 4) y con sombreado, como la pared de la que salen.
+- `breakable_object.gd`: `break_debris` (categoría "Al romperse"), cuántos trozos; 0 = ninguno. Lo llevan la pared agrietada (y la de las profundidades, que la hereda) y el rompible selectivo, con 10. Las cajas y estatuas de los mapas viejos siguen sin él.
+- Se ve en la galería, en el cuarto de la pared agrietada, y en el calabozo, las profundidades y el cementerio (la estatua de la Reina y la losa de la cripta, cuyos trozos caen por el hueco).
+
+### Pruebas
+
+- Prueba sin ventana con 97 comprobaciones bien: en el calabozo, las profundidades y el cementerio (estatua y losa), salen los 10 trozos dentro del dibujo, van hacia el lado contrario al Player, se posan todos en píxel entero con el borde de abajo justo en el suelo y se borran.
+- Capturas en el calabozo y las profundidades: los trozos salen tras la nube y quedan en el suelo.
+- Falta jugarlo a mano: si los trozos se ven en las zonas oscuras y si son pocos o muchos.

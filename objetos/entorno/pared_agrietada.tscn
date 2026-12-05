@@ -28,6 +28,7 @@ hide_sprite_when_destroyed = true
 break_puff = true
 break_shake_strength = 3.0
 break_shake_time = 0.25
+break_debris = 10
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_pared")
