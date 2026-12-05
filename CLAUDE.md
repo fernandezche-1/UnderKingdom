@@ -100,7 +100,7 @@ Plataformero de acción 2D en Godot 4.7 (GDScript), pixel art. Repo de Armando C
   | Infierno | Cthulhu | `cthulhu_jefe.tscn` |
 
   Scripts, en `personajes/jefes/`:
-  - el Capitán usa `captain_boss.gd`: pelea por patrones, cada movimiento con aviso, golpe y castigo (P83);
+  - el Capitán usa `captain_boss.gd`: pelea por patrones, cada movimiento con aviso (un destello: `UnderkingdomCombatFX.attack_glint` y el sonido `jefe_aviso`), golpe y castigo (P83);
   - la Reina, `queen_boss.gd`, que hereda de `duel_boss.gd` (la IA que tenía el Capitán antes de P83);
   - el Rey, el Mauler, el Guardián, el Demon Slime y Cthulhu, `simple_boss.gd`.
 

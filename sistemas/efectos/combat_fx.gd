@@ -25,6 +25,8 @@ const SPRITE_FX := {
     # Muerte de los jefes (P80, sección 10), de herramientas/efectos/generar_explosion.py.
     &"explosion_jefe": ["res://graficos/efectos/explosion_jefe.png", 32, 32, 16.0],
     &"explosion_jefe_grande": ["res://graficos/efectos/explosion_jefe_grande.png", 64, 64, 14.0],
+    # Aviso de ataque de los jefes (P83), de herramientas/efectos/generar_destello.py.
+    &"destello_aviso": ["res://graficos/efectos/destello_aviso.png", 32, 32, 20.0],
 }
 
 ## Estela del Player al rodar y en el dash en el aire (P80): copias del cuadro
@@ -224,6 +226,16 @@ static func heal(body: Node2D, sprite: CanvasItem) -> void:
     # Partículas que suben despacio, como un brillo de curación.
     _burst(body, HEAL_COLOR, 10, 28.0, 50.0, 0.6, Vector2(0.0, -40.0))
     _flash(sprite, HEAL_COLOR, 0.3)
+
+
+## Destello de aviso (P83): una estrella que brilla en global_pos justo cuando
+## un jefe empieza a preparar un ataque. La hoja es blanca y gris; color la
+## tiñe (con valores por encima de 1 el centro queda blanco y los bordes toman
+## el color).
+static func attack_glint(source: Node2D, global_pos: Vector2, color: Color) -> void:
+    var fx := play_sprite(source, &"destello_aviso", global_pos, false, 30)
+    if fx != null:
+        fx.modulate = color
 
 
 ## Chispas que suben desde global_pos, como el brillo de un cofre al abrirse.

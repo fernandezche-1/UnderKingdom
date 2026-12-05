@@ -54,10 +54,38 @@ const FAR_DISTANCE := 170.0
 ## En fase 3 los avisos se acortan con este factor, nunca por debajo de min_tell.
 @export_range(0.5, 1.0, 0.05) var phase_3_tell_scale: float = 0.85
 @export_range(0.1, 1.0, 0.05) var min_tell: float = 0.30
-@export var tell_color: Color = Color(1.0, 0.82, 0.5)
-@export var ultimate_warning_color: Color = Color(1.0, 0.35, 0.2)
+## Mientras dura el aviso parpadea hacia este color. Con valores por encima
+## de 1 el sprite se aclara (sobre su arte beige, un tinte normal no se ve).
+@export var tell_color: Color = Color(1.7, 1.45, 0.9)
+@export var ultimate_warning_color: Color = Color(1.9, 0.55, 0.4)
 @export var guard_color: Color = Color(0.55, 0.75, 1.0)
 @export_range(1.0, 40.0, 0.5) var tell_pulse_speed: float = 18.0
+## Al empezar cada aviso: una estrella brilla sobre su cabeza, el sprite se
+## enciende en blanco y suena jefe_aviso. Dorada si se esquiva o se para; roja
+## en el Ultimate, que no se para (hay que subir a una plataforma).
+@export var glint_enabled: bool = true
+@export var glint_color: Color = Color(1.6, 1.35, 0.7)
+@export var glint_ultimate_color: Color = Color(2.0, 0.6, 0.45)
+## Dónde sale la estrella, desde el centro del cuerpo (x hacia donde mira).
+@export var glint_offset: Vector2 = Vector2(6.0, 30.0)
+@export var tell_flash_color: Color = Color(2.6, 2.6, 2.6)
+@export_range(0.0, 0.5, 0.01) var tell_flash_time: float = 0.14
+@export_range(-30.0, 6.0, 0.5) var glint_volume_db: float = -6.0
+
+@export_category("Capitán - Alcance")
+## Cajas de golpe ajustadas al dibujo (Wind Hashashin), desde el centro del
+## cuerpo: x hacia donde mira. Contando el cuerpo del Player, el tajo le
+## llega con los centros a 60 px y la espada del Player al Capitán a 54: él
+## alcanza un poco más, como en Hollow Knight, pero ya no pega desde lejos (antes,
+## unos 92 px). Empieza el tajo con el Player a attack_range + 6 (52 px).
+@export var tajo_hitbox_size: Vector2 = Vector2(40.0, 52.0)
+@export var tajo_hitbox_offset: Vector2 = Vector2(24.0, 38.0)
+## Segundo tajo (attack2): un giro corto que barre delante y detrás.
+@export var tajo_2_hitbox_size: Vector2 = Vector2(64.0, 40.0)
+@export var tajo_2_hitbox_offset: Vector2 = Vector2(2.0, 44.0)
+## Ataque rápido (contraataque de la guardia).
+@export var rapido_hitbox_size: Vector2 = Vector2(44.0, 50.0)
+@export var rapido_hitbox_offset: Vector2 = Vector2(24.0, 40.0)
 
 @export_category("Capitán - Daño")
 @export_range(0.25, 4.0, 0.25) var damage_tajo: float = 0.5
@@ -202,6 +230,7 @@ var _stagger_accumulated: float = 0.0
 # Aviso visual.
 var _tell_time: float = 0.0
 var _tint_active: bool = false
+var _tell_flash_left: float = 0.0
 
 enum JumpState { NONE, WINDUP, AIRBORNE }
 ## Salto a una plataforma (cae junto al Player) o tajo vertical contra un
@@ -429,6 +458,7 @@ func _start_enemy_attack(animation_name: StringName) -> void:
     sprite.speed_scale = 1.0
     if animation_name == &"ultimate":
         GameAudio.for_actor(&"jefe_ultimate", self, 1.0, -7.0)
+    _announce_attack(animation_name == &"ultimate")
     # Aviso: quieto en el primer cuadro hasta cumplir el tiempo del aviso (la
     # base solo lo hace con los enemigos que no son jefes).
     if tell <= 0.0:
@@ -459,10 +489,11 @@ func _active_frame_range_for_attack(animation_name: StringName) -> Vector2i:
     match animation_name:
         &"attack":
             return Vector2i(2, 5)
+        # Los cuadros en que el dibujo llega delante del cuerpo.
         &"attack2":
-            return Vector2i(3, 6)
+            return Vector2i(2, 4)
         &"attack rapido":
-            return Vector2i(4, 14)
+            return Vector2i(7, 11)
         &"ultimate":
             return Vector2i(14, 47)
         _:
@@ -472,11 +503,11 @@ func _active_frame_range_for_attack(animation_name: StringName) -> Vector2i:
 func _hitbox_size_for_attack(animation_name: StringName) -> Vector2:
     match animation_name:
         &"attack":
-            return Vector2(72.0, 52.0)
+            return tajo_hitbox_size
         &"attack2":
-            return Vector2(82.0, 56.0)
+            return tajo_2_hitbox_size
         &"attack rapido":
-            return Vector2(92.0, 58.0)
+            return rapido_hitbox_size
         &"ultimate":
             return ultimate_band_size
         _:
@@ -488,11 +519,11 @@ func _hitbox_offset_for_attack(animation_name: StringName) -> Vector2:
         &"ultimate":
             return ultimate_band_offset
         &"attack rapido":
-            return Vector2(48.0, 38.0)
+            return rapido_hitbox_offset
         &"attack2":
-            return Vector2(44.0, 38.0)
+            return tajo_2_hitbox_offset
         _:
-            return Vector2(40.0, 38.0)
+            return tajo_hitbox_offset
 
 
 func _cooldown_for_attack(_animation_name: StringName) -> float:
@@ -730,6 +761,10 @@ func _begin_own_move(move: StringName, tell: float) -> void:
     _attack_hit_targets.clear()
     velocity.x = 0.0
     ai_state = AIState.ATTACK
+    # La Embestida avisa al agacharse; el Picado, al quedarse flotando arriba;
+    # la Rodada no daña (avisa el tajo que la sigue).
+    if move == MOVE_EMBESTIDA:
+        _announce_attack(false)
 
 
 func _end_own_move() -> void:
@@ -853,6 +888,7 @@ func _process_dive(delta: float) -> bool:
                 _move_state = MoveState.HANG
                 _move_time_left = _scaled_tell(tell_picado)
                 velocity = Vector2.ZERO
+                _announce_attack(false)
                 if is_instance_valid(_target):
                     _face_direction(_normalized_direction(_target.global_position.x - _body_global_x()))
                 _hold_frame(&"fall", 0)
@@ -1154,6 +1190,21 @@ func _can_deal_contact_damage() -> bool:
 
 # --- Aviso visual ------------------------------------------------------------
 
+## Destello al empezar el aviso de un ataque: estrella sobre la cabeza, sprite
+## encendido en blanco un instante y sonido. Rojo en el Ultimate.
+func _announce_attack(unparryable: bool) -> void:
+    if not glint_enabled:
+        return
+    _tell_flash_left = tell_flash_time
+    _tell_time = 0.0
+    var at := global_position + Vector2(
+        _body_center_x() + glint_offset.x * _facing_direction(),
+        glint_offset.y
+    )
+    UnderkingdomCombatFX.attack_glint(self, at, glint_ultimate_color if unparryable else glint_color)
+    GameAudio.for_actor(&"jefe_aviso", self, 0.8 if unparryable else 1.0, glint_volume_db)
+
+
 func _update_tint(delta: float) -> void:
     var color := Color.WHITE
     var pulse := false
@@ -1173,7 +1224,12 @@ func _update_tint(delta: float) -> void:
         color = tell_color
         pulse = true
 
-    if color == Color.WHITE:
+    var flash := 0.0
+    if _tell_flash_left > 0.0:
+        _tell_flash_left = maxf(_tell_flash_left - delta, 0.0)
+        flash = _tell_flash_left / maxf(tell_flash_time, 0.001)
+
+    if color == Color.WHITE and flash <= 0.0:
         if _tint_active:
             _tint_active = false
             _tell_time = 0.0
@@ -1181,12 +1237,14 @@ func _update_tint(delta: float) -> void:
         return
 
     _tint_active = true
+    var tint := color
     if pulse:
         _tell_time += delta
-        var amount := 0.5 + 0.5 * sin(_tell_time * tell_pulse_speed)
-        sprite.modulate = Color.WHITE.lerp(color, amount)
-    else:
-        sprite.modulate = color
+        # Empieza en el color (seno desde su pico) y oscila hacia el blanco.
+        var amount := 0.5 + 0.5 * cos(_tell_time * tell_pulse_speed)
+        tint = Color.WHITE.lerp(color, amount)
+    # El fogonazo blanco del principio se funde con el parpadeo.
+    sprite.modulate = tint.lerp(tell_flash_color, flash)
 
 
 ## Plataformas: el Capitán sube a donde está el Player, baja de una one-way o
