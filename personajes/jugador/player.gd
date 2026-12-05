@@ -176,6 +176,14 @@ const ATTACK_PROFILES := {
 @export_range(0.0, 8.0, 1.0) var hit_shake_strength: float = 2.0
 @export_range(0.0, 8.0, 1.0) var hit_shake_heavy_strength: float = 4.0
 @export_range(0.0, 0.5, 0.01) var hit_shake_time: float = 0.12
+## Arco del tajo (P80, sección 14): una media luna delante del Player al soltar
+## los tajos y el ataque aéreo, si la tira del atuendo no la trae dibujada
+## (metadato "slash_arcs_drawn" de su SpriteFrames: el Fire Knight sí).
+@export var slash_arc_enabled: bool = true
+## Hombro del arco, desde el AnimatedSprite2D, mirando a la derecha.
+@export var slash_arc_pivot: Vector2 = Vector2(4.0, 34.0)
+## Chispas en la dirección del golpe cuando un tajo conecta.
+@export var hit_sparks_enabled: bool = true
 
 @export_category("Adrenalina")
 @export var adrenaline_enabled: bool = true
@@ -305,11 +313,15 @@ var _harapos_sprite_frames: SpriteFrames
 var _armed_animation_scales: Dictionary = ARMED_ANIMATION_SCALES
 var _outfit_look_id: String = ""
 var _outfit_looks: Dictionary = {}
+## Animaciones del aspecto actual que traen el arco del tajo dibujado.
+var _slash_arcs_drawn: Dictionary = {}
 @export var debug_slide_collisions: bool = true
 var _last_blocked_contact_signature: String = ""
 var _armory_stuck_frames: int = 0
 var _armory_block_reported: bool = false
 const ARMORY_STUCK_FRAMES_TO_REPORT: int = 5
+## Tajos con espada: los que llevan arco y chispas (P80, sección 14).
+const SWORD_SLASH_ANIMATIONS: Array[StringName] = [&"attack", &"attack 2", &"air attack"]
 ## Animaciones con espada en hojas de alta resolución (864x384 por cuadro): se
 ## dibujan más pequeñas para dar el mismo detalle en pantalla que el prisionero.
 const ARMED_ANIMATION_SCALES: Dictionary = {
@@ -506,6 +518,7 @@ func _select_outfit_look() -> bool:
     _outfit_look_id = outfit_id
     _armed_sprite_frames = look.frames
     _armed_animation_scales = look.scales
+    _slash_arcs_drawn = look.get("arcs", {})
     return changed
 
 
@@ -529,8 +542,9 @@ func _build_outfit_look(outfit_id: String) -> Dictionary:
         var insert_at := levels.bsearch(level)
         levels.insert(insert_at, level)
         layers.insert(insert_at, layer)
+    var arcs := _slash_arcs_of(_harapos_sprite_frames, _harapos_sprite_frames.get_animation_names())
     if layers.is_empty():
-        return {"frames": _harapos_sprite_frames, "scales": ARMED_ANIMATION_SCALES}
+        return {"frames": _harapos_sprite_frames, "scales": ARMED_ANIMATION_SCALES, "arcs": arcs}
     var frames := SpriteFrames.new()
     frames.remove_animation(&"default")
     var scales: Dictionary = {}
@@ -542,7 +556,18 @@ func _build_outfit_look(outfit_id: String) -> Dictionary:
         for animation: StringName in layer.get_animation_names():
             _copy_sprite_animation(layer, frames, animation)
             scales[animation] = float(layer_scales.get(animation, 1.0))
-    return {"frames": frames, "scales": scales}
+        arcs.merge(_slash_arcs_of(layer, layer.get_animation_names()), true)
+    return {"frames": frames, "scales": scales, "arcs": arcs}
+
+
+## Qué animaciones de frames traen el arco del tajo dibujado (metadato
+## "slash_arcs_drawn", una lista de nombres): true o false por animación.
+static func _slash_arcs_of(frames: SpriteFrames, animations: PackedStringArray) -> Dictionary:
+    var drawn: Array = frames.get_meta(&"slash_arcs_drawn", [])
+    var arcs: Dictionary = {}
+    for animation: StringName in animations:
+        arcs[animation] = drawn.has(animation) or drawn.has(String(animation))
+    return arcs
 
 
 static func _copy_sprite_animation(source: SpriteFrames, target: SpriteFrames, animation: StringName) -> void:
@@ -1912,6 +1937,7 @@ func _update_attack_damage_window() -> void:
         _attack_subwindow_index = index
         _attack_hit_targets.clear()
         _play_attack_audio(index)
+        _play_slash_arc()
 
     var hit: Dictionary = hits[index]
     var damage := _current_attack_damage * float(hit.ratio)
@@ -1946,6 +1972,65 @@ func _update_attack_damage_window() -> void:
         # El tajo repetido no aturde, pero se siente igual que el primero.
         var heavy := area == "blast" or (_current_attack_animation == &"attack 2" and GameManager.has_ability("combo_3"))
         _play_hit_impact(bool(hit.knockback), heavy)
+
+
+## Arco del tajo (P80, sección 14) al empezar la ventana de golpe de un tajo,
+## si la tira del atuendo no lo trae dibujado.
+func _play_slash_arc() -> void:
+    if not slash_arc_enabled or _current_attack_animation not in SWORD_SLASH_ANIMATIONS:
+        return
+    if bool(_slash_arcs_drawn.get(_current_attack_animation, false)):
+        return
+    var facing := -1.0 if sprite.flip_h else 1.0
+    UnderkingdomCombatFX.slash_arc(
+        self,
+        sprite.position + Vector2(slash_arc_pivot.x * facing, slash_arc_pivot.y),
+        sprite.flip_h,
+        _current_attack_animation == &"attack 2",
+        GameManager.get_outfit_sword_reach() > 1.05,
+        sprite.speed_scale
+    )
+
+
+## Chispas del golpe (P80, sección 14): desde el borde del objetivo que mira al
+## Player, hacia donde va el tajo. direction 0 = hacia donde mira el Player.
+func _play_hit_sparks(body: Node, direction: float = 0.0) -> void:
+    if not hit_sparks_enabled or _current_attack_animation not in SWORD_SLASH_ANIMATIONS:
+        return
+    var target := body as Node2D
+    if target == null:
+        return
+    if is_zero_approx(direction):
+        direction = -1.0 if sprite.flip_h else 1.0
+    UnderkingdomCombatFX.hit_sparks(
+        self,
+        _hit_contact_point(target, direction),
+        direction < 0.0,
+        _current_attack_animation == &"attack 2"
+    )
+
+
+## Punto del golpe: dentro de lo que se tocan la caja del tajo y el cuerpo del
+## objetivo, en el borde de este que mira al Player y a la altura del tajo.
+func _hit_contact_point(target: Node2D, direction: float) -> Vector2:
+    var height := global_position.y + attack_hitbox_offset_y
+    var target_rect := _shape_global_rect(target.get_node_or_null("CollisionShape2D") as CollisionShape2D)
+    if not target_rect.has_area():
+        return Vector2(target.global_position.x, height).round()
+    var area := target_rect
+    var hit_rect := _shape_global_rect(attack_hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D)
+    if hit_rect.intersects(target_rect):
+        area = hit_rect.intersection(target_rect)
+    var inset := minf(2.0, area.size.x * 0.5)
+    var x := area.position.x + inset if direction > 0.0 else area.end.x - inset
+    var y := clampf(height, area.position.y + minf(2.0, area.size.y * 0.5), area.end.y - minf(2.0, area.size.y * 0.5))
+    return Vector2(x, y).round()
+
+
+static func _shape_global_rect(shape_node: CollisionShape2D) -> Rect2:
+    if shape_node == null or shape_node.shape == null:
+        return Rect2()
+    return shape_node.global_transform * shape_node.shape.get_rect()
 
 
 ## Retroceso de Hollow Knight: el tajo que conecta echa al Player hacia atrás.
@@ -2034,7 +2119,11 @@ func _damage_around_targets(damage_amount: float, knockback: bool) -> bool:
             continue
         if not target.is_in_group("enemy") and not target.is_in_group("breakable"):
             continue
-        connected = _damage_target_once(target, damage_amount, knockback) or connected
+        # La ráfaga golpea delante y detrás: las chispas van hacia el objetivo.
+        var side := 0.0
+        if target is Node2D:
+            side = signf((target as Node2D).global_position.x - global_position.x)
+        connected = _damage_target_once(target, damage_amount, knockback, side) or connected
     return connected
 
 
@@ -2050,7 +2139,7 @@ func _damage_attack_overlaps(damage_amount: float, knockback: bool) -> bool:
 
 ## Devuelve true si el objetivo es un enemigo y aceptó el daño (los rompibles
 ## no cuentan para el hitstop).
-func _damage_target_once(body: Node, damage_amount: float, knockback: bool) -> bool:
+func _damage_target_once(body: Node, damage_amount: float, knockback: bool, spark_direction: float = 0.0) -> bool:
     var body_id := body.get_instance_id()
     if _attack_hit_targets.has(body_id):
         return false
@@ -2065,6 +2154,7 @@ func _damage_target_once(body: Node, damage_amount: float, knockback: bool) -> b
     if accepted:
         _attack_hit_targets.append(body_id)
         UnderkingdomCombatFX.hit_flash(body)
+        _play_hit_sparks(body, spark_direction)
     return accepted and body.is_in_group("enemy")
 
 

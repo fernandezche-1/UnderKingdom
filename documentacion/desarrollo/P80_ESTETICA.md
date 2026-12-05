@@ -146,7 +146,7 @@ Ideas para otra sesión, ordenadas por lo que se nota frente a lo que cuesta. Ca
 4. **Hecho (sección 11).** **Monedas que saltan y van al Player** al morir un enemigo o romper algo, con un contador de monedas que sube número a número en el HUD.
 5. **Hecho (sección 12).** **Checkpoints que se encienden:** una luz que crece, chispas (`sparkle_burst`) y quizá un sonido de la lista de P78. Hoy solo flota el texto "PUNTO DE CONTROL".
 6. **Hecho (sección 13).** **Lava y agua animadas con un shader:** ondas en la superficie, un brillo que late y reflejos sencillos en el agua.
-7. **Arco del tajo:** si la tira de ataque no lo trae dibujado, una media luna de 2 o 3 cuadros y chispas en la dirección del golpe cuando conecta.
+7. **Hecho (sección 14).** **Arco del tajo:** si la tira de ataque no lo trae dibujado, una media luna de 2 o 3 cuadros y chispas en la dirección del golpe cuando conecta.
 8. **Detalles finales:**
    - escombros que caen y rebotan al romper paredes agrietadas y rompibles;
    - puertas y rejas que tiemblan y sueltan polvo al abrirse (se puede usar `polvo_aterrizaje`);
@@ -510,3 +510,52 @@ Los epítetos son una propuesta: se cambian en la sala de cada `_combate`.
   - el reflejo con el Player y los enemigos junto al agua de la mazmorra y la ruina;
   - si sobran destellos en el agua.
 - Se ve en la zona de pruebas: la lava y el agua del fondo, junto a la sala de las partículas de ambiente.
+
+## 14. Arco del tajo y chispas del golpe (punto 7 de la sección 7)
+
+- Los dos tajos y el ataque aéreo sacan una media luna delante del Player, y cuando un tajo conecta saltan chispas hacia donde va el golpe.
+- Sin tocar colisiones, cámara, la física del Player ni sus ventanas de golpe (`ATTACK_PROFILES`). Sin guardado nuevo.
+
+### Qué tiras lo traen dibujado
+
+- La tira de los harapos (`graficos/personajes/jugador/espada/ataque_ia/`, la del aéreo igual) no tiene arco: solo el cuerpo y la espada. El soldado, el caballero de la cripta y el abrigo no tienen tira propia todavía y usan esa.
+- El Fire Knight (`objetos/equipo/fire_knight.tres`) sí lo trae, en el cuadro del golpe de los tres ataques: lleva el metadato `slash_arcs_drawn = [&"attack", &"attack 2", &"air attack"]` y con él no sale el arco nuevo.
+- `_build_outfit_look` junta ese metadato al superponer los atuendos, como las escalas: cada animación sale con el dato del atuendo que la trae. Un atuendo nuevo con el arco dibujado solo necesita ese metadato en su `SpriteFrames`.
+
+### El arco (`UnderkingdomCombatFX.slash_arc`)
+
+- Sale al empezar la ventana de golpe del tajo (el cuadro 1 de `attack`, `attack 2` y `air attack`), a la vez que su sonido, desde `_update_attack_damage_window`.
+- Va colgado del Player, para que lo siga con el paso del tajo y el retroceso al conectar, delante de su sprite (`z_index` 1 relativo) y sin sombreado (`LIGHT_MODE_UNSHADED`, como las explosiones de los jefes): se lee en las zonas oscuras.
+- El hombro del arco (`slash_arc_pivot`, (4, 34) desde el `AnimatedSprite2D`, mirando a la derecha) se voltea con el Player. Llega a unos 34 px del sprite, por delante de la punta de la espada (24 px), dentro de la caja del tajo.
+- Barre de arriba abajo (cola arriba, la punta gruesa abajo). El tajo ascendente usa la misma hoja volteada en vertical.
+- Con más alcance (`get_outfit_sword_reach` mayor que 1: el soldado y los que vienen después) sale `tajo_largo`, 8 px más larga, como la caja del tajo, que crece un 25 %. Sin escalar el sprite.
+- Va a 18 fps por la velocidad del ataque (`speed_scale` del sprite: la Ráfaga y la adrenalina lo aceleran) y el hitstop lo congela con el golpe, como al Player.
+
+### Las chispas (`UnderkingdomCombatFX.hit_sparks`)
+
+- Salen cuando un tajo con espada hace daño a un enemigo o a un rompible (`_damage_target_once`), además del destello y el impacto de siempre (`hit_flash`). El puñetazo sin espada y la Ultimate no las sacan.
+- **Dónde:** donde se tocan la caja del tajo y el cuerpo del objetivo (su `CollisionShape2D`), en el borde que mira al Player (2 px hacia dentro) y a la altura del tajo (`attack_hitbox_offset_y`), en píxel entero. Si el objetivo no tiene forma, en su origen.
+- **Hacia dónde:** hacia donde mira el Player; un poco hacia abajo en el tajo descendente y el aéreo, y hacia arriba en el ascendente. Dos variantes de cada una, al azar.
+- Colgadas de la escena, delante de todo (`z_index` 20) y sin sombreado.
+- Exports en la categoría "Impacto" del Player: `slash_arc_enabled`, `slash_arc_pivot` y `hit_sparks_enabled`.
+
+### Las hojas (`herramientas/efectos/generar_tajo.py`)
+
+- Mismo estilo que el polvo y las explosiones: pocos colores, el tramado Bayer 4x4 para deshacerse y sin semitransparencias. Para cambiarlas se edita el script y se vuelve a correr.
+- `tajo.png` (3 cuadros de 34x60) y `tajo_largo.png` (3 de 42x60): una media luna de filo blanco, cuerpo crema y borde de dentro gris cálido; en el segundo cuadro se adelgaza y la cola se deshace, y en el tercero queda el filo. El pivote es el píxel (2, 30).
+- `chispas_abajo_1/2.png` y `chispas_arriba_1/2.png` (5 cuadros de 52x32, 20 fps): una estrella en el punto del golpe y siete rayas que salen hacia delante, caen y se enfrían de blanco a amarillo, naranja y rojo. El punto del golpe es el píxel (6, 16).
+- Todas lanzan hacia la derecha: para la izquierda se voltea el sprite alrededor de ese píxel (`_anchored_sprite`).
+
+### Pruebas
+
+- Prueba sin ventana en la zona de pruebas, con un esqueleto quieto a 30 px del cuerpo del Player, a los dos lados, con los harapos, el soldado y el Fire Knight y los tres ataques: 211 comprobaciones bien.
+  - Los tajos conectan; el arco sale en el cuadro del golpe, volteado solo en el ascendente, hacia donde mira el Player, normal con los harapos y largo con el soldado, y se borra; con el Fire Knight no sale.
+  - Las chispas salen en cada golpe, hacia delante, en píxel entero, sobre el cuerpo del esqueleto y en su borde que mira al Player.
+- Capturas con el Movie Maker en la zona de pruebas: los dos tajos con los harapos y el soldado sobre el esqueleto. Las primeras chispas se perdían sobre el esqueleto blanco y el impacto azul: se hicieron más largas, más rápidas y amarillas más tiempo.
+- Arrancan sin errores nuevos el juego, la zona de pruebas y las ocho `_combate`.
+- Falta jugarlo a mano:
+  - si el arco tapa demasiado al enemigo o se queda corto con el soldado;
+  - si las chispas se ven en cada zona (sobre enemigos claros y oscuros) o sobran con el impacto azul que ya había;
+  - el aéreo, que barre en el aire con el arco del descendente.
+- Se ve en la zona de pruebas: con la espada (Modo dev, "Dar espada"), en los corrales de enemigos; "Siguiente atuendo", pulsado hasta el soldado, da el arco largo y, hasta el Fire Knight, su arco dibujado.
+

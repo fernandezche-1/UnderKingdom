@@ -534,3 +534,4 @@ animations = [{
 "speed": 12.0
 }]
 metadata/animation_scales = {}
+metadata/slash_arcs_drawn = [&"attack", &"attack 2", &"air attack"]

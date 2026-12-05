@@ -27,7 +27,20 @@ const SPRITE_FX := {
     &"explosion_jefe_grande": ["res://graficos/efectos/explosion_jefe_grande.png", 64, 64, 14.0],
     # Aviso de ataque de los jefes (P83), de herramientas/efectos/generar_destello.py.
     &"destello_aviso": ["res://graficos/efectos/destello_aviso.png", 32, 32, 20.0],
+    # Arco del tajo y chispas del golpe (P80, sección 14), de
+    # herramientas/efectos/generar_tajo.py.
+    &"tajo": ["res://graficos/efectos/tajo.png", 34, 60, 18.0],
+    &"tajo_largo": ["res://graficos/efectos/tajo_largo.png", 42, 60, 18.0],
+    &"chispas_abajo_1": ["res://graficos/efectos/chispas_abajo_1.png", 52, 32, 20.0],
+    &"chispas_abajo_2": ["res://graficos/efectos/chispas_abajo_2.png", 52, 32, 20.0],
+    &"chispas_arriba_1": ["res://graficos/efectos/chispas_arriba_1.png", 52, 32, 20.0],
+    &"chispas_arriba_2": ["res://graficos/efectos/chispas_arriba_2.png", 52, 32, 20.0],
 }
+
+## Píxel de cada hoja que se pone sobre el punto pedido: el hombro en el arco
+## del tajo y el punto del golpe en las chispas (los de generar_tajo.py).
+const SLASH_ARC_PIVOT := Vector2i(2, 30)
+const HIT_SPARKS_ORIGIN := Vector2i(6, 16)
 
 ## Estela del Player al rodar y en el dash en el aire (P80): copias del cuadro
 ## que se tiñen de este color y se desvanecen.
@@ -42,6 +55,7 @@ void fragment() {
 """
 
 static var _sprite_frames_cache: Dictionary = {}
+static var _unshaded_material: CanvasItemMaterial = null
 static var _afterimage_shader: Shader = null
 ## Hitstop en curso: cuál es el último (cada uno suma 1) y cuándo termina
 ## (Time.get_ticks_msec).
@@ -133,6 +147,85 @@ static func play_dust(source: Node2D, fx_name: StringName, feet_pos: Vector2, fl
     # par: el centro cae en un píxel entero.
     var height := int(data[2])
     play_sprite(source, fx_name, feet_pos.round() - Vector2(0.0, float(height) * 0.5), flip_h, 5)
+
+
+## Arco del tajo (P80, sección 14): la media luna de "tajo" (o "tajo_largo")
+## colgada de player, para que lo siga si se mueve durante el golpe, con su
+## hombro en local_pivot. flip_h para el lado izquierdo; flip_v la vuelve tajo
+## ascendente. speed_scale, la del ataque (la Ráfaga la acelera). Sin
+## sombreado: se lee en las zonas oscuras. Devuelve el sprite (o null).
+static func slash_arc(
+    player: Node2D,
+    local_pivot: Vector2,
+    flip_h: bool,
+    flip_v: bool,
+    long: bool = false,
+    speed_scale: float = 1.0
+) -> AnimatedSprite2D:
+    if not is_instance_valid(player) or not player.is_inside_tree():
+        return null
+    var fx_name := &"tajo_largo" if long else &"tajo"
+    var fx := _anchored_sprite(fx_name, SLASH_ARC_PIVOT, flip_h, flip_v)
+    if fx == null:
+        return null
+    # Delante del Player (su sprite va en 0, relativo).
+    fx.z_index = 1
+    fx.speed_scale = maxf(speed_scale, 0.01)
+    player.add_child(fx)
+    fx.position = local_pivot.round()
+    fx.play(&"fx")
+    return fx
+
+
+## Chispas del golpe (P80, sección 14): saltan desde global_pos hacia delante
+## (a la izquierda con flip_h), un poco hacia abajo o, con upward, hacia
+## arriba. Una de las dos variantes al azar. Colgadas de la escena.
+static func hit_sparks(source: Node2D, global_pos: Vector2, flip_h: bool, upward: bool = false) -> AnimatedSprite2D:
+    if not is_instance_valid(source) or not source.is_inside_tree():
+        return null
+    var fx_name := StringName("chispas_%s_%d" % ["arriba" if upward else "abajo", randi_range(1, 2)])
+    var fx := _anchored_sprite(fx_name, HIT_SPARKS_ORIGIN, flip_h, false)
+    if fx == null:
+        return null
+    fx.z_index = 20
+    var host := source.get_tree().current_scene
+    if host == null:
+        host = source.get_parent()
+    host.add_child(fx)
+    fx.global_position = global_pos.round()
+    fx.play(&"fx")
+    return fx
+
+
+## Sprite de un efecto con el píxel anchor de la hoja en su origen, también
+## volteado: se voltea alrededor de ese píxel. Se borra al acabar.
+static func _anchored_sprite(fx_name: StringName, anchor: Vector2i, flip_h: bool, flip_v: bool) -> AnimatedSprite2D:
+    var frames := _sprite_frames(fx_name)
+    if frames == null:
+        return null
+    var data: Array = SPRITE_FX[fx_name]
+    var size := Vector2(float(data[1]), float(data[2]))
+    var fx := AnimatedSprite2D.new()
+    fx.sprite_frames = frames
+    fx.centered = false
+    fx.flip_h = flip_h
+    fx.flip_v = flip_v
+    # Volteado, el píxel queda a la otra mano del origen: su borde derecho
+    # (o el de abajo) sobre él.
+    fx.offset = Vector2(
+        -(size.x - float(anchor.x)) if flip_h else -float(anchor.x),
+        -(size.y - float(anchor.y)) if flip_v else -float(anchor.y)
+    )
+    fx.material = _get_unshaded_material()
+    fx.animation_finished.connect(fx.queue_free)
+    return fx
+
+
+static func _get_unshaded_material() -> CanvasItemMaterial:
+    if _unshaded_material == null:
+        _unshaded_material = CanvasItemMaterial.new()
+        _unshaded_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+    return _unshaded_material
 
 
 ## Copia del cuadro que muestra sprite, teñida y desvaneciéndose en duration.
